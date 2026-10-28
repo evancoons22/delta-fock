@@ -1,0 +1,763 @@
+{
+    "molssi_bse_schema": {
+        "schema_type": "complete",
+        "schema_version": "0.1"
+    },
+    "revision_description": "Data from Gaussian 09/GAMESS",
+    "revision_date": "2018-06-19",
+    "elements": {
+        "1": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.1873113696E+02",
+                        "0.2825394365E+01",
+                        "0.6401216923E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.3349460434E-01",
+                            "0.2347269535E+00",
+                            "0.8137573261E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.1612777588E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "1.0000000"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "31G Split-valence basis set for H,He",
+                    "reference_keys": [
+                        "ditchfield1971a"
+                    ]
+                }
+            ]
+        },
+        "2": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.3842163400E+02",
+                        "0.5778030000E+01",
+                        "0.1241774000E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.4013973935E-01",
+                            "0.2612460970E+00",
+                            "0.7931846246E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.2979640000E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "1.0000000"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "31G Split-valence basis set for H,He",
+                    "reference_keys": [
+                        "gaussian09e01"
+                    ]
+                }
+            ]
+        },
+        "3": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.6424189150E+03",
+                        "0.9679851530E+02",
+                        "0.2209112120E+02",
+                        "0.6201070250E+01",
+                        "0.1935117680E+01",
+                        "0.6367357890E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.2142607810E-02",
+                            "0.1620887150E-01",
+                            "0.7731557250E-01",
+                            "0.2457860520E+00",
+                            "0.4701890040E+00",
+                            "0.3454708450E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.2324918408E+01",
+                        "0.6324303556E+00",
+                        "0.7905343475E-01"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.3509174574E-01",
+                            "-0.1912328431E+00",
+                            "0.1083987795E+01"
+                        ],
+                        [
+                            "0.8941508043E-02",
+                            "0.1410094640E+00",
+                            "0.9453636953E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.3596197175E-01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "dill1975a"
+                    ]
+                }
+            ]
+        },
+        "4": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.1264585690E+04",
+                        "0.1899368060E+03",
+                        "0.4315908900E+02",
+                        "0.1209866270E+02",
+                        "0.3806323220E+01",
+                        "0.1272890300E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1944757590E-02",
+                            "0.1483505200E-01",
+                            "0.7209054629E-01",
+                            "0.2371541500E+00",
+                            "0.4691986519E+00",
+                            "0.3565202279E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.3196463098E+01",
+                        "0.7478133038E+00",
+                        "0.2199663302E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1126487285E+00",
+                            "-0.2295064079E+00",
+                            "0.1186916764E+01"
+                        ],
+                        [
+                            "0.5598019980E-01",
+                            "0.2615506110E+00",
+                            "0.7939723389E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.8230990070E-01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "binkley1977a"
+                    ]
+                }
+            ]
+        },
+        "5": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.2068882250E+04",
+                        "0.3106495700E+03",
+                        "0.7068303300E+02",
+                        "0.1986108030E+02",
+                        "0.6299304840E+01",
+                        "0.2127026970E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1866274590E-02",
+                            "0.1425148170E-01",
+                            "0.6955161850E-01",
+                            "0.2325729330E+00",
+                            "0.4670787120E+00",
+                            "0.3634314400E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.4727971071E+01",
+                        "0.1190337736E+01",
+                        "0.3594116829E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1303937974E+00",
+                            "-0.1307889514E+00",
+                            "0.1130944484E+01"
+                        ],
+                        [
+                            "0.7459757992E-01",
+                            "0.3078466771E+00",
+                            "0.7434568342E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.1267512469E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "dill1975a"
+                    ]
+                }
+            ]
+        },
+        "6": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.3047524880E+04",
+                        "0.4573695180E+03",
+                        "0.1039486850E+03",
+                        "0.2921015530E+02",
+                        "0.9286662960E+01",
+                        "0.3163926960E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1834737132E-02",
+                            "0.1403732281E-01",
+                            "0.6884262226E-01",
+                            "0.2321844432E+00",
+                            "0.4679413484E+00",
+                            "0.3623119853E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.7868272350E+01",
+                        "0.1881288540E+01",
+                        "0.5442492580E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1193324198E+00",
+                            "-0.1608541517E+00",
+                            "0.1143456438E+01"
+                        ],
+                        [
+                            "0.6899906659E-01",
+                            "0.3164239610E+00",
+                            "0.7443082909E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.1687144782E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "hehre1972a"
+                    ]
+                }
+            ]
+        },
+        "7": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.4173511460E+04",
+                        "0.6274579110E+03",
+                        "0.1429020930E+03",
+                        "0.4023432930E+02",
+                        "0.1282021290E+02",
+                        "0.4390437010E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1834772160E-02",
+                            "0.1399462700E-01",
+                            "0.6858655181E-01",
+                            "0.2322408730E+00",
+                            "0.4690699481E+00",
+                            "0.3604551991E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.1162636186E+02",
+                        "0.2716279807E+01",
+                        "0.7722183966E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1149611817E+00",
+                            "-0.1691174786E+00",
+                            "0.1145851947E+01"
+                        ],
+                        [
+                            "0.6757974388E-01",
+                            "0.3239072959E+00",
+                            "0.7408951398E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.2120314975E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "hehre1972a"
+                    ]
+                }
+            ]
+        },
+        "8": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.5484671660E+04",
+                        "0.8252349460E+03",
+                        "0.1880469580E+03",
+                        "0.5296450000E+02",
+                        "0.1689757040E+02",
+                        "0.5799635340E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1831074430E-02",
+                            "0.1395017220E-01",
+                            "0.6844507810E-01",
+                            "0.2327143360E+00",
+                            "0.4701928980E+00",
+                            "0.3585208530E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.1553961625E+02",
+                        "0.3599933586E+01",
+                        "0.1013761750E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1107775495E+00",
+                            "-0.1480262627E+00",
+                            "0.1130767015E+01"
+                        ],
+                        [
+                            "0.7087426823E-01",
+                            "0.3397528391E+00",
+                            "0.7271585773E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.2700058226E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "hehre1972a"
+                    ]
+                }
+            ]
+        },
+        "9": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.7001713090E+04",
+                        "0.1051366090E+04",
+                        "0.2392856900E+03",
+                        "0.6739744530E+02",
+                        "0.2151995730E+02",
+                        "0.7403101300E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1819616901E-02",
+                            "0.1391607961E-01",
+                            "0.6840532453E-01",
+                            "0.2331857601E+00",
+                            "0.4712674392E+00",
+                            "0.3566185462E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.2084795280E+02",
+                        "0.4808308340E+01",
+                        "0.1344069860E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1085069751E+00",
+                            "-0.1464516581E+00",
+                            "0.1128688581E+01"
+                        ],
+                        [
+                            "0.7162872424E-01",
+                            "0.3459121027E+00",
+                            "0.7224699564E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.3581513930E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "hehre1972a"
+                    ]
+                }
+            ]
+        },
+        "10": {
+            "electron_shells": [
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0
+                    ],
+                    "exponents": [
+                        "0.8425851530E+04",
+                        "0.1268519400E+04",
+                        "0.2896214140E+03",
+                        "0.8185900400E+02",
+                        "0.2625150790E+02",
+                        "0.9094720510E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1884348050E-02",
+                            "0.1433689940E-01",
+                            "0.7010962331E-01",
+                            "0.2373732660E+00",
+                            "0.4730071261E+00",
+                            "0.3484012410E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.2653213100E+02",
+                        "0.6101755010E+01",
+                        "0.1696271530E+01"
+                    ],
+                    "coefficients": [
+                        [
+                            "-0.1071182872E+00",
+                            "-0.1461638213E+00",
+                            "0.1127773503E+01"
+                        ],
+                        [
+                            "0.7190958851E-01",
+                            "0.3495133720E+00",
+                            "0.7199405121E+00"
+                        ]
+                    ]
+                },
+                {
+                    "function_type": "gto",
+                    "region": "valence",
+                    "angular_momentum": [
+                        0,
+                        1
+                    ],
+                    "exponents": [
+                        "0.4458187000E+00"
+                    ],
+                    "coefficients": [
+                        [
+                            "0.1000000000E+01"
+                        ],
+                        [
+                            "0.1000000000E+01"
+                        ]
+                    ]
+                }
+            ],
+            "references": [
+                {
+                    "reference_description": "6-31G Split-valence basis set",
+                    "reference_keys": [
+                        "gaussian09e01"
+                    ]
+                }
+            ]
+        }
+    },
+    "version": "1",
+    "function_types": [
+        "gto"
+    ],
+    "names": [
+        "6-31G"
+    ],
+    "tags": [],
+    "family": "pople",
+    "description": "6-31G valence double-zeta",
+    "role": "orbital",
+    "auxiliaries": {},
+    "name": "6-31G"
+}

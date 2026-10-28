@@ -1,0 +1,154 @@
+# Hartree–Fock in chem-rs: a reading guide
+
+This guide walks through the Restricted Hartree–Fock (RHF) implementation, which is milestones M0–M3 of [DESIGN.md](DESIGN.md). Every equation below links to the code that implements it. The examples print the intermediate quantities, and the tests prove the results against PySCF.
+
+Recommended companion text: Szabo & Ostlund, *Modern Quantum Chemistry*, ch. 3 (HF and the Roothaan equations) and appendix A (Gaussian integrals). For the McMurchie–Davidson integrals, see Helgaker, Jørgensen & Olsen, ch. 9.
+
+---
+
+## 0. Running things
+
+```sh
+cargo test --release                                   # all checks (~1 s once built)
+cargo run --release --example 01_water_walkthrough     # step-by-step HF on water
+cargo run --release --example 02_h2_dissociation       # potential energy curve + RHF failure
+cargo run --release --example 03_scf_convergence       # guesses, DIIS, multiple SCF solutions
+cargo run --release --example 04_basis_sets            # basis-set convergence
+cargo run --release --example 05_performance           # timings and thread scaling (~1 min)
+cargo run --release -- data/molecules/h2o.xyz cc-pvdz  # CLI: any .xyz + built-in basis
+cargo run --release -- data/molecules/h2o.xyz 6-31g* --cartesian
+```
+
+Built-in basis sets: `sto-3g`, `6-31g`, `6-31g*`, `cc-pvdz` (elements H–Ne, from basissetexchange.org, stored in `data/basis/`). Molecules are in `data/molecules/` (XYZ format in Å, with an optional `charge=` on line 2).
+
+To regenerate the reference data you need PySCF (`pip install pyscf`). Then run `python scripts/gen_refs.py`, which rewrites `tests/reference/*.json`.
+
+---
+
+## 1. The problem
+
+Under the Born–Oppenheimer approximation the nuclei are fixed, and we want the lowest energy of the electrons. Hartree–Fock approximates the many-electron wavefunction as **one Slater determinant**. RHF puts electrons in pairs: *N*/2 spatial orbitals ψᵢ, each holding one α and one β electron.
+
+Each orbital is expanded in a fixed set of atom-centred functions: ψᵢ = Σ_μ C_μi χ_μ. The unknowns are the coefficient matrix **C**, and minimising the energy gives the Roothaan–Hall equations:
+
+```
+F(C) C = S C ε
+```
+
+The equation is nonlinear because the Fock matrix **F** depends on **C**, so it is solved by iteration.
+
+## 2. Molecule → [src/molecule.rs](../src/molecule.rs)
+
+All internal units are atomic: bohr and hartree. The XYZ reader converts Å → bohr using PySCF's constant (`src/units.rs`), so geometries agree with PySCF to the last bit.
+
+E_nn = Σ_{A<B} Z_A Z_B / R_AB is [`nuclear_repulsion`](../src/molecule.rs#L116). This is a constant for a fixed geometry, but it matters for energy differences and forces.
+
+## 3. Basis functions → [src/basis.rs](../src/basis.rs)
+
+A *shell* is a group of contracted Gaussians sharing a centre, an angular momentum *l*, and exponents:
+
+```
+χ(r) = Σ_k c_k · x^lx y^ly z^lz · exp(−α_k r²)
+```
+
+Gaussians are used, rather than the physically better Slater functions exp(−ζr), because a product of two Gaussians is a Gaussian. That turns every integral into closed form plus one special function.
+
+Things to look at in [`make_shell`](../src/basis.rs#L240):
+
+- **Normalisation.** Each primitive gets N(α, l). Then the whole contraction is rescaled so ⟨χ|χ⟩ = 1 (line ~257).
+- **Basis-file layouts.** "SP" shells (Pople bases) share exponents between s and p. *General contractions* (cc-pVDZ) reuse one set of exponents for several s functions.
+- **Cartesian vs. spherical d.** There are 6 Cartesian d functions (xx, xy, ...), but only 5 true l = 2 functions. The 6th combination, x²+y²+z², is really s-like. [`spherical_transform`](../src/basis.rs#L302) builds the 6×5 matrix that removes it. Example 04 shows the resulting small energy difference.
+
+## 4. Integrals → [src/integrals/](../src/integrals/)
+
+Four kinds of integrals over basis functions are needed:
+
+| Symbol | Meaning | Code |
+|---|---|---|
+| S_μν = ⟨μ\|ν⟩ | overlap (the basis is not orthogonal) | [`overlap_cartesian`](../src/integrals/one_electron.rs#L40) |
+| T_μν = ⟨μ\|−½∇²\|ν⟩ | kinetic energy | [`kinetic_cartesian`](../src/integrals/one_electron.rs#L57) |
+| V_μν = ⟨μ\|−Σ Z_C/r_C\|ν⟩ | attraction to nuclei | [`nuclear_cartesian`](../src/integrals/one_electron.rs#L86) |
+| (μν\|λσ) | electron–electron repulsion | [`eri_cartesian`](../src/integrals/two_electron.rs#L129) |
+
+### The McMurchie–Davidson method
+
+- **Gaussian product theorem.** exp(−a x_A²)·exp(−b x_B²) is a single Gaussian centred at P = (aA + bB)/(a + b).
+- **Hermite expansion.** The polynomial prefactor x_A^i x_B^j is re-expanded around P in *Hermite Gaussians* Λ_t, with coefficients E^{ij}_t from a three-term recurrence: [`HermiteE::new`](../src/integrals/hermite.rs#L41).
+- **Overlap.** Hermite Gaussians integrate to zero except for t = 0, which leaves S = E₀ᴵ·E₀ʸ·E₀ᶻ·(π/p)^{3/2}.
+- **Coulomb integrals.** 1/r becomes a 1D integral (the **Boys function** F_m(T), in [src/boys.rs](../src/boys.rs)). Derivatives with respect to the centre give the Hermite Coulomb integrals R_tuv: [`HermiteR::compute`](../src/integrals/hermite.rs#L122).
+- **Electron repulsion.** (ab|cd) = prefactor · Σ E^{ab}_{tuv} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ,u+ν,v+φ}.
+
+### ERI storage
+
+There are N⁴ ERIs, but only about N⁴/8 are unique, because (μν|λσ) = (νμ|λσ) = (λσ|μν) = …. [`EriTensor`](../src/integrals/two_electron.rs) stores only the unique ones. [`compute_eri`](../src/integrals/two_electron.rs#L203) also skips shell quartets whose **Schwarz bound** √(ab|ab)·√(cd|cd) is negligible.
+
+**Memory:** 114 functions (benzene/cc-pVDZ) need 21 M doubles, about 170 MB. 300 functions would need about 8 GB, which is why big codes recompute ERIs every iteration ("direct SCF").
+
+## 5. The SCF loop → [src/scf.rs](../src/scf.rs)
+
+[`Rhf::run`](../src/scf.rs#L325) performs these steps:
+
+1. **Orthogonaliser.** [`orthogonalizer`](../src/linalg.rs#L22) builds X with XᵀSX = 1. This turns FC = SCε into an ordinary eigenproblem F′C′ = C′ε with F′ = XᵀFX, and C = XC′.
+2. **Guess a density.** `CoreHamiltonian` diagonalises H = T + V and ignores electron repulsion. `Gwh` (the default, [line 338](../src/scf.rs#L338)) is a Hückel-style estimate.
+3. **Build the Fock matrix:** F = H + J − ½K. [`build_jk`](../src/scf.rs#L73) contracts the ERIs with the density:
+   - J (Coulomb): the classical repulsion from the average electron cloud.
+   - K (exchange): a purely quantum term from antisymmetry. It lowers the energy of same-spin electrons and cancels the self-interaction that J alone would include.
+4. **Energy:** E = ½ Tr[P(H + F)] + E_nn ([line 365](../src/scf.rs#L365)). Why ½(H + F) rather than F? Each Fock eigenvalue already counts the repulsion with every other electron, so summing ε would double-count it.
+5. **Convergence check.** FPS − SPF = 0 exactly at self-consistency ([line 371](../src/scf.rs#L371)). This commutator is the orbital gradient: the derivative of E with respect to rotating occupied into virtual orbitals.
+6. **DIIS.** [`Diis::extrapolate`](../src/scf.rs#L234) finds the combination of previous Fock matrices whose combined error is smallest.
+7. **Diagonalise and rebuild.** Diagonalise F′, then rebuild P = 2 C_occ C_occᵀ ([`density`](../src/scf.rs#L314)), filling the lowest N/2 orbitals (*aufbau*).
+
+### What the examples show
+
+- **01:** every matrix and every iteration for water/STO-3G. Plain iteration takes 23 steps; DIIS takes 8.
+- **02:** RHF gives a reasonable H₂ bond length (0.75 Å in cc-pVDZ vs. 0.741 Å experiment), but the energy goes to the wrong limit as R → ∞. At 6 Å it is about 155 kcal/mol above two H atoms. One determinant cannot describe two separated radicals. This is the motivation for UHF and correlated methods.
+- **03:** N₂/STO-3G has **two** self-consistent solutions. The core guess finds one 0.73 Eₕ too high, with broken cylindrical symmetry. SCF convergence is a real research topic (see DESIGN.md §1.4).
+- **04:** the variational principle in action: bigger basis → lower energy. Koopmans' theorem: −ε_HOMO ≈ ionisation energy. For water it gives 13.4 eV vs. 12.6 eV measured, because HF neglects both relaxation and correlation.
+- **05:** where the time goes (next section).
+
+## 6. How correctness is established → [tests/](../tests/)
+
+| Test file | What it proves |
+|---|---|
+| `boys.rs` | F_m(T) matches SciPy's ₁F₁ to 10⁻¹³ relative, for m ≤ 16 and T up to 500 |
+| `integrals.rs` | Every S, T, V element and sampled ERIs match PySCF/libcint to 10⁻¹⁰ (observed ~10⁻¹⁴) for STO-3G, Cartesian 6-31G\*, and spherical cc-pVDZ |
+| `rhf_energies.rs` | 23 molecule/basis combinations match PySCF total energies to 10⁻⁸ Eₕ (observed ≤ 10⁻¹²) and orbital energies to 10⁻⁶; Crawford's water; N₂ multiple-solution trap |
+| `invariants.rs` | Energy is unchanged by rotation and translation. Tr(PS) = N. PSP = 2P. CᵀSC = 1. Mulliken charges sum to the total charge. DIIS changes speed but not the answer. A converged density is a fixed point. Szabo & Ostlund's H₂ value. |
+
+The reference data in `tests/reference/` is generated by `scripts/gen_refs.py` from the **same** basis-set files, so both codes use identical exponents.
+
+## 7. Performance baseline
+
+Measured on the development machine (Linux, 8 hardware threads). PySCF 2.14 was run on the same machine with `scripts/pyscf_timing.py`. Energies agree to 10⁻¹⁰ Eₕ.
+
+| Benzene | N | chem-rs ERI | chem-rs SCF | chem-rs total | PySCF total |
+|---|---|---|---|---|---|
+| STO-3G | 36 | 0.23 s | 0.02 s | ~0.25 s | 0.32 s |
+| 6-31G | 66 | 1.0 s | 0.23 s | ~1.2 s | 0.69 s |
+| 6-31G\* | 96 | 2.2 s | 1.9 s | ~4.1 s | 1.5 s |
+| cc-pVDZ | 114 | 13.1 s | 4.8 s | ~18 s | 2.6 s |
+
+So chem-rs is 2.7× slower than PySCF at 6-31G\* and 7× slower at cc-pVDZ. M4's target is ≤ 3×. The obvious causes:
+
+1. **General contractions.** cc-pVDZ's three s shells on each carbon share 9 primitives. They are treated as separate shells, so the same primitive integrals are recomputed up to 3×3×3×3 times. libcint computes all contractions at once.
+2. **Boys function.** It uses a series of up to ~100 terms. Tabulated values plus a Taylor expansion would be ~10× faster.
+3. **`build_jk`** loops over all N⁴ index combinations with a packed lookup each time. Looping over unique quartets once and scattering into J and K is about 8× less work.
+4. **Allocations.** Each shell quartet allocates its output and transform buffers.
+5. **Thread scaling.** ERI evaluation scales well to 4 threads (3.3×) but not to 8, which suggests hyper-threads or memory bandwidth. This is worth investigating on the M1, which has performance and efficiency cores.
+
+---
+
+## 8. Exercises (roughly easiest first)
+
+Each exercise names its validation. PySCF can produce the reference value for all of them.
+
+1. **Dipole moment.** Add dipole integrals ⟨μ|r_C|ν⟩. Hint: x_C = x_P + (P_x − C_x), so it's an E^{ij}_1 term. Then μ = −Tr(P·D) + Σ Z_A R_A. Check against `mf.dip_moment()`.
+2. **MP2 correlation energy.** Transform ERIs to the MO basis, (ia|jb) = Σ C_μi C_νa C_λj C_σb (μν|λσ), then E_MP2 = Σ (ia|jb)[2(ia|jb) − (ib|ja)] / (ε_i + ε_j − ε_a − ε_b). Check against `pyscf.mp.MP2`. Doing the transform as four successive one-index transforms (O(N⁵)) instead of all at once (O(N⁸)) is the lesson.
+3. **Faster `build_jk`.** Loop over unique (ij|kl) only and add each value into the 2 J and 4 K entries it touches. Measure before and after with example 05.
+4. **Tabulated Boys function.** Precompute F_m on a grid in T and use a 6-term Taylor expansion. The test in `tests/boys.rs` must still pass.
+5. **UHF.** Use separate α and β orbitals, with F^α = H + J[P^α + P^β] − K[P^α]. Re-run example 02 and watch H₂ dissociate correctly beyond the Coulson–Fischer point (~1.2 Å).
+6. **SCF stability analysis.** Build the orbital Hessian, find its lowest eigenvalue, and detect that the N₂ core-guess solution is unstable (example 03).
+7. **SAD guess.** Superpose spherically averaged atomic densities. Compare iteration counts with GWH in example 03.
+8. **Analytic gradients.** This is milestone M5 and the gateway to geometry optimisation and molecular dynamics. Validate against finite differences of the energy.
+
+After these, the next phase in DESIGN.md is Kohn–Sham DFT (M6–M7). It reuses everything above except that K is replaced by a numerically integrated exchange–correlation potential.
