@@ -3,12 +3,16 @@
 //! ```text
 //! cargo run --release -- data/molecules/h2o.xyz cc-pvdz
 //! cargo run --release -- data/molecules/h2o.xyz 6-31g* --cartesian
+//! cargo run --release -- data/molecules/h2o.xyz cc-pvdz --gradient
+//! cargo run --release -- data/molecules/h2o.xyz cc-pvdz --optimize
 //! ```
 
 use std::process::ExitCode;
 
 use chem_rs::basis::builtin_basis_names;
+use chem_rs::gradient::rhf_gradient;
 use chem_rs::molecule::element_symbol;
+use chem_rs::optimize::{OptimizeOptions, optimize_geometry};
 use chem_rs::scf::mulliken_charges;
 use chem_rs::units::{BOHR_IN_ANGSTROM, HARTREE_TO_EV};
 use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
@@ -17,7 +21,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     if positional.len() != 2 {
-        eprintln!("usage: chem-rs <molecule.xyz> <basis> [--cartesian]");
+        eprintln!("usage: chem-rs <molecule.xyz> <basis> [--cartesian] [--gradient] [--optimize]");
         eprintln!("built-in basis sets: {}", builtin_basis_names().join(", "));
         return ExitCode::FAILURE;
     }
@@ -26,7 +30,13 @@ fn main() -> ExitCode {
     } else {
         AngularForm::Spherical
     };
-    match run(positional[0], positional[1], form) {
+    let flag = |f: &str| args.iter().any(|a| a == f);
+    let result = if flag("--optimize") {
+        optimize(positional[0], positional[1], form)
+    } else {
+        run(positional[0], positional[1], form, flag("--gradient"))
+    };
+    match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("error: {e}");
@@ -35,7 +45,46 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(path: &str, basis_name: &str, form: AngularForm) -> chem_rs::Result<()> {
+fn print_geometry(mol: &Molecule) {
+    for a in &mol.atoms {
+        let r = a.position.map(|x| x * BOHR_IN_ANGSTROM);
+        println!(
+            "  {:2} {:14.8} {:14.8} {:14.8}",
+            element_symbol(a.z),
+            r[0],
+            r[1],
+            r[2]
+        );
+    }
+}
+
+fn optimize(path: &str, basis_name: &str, form: AngularForm) -> chem_rs::Result<()> {
+    let mol = Molecule::from_xyz_file(path)?;
+    let basis = BasisSet::new(&mol, basis_name, form)?;
+    println!(
+        "Optimising {} atoms with {} ({} functions)\n",
+        mol.atoms.len(),
+        basis.name,
+        basis.n_basis
+    );
+    let opts = OptimizeOptions {
+        verbose: true,
+        ..Default::default()
+    };
+    let r = optimize_geometry(&mol, &basis, &ScfOptions::default(), &opts)?;
+    if !r.converged {
+        println!("\nWARNING: optimisation did not converge");
+    }
+    println!(
+        "\nfinal RHF energy {:.12} Eh\noptimised geometry (Å), XYZ format:\n",
+        r.energy
+    );
+    println!("{}\ncharge={}", mol.atoms.len(), mol.charge);
+    print_geometry(&r.molecule);
+    Ok(())
+}
+
+fn run(path: &str, basis_name: &str, form: AngularForm, gradient: bool) -> chem_rs::Result<()> {
     let mol = Molecule::from_xyz_file(path)?;
     let basis = BasisSet::new(&mol, basis_name, form)?;
 
@@ -104,6 +153,19 @@ fn run(path: &str, basis_name: &str, form: AngularForm) -> chem_rs::Result<()> {
         &rhf.integrals.overlap,
     )) {
         println!("  {:2} {:+.4}", element_symbol(a.z), q);
+    }
+
+    if gradient {
+        println!("\nnuclear gradient dE/dR (hartree/bohr):");
+        for (a, g) in mol.atoms.iter().zip(rhf_gradient(&rhf, &r)) {
+            println!(
+                "  {:2} {:14.8} {:14.8} {:14.8}",
+                element_symbol(a.z),
+                g[0],
+                g[1],
+                g[2]
+            );
+        }
     }
     Ok(())
 }

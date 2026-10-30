@@ -324,6 +324,8 @@ pub trait ForceProvider { fn energy_forces(&mut self, pos: &[[f64; 3]], forces: 
 
 Each milestone has a **binary acceptance criterion**. Effort estimates assume part-time learning pace and are rough.
 
+**Status (2026-10-28):** M0–M3 and M5 are complete and meet their acceptance criteria; [GUIDE.md](GUIDE.md) has the measured results. M4 (performance) was skipped ahead of M5 and is still open. Benzene/6-31G\* is currently 2.7× PySCF wall time, just inside the M4 target, but cc-pVDZ is 7× slower.
+
 | # | Milestone | Acceptance criterion | Est. |
 |---|---|---|---|
 | **M0** | Scaffolding: `Molecule`, units, XYZ parser, basis-set loader (STO-3G, 6-31G, 6-31G\*, cc-pVDZ from BSE JSON), `scripts/gen_refs.py` | Nuclear repulsion for the H₂O reference geometry matches PySCF to $10^{-12}$. Basis function count matches PySCF for 5 molecules × 4 basis sets. | 1 wk |

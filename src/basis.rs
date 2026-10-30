@@ -174,6 +174,16 @@ impl BasisSet {
         })
     }
 
+    /// The same basis placed on a displaced copy of the molecule (same atoms, same
+    /// order, new positions). Used by geometry optimisation and finite differences.
+    pub fn with_geometry(&self, mol: &Molecule) -> Self {
+        let mut moved = self.clone();
+        for shell in &mut moved.shells {
+            shell.center = mol.atoms[shell.atom].position;
+        }
+        moved
+    }
+
     /// Atom index of every basis function (used for population analysis).
     pub fn function_atoms(&self) -> Vec<usize> {
         self.shells

@@ -155,6 +155,73 @@ def integrals(mol_name, basis_name, cart, rng):
     }
 
 
+GRADIENT_CASES = [
+    ("h2o", "sto-3g", False),
+    ("h2o", "6-31g_st", True),
+    ("h2o", "cc-pvdz", False),
+    ("nh3", "6-31g", False),
+    ("hf", "6-31g_st", False),
+    ("co", "cc-pvdz", False),
+    ("formaldehyde", "cc-pvdz", False),
+    ("ethylene", "6-31g", False),
+]
+
+OPTIMIZATION_CASES = [
+    ("h2o", "sto-3g", False),
+    ("h2o", "cc-pvdz", False),
+    ("nh3", "6-31g", False),
+    ("formaldehyde", "sto-3g", False),
+]
+
+
+def gradients():
+    out = []
+    for mol_name, basis_name, cart in GRADIENT_CASES:
+        mol = build(mol_name, basis_name, cart)
+        mf = run_rhf(mol)
+        g = mf.nuc_grad_method().kernel()
+        print(f"  {mol_name:14s} {basis_name:9s} cart={cart!s:5s} max|g|={abs(g).max():.6f}")
+        out.append(
+            {
+                "molecule": mol_name,
+                "basis": basis_name,
+                "cartesian": cart,
+                "e_tot": mf.e_tot,
+                "gradient": g.tolist(),
+            }
+        )
+    return out
+
+
+def optimize(mol_name, basis_name, cart):
+    """Tightly converged minimum: SciPy BFGS on Cartesian coordinates with PySCF gradients."""
+    from scipy.optimize import minimize
+
+    mol = build(mol_name, basis_name, cart)
+    state = {"dm": None}
+
+    def energy_and_gradient(x):
+        mol.set_geom_(x.reshape(-1, 3), unit="Bohr")
+        mf = scf.RHF(mol)
+        mf.conv_tol = 1e-12
+        mf.conv_tol_grad = 1e-9
+        mf.verbose = 0
+        mf.kernel(dm0=state["dm"])
+        state["dm"] = mf.make_rdm1()
+        return mf.e_tot, mf.nuc_grad_method().kernel().ravel()
+
+    res = minimize(energy_and_gradient, mol.atom_coords().ravel(), jac=True, method="BFGS", options={"gtol": 1e-7})
+    e, g = energy_and_gradient(res.x)
+    print(f"  {mol_name:14s} {basis_name:9s} E={e:.12f} max|g|={abs(g).max():.1e}")
+    return {
+        "molecule": mol_name,
+        "basis": basis_name,
+        "cartesian": cart,
+        "e_tot": e,
+        "coordinates_bohr": res.x.reshape(-1, 3).tolist(),
+    }
+
+
 def boys():
     # F_m(T) = 1F1(m + 1/2; m + 3/2; -T) / (2m + 1)
     ts = [0.0, 1e-8, 1e-3, 0.1, 0.5, 1.0, 2.5, 5.0, 10.0, 17.3, 25.0, 29.9, 30.1, 35.0, 50.0, 100.0, 500.0]
@@ -177,6 +244,18 @@ def main():
     print("Integrals:")
     ints = [integrals(*case, rng) for case in INTEGRAL_CASES]
     (OUT_DIR / "integrals.json").write_text(json.dumps({"meta": meta, "cases": ints}))
+
+    print("RHF gradients:")
+    (OUT_DIR / "rhf_gradients.json").write_text(
+        json.dumps(
+            {
+                "meta": meta,
+                "gradients": gradients(),
+                "optimized": [optimize(*case) for case in OPTIMIZATION_CASES],
+            },
+            indent=1,
+        )
+    )
 
     print("Boys function:")
     (OUT_DIR / "boys.json").write_text(json.dumps({"meta": meta, "values": boys()}))

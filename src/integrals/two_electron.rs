@@ -70,6 +70,8 @@ impl EriTensor {
 
 /// Per-primitive-pair data that is reused for every quartet the pair appears in.
 struct PrimitivePair {
+    /// Exponent of the bra primitive (needed for derivatives).
+    exp_a: f64,
     p: f64,
     center: [f64; 3],
     coef: f64,
@@ -86,7 +88,8 @@ struct ShellPair<'a> {
 }
 
 impl<'a> ShellPair<'a> {
-    fn new(a: &'a Shell, b: &'a Shell) -> Self {
+    /// `extra_i` = 1 builds E tables one order higher on the bra side, as needed for ∂/∂A.
+    fn new(a: &'a Shell, b: &'a Shell, extra_i: usize) -> Self {
         let (ca, cb) = (cartesian_components(a.l), cartesian_components(b.l));
         let components = ca
             .iter()
@@ -97,11 +100,13 @@ impl<'a> ShellPair<'a> {
             for (&eb, &cfb) in b.exponents.iter().zip(&b.coefficients) {
                 let p = ea + eb;
                 prims.push(PrimitivePair {
+                    exp_a: ea,
                     p,
                     center: [0, 1, 2].map(|k| (ea * a.center[k] + eb * b.center[k]) / p),
                     coef: cfa * cfb,
-                    e: [0, 1, 2]
-                        .map(|k| HermiteE::new(a.l, b.l, ea, eb, a.center[k] - b.center[k])),
+                    e: [0, 1, 2].map(|k| {
+                        HermiteE::new(a.l + extra_i, b.l, ea, eb, a.center[k] - b.center[k])
+                    }),
                 });
             }
         }
@@ -125,6 +130,41 @@ struct Scratch {
     g: Vec<f64>,
 }
 
+/// Contract the ket side of one primitive quartet into
+/// G[cd][t][u][v] = Σ_{τνφ} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ, u+ν, v+φ}   for t + u + v ≤ lab.
+fn contract_ket(cd: &ShellPair, p2: &PrimitivePair, r: &HermiteR, lab: usize, g: &mut Vec<f64>) {
+    let dim = lab + 1;
+    let ncd = cd.components.len();
+    g.clear();
+    g.resize(ncd * dim * dim * dim, 0.0);
+    for (icd, (lc, ld)) in cd.components.iter().enumerate() {
+        let gblock = &mut g[icd * dim * dim * dim..][..dim * dim * dim];
+        for tau in 0..=lc[0] + ld[0] {
+            let ex = p2.e[0].get(lc[0], ld[0], tau);
+            for nu in 0..=lc[1] + ld[1] {
+                let exy = ex * p2.e[1].get(lc[1], ld[1], nu);
+                for phi in 0..=lc[2] + ld[2] {
+                    let mut w = exy * p2.e[2].get(lc[2], ld[2], phi);
+                    if (tau + nu + phi) % 2 == 1 {
+                        w = -w;
+                    }
+                    if w == 0.0 {
+                        continue;
+                    }
+                    for t in 0..=lab {
+                        for u in 0..=lab - t {
+                            for v in 0..=lab - t - u {
+                                gblock[(t * dim + u) * dim + v] +=
+                                    w * r.get(t + tau, u + nu, v + phi);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Cartesian ERI block (ab|cd), row-major over (a, b, c, d) components.
 fn eri_cartesian(ab: &ShellPair, cd: &ShellPair, scratch: &mut Scratch) -> Vec<f64> {
     let (lab, lcd) = (ab.l(), cd.l());
@@ -138,39 +178,11 @@ fn eri_cartesian(ab: &ShellPair, cd: &ShellPair, scratch: &mut Scratch) -> Vec<f
             let alpha = p * q / (p + q);
             let pq = [0, 1, 2].map(|k| p1.center[k] - p2.center[k]);
             let pref = 2.0 * PI.powf(2.5) / (p * q * (p + q).sqrt()) * p1.coef * p2.coef;
-            let r = &mut scratch.r;
-            r.compute(lab + lcd, alpha, pq);
+            scratch.r.compute(lab + lcd, alpha, pq);
 
             // Step 1: G[cd][t][u][v] = Σ_{τνφ} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ, u+ν, v+φ}
-            let g = &mut scratch.g;
-            g.clear();
-            g.resize(ncd * dim * dim * dim, 0.0);
-            for (icd, (lc, ld)) in cd.components.iter().enumerate() {
-                let gblock = &mut g[icd * dim * dim * dim..][..dim * dim * dim];
-                for tau in 0..=lc[0] + ld[0] {
-                    let ex = p2.e[0].get(lc[0], ld[0], tau);
-                    for nu in 0..=lc[1] + ld[1] {
-                        let exy = ex * p2.e[1].get(lc[1], ld[1], nu);
-                        for phi in 0..=lc[2] + ld[2] {
-                            let mut w = exy * p2.e[2].get(lc[2], ld[2], phi);
-                            if (tau + nu + phi) % 2 == 1 {
-                                w = -w;
-                            }
-                            if w == 0.0 {
-                                continue;
-                            }
-                            for t in 0..=lab {
-                                for u in 0..=lab - t {
-                                    for v in 0..=lab - t - u {
-                                        gblock[(t * dim + u) * dim + v] +=
-                                            w * r.get(t + tau, u + nu, v + phi);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            contract_ket(cd, p2, &scratch.r, lab, &mut scratch.g);
+            let g = &scratch.g;
 
             // Step 2: (ab|cd) += pref Σ_{tuv} E^{ab}_{tuv} G[cd][tuv]
             for (iab, (la, lb)) in ab.components.iter().enumerate() {
@@ -210,7 +222,7 @@ pub fn compute_eri(basis: &BasisSet) -> EriTensor {
         (0..ns).flat_map(|a| (0..=a).map(move |b| (a, b))).collect();
     let pairs: Vec<ShellPair> = pair_shells
         .iter()
-        .map(|&(a, b)| ShellPair::new(&shells[a], &shells[b]))
+        .map(|&(a, b)| ShellPair::new(&shells[a], &shells[b], 0))
         .collect();
 
     // Schwarz factors Q_ab = √ max |(ab|ab)|.
@@ -286,4 +298,153 @@ pub fn compute_eri(basis: &BasisSet) -> EriTensor {
     );
 
     EriTensor { n, data }
+}
+
+/// The three Cartesian blocks (∂_k a b|cd), k = x, y, z, where ∂_k differentiates
+/// the first function with respect to its centre. `ab` must be built with `extra_i = 1`.
+fn eri_bra_derivative_cartesian(
+    ab: &ShellPair,
+    cd: &ShellPair,
+    scratch: &mut Scratch,
+) -> [Vec<f64>; 3] {
+    // Differentiating raises the bra's angular momentum by one.
+    let (lab, lcd) = (ab.l() + 1, cd.l());
+    let dim = lab + 1;
+    let ncd = cd.components.len();
+    let mut out = [0, 1, 2].map(|_| vec![0.0; ab.components.len() * ncd]);
+
+    for p1 in &ab.prims {
+        for p2 in &cd.prims {
+            let (p, q) = (p1.p, p2.p);
+            let alpha = p * q / (p + q);
+            let pq = [0, 1, 2].map(|k| p1.center[k] - p2.center[k]);
+            let pref = 2.0 * PI.powf(2.5) / (p * q * (p + q).sqrt()) * p1.coef * p2.coef;
+            scratch.r.compute(lab + lcd, alpha, pq);
+            contract_ket(cd, p2, &scratch.r, lab, &mut scratch.g);
+            let g = &scratch.g;
+
+            for (iab, (la, lb)) in ab.components.iter().enumerate() {
+                for (k, block) in out.iter_mut().enumerate() {
+                    // Hermite coefficient in direction `dir`, differentiated if dir == k.
+                    let coef = |dir: usize, t: usize| {
+                        if dir == k {
+                            p1.e[dir].bra_derivative(p1.exp_a, la[dir], lb[dir], t)
+                        } else {
+                            p1.e[dir].get_or_zero(la[dir], lb[dir], t)
+                        }
+                    };
+                    let top = |dir: usize| la[dir] + lb[dir] + usize::from(dir == k);
+                    let row = &mut block[iab * ncd..][..ncd];
+                    for t in 0..=top(0) {
+                        let ex = coef(0, t);
+                        for u in 0..=top(1) {
+                            let exy = ex * coef(1, u);
+                            for v in 0..=top(2) {
+                                let w = pref * exy * coef(2, v);
+                                if w == 0.0 {
+                                    continue;
+                                }
+                                let off = (t * dim + u) * dim + v;
+                                for (icd, o) in row.iter_mut().enumerate() {
+                                    *o += w * g[icd * dim * dim * dim + off];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Two-electron part of the RHF nuclear gradient, one `[x, y, z]` per atom:
+///
+/// ```text
+/// dE₂/dX_A = ½ Σ_{μνλσ} Γ_μνλσ ∂(μν|λσ)/∂X_A,
+/// Γ_μνλσ   = P_μν P_λσ − ¼ (P_μλ P_νσ + P_μσ P_νλ)
+/// ```
+///
+/// Γ has the same 8-fold symmetry as the integrals, so the four places the
+/// derivative can act (μ, ν, λ or σ on atom A) contribute equally:
+/// dE₂/dX_A = 2 Σ_{μ ∈ A} Σ_{νλσ} Γ_μνλσ (∂_X μ ν|λσ). We therefore only need
+/// derivatives of the first function, over all (a, b) shell pairs and c ≥ d.
+///
+/// No Schwarz screening here: |(ab|ab)| does not bound derivative integrals.
+pub fn eri_gradient(basis: &BasisSet, density: &faer::Mat<f64>, n_atoms: usize) -> Vec<[f64; 3]> {
+    let shells = &basis.shells;
+    let ns = shells.len();
+    let n = basis.n_basis;
+    let p: Vec<f64> = (0..n * n).map(|x| density[(x / n, x % n)]).collect();
+    let gamma = |m: usize, nu: usize, l: usize, s: usize| {
+        p[m * n + nu] * p[l * n + s]
+            - 0.25 * (p[m * n + l] * p[nu * n + s] + p[m * n + s] * p[nu * n + l])
+    };
+
+    let bra: Vec<(usize, usize)> = (0..ns).flat_map(|a| (0..ns).map(move |b| (a, b))).collect();
+    let ket_shells: Vec<(usize, usize)> =
+        (0..ns).flat_map(|c| (0..=c).map(move |d| (c, d))).collect();
+    let kets: Vec<ShellPair> = ket_shells
+        .iter()
+        .map(|&(c, d)| ShellPair::new(&shells[c], &shells[d], 0))
+        .collect();
+
+    bra.par_iter()
+        .map_init(Scratch::default, |scratch, &(a, b)| {
+            let ab = ShellPair::new(&shells[a], &shells[b], 1);
+            let mut g = [0.0; 3];
+            for (cd, &(c, d)) in kets.iter().zip(&ket_shells) {
+                let blocks = eri_bra_derivative_cartesian(&ab, cd, scratch)
+                    .map(|blk| cartesian_to_functions(blk, &[ab.a, ab.b, cd.a, cd.b]));
+                let (oa, ob, oc, od) = (
+                    basis.offsets[a],
+                    basis.offsets[b],
+                    basis.offsets[c],
+                    basis.offsets[d],
+                );
+                let (na, nb, nc, nd) = (
+                    shells[a].n_functions,
+                    shells[b].n_functions,
+                    shells[c].n_functions,
+                    shells[d].n_functions,
+                );
+                // (cd) and (dc) contribute equally; only c ≥ d is computed.
+                let weight = if c == d { 1.0 } else { 2.0 };
+                let mut idx = 0;
+                for i in oa..oa + na {
+                    for j in ob..ob + nb {
+                        for k in oc..oc + nc {
+                            for l in od..od + nd {
+                                let gm = weight * gamma(i, j, k, l);
+                                for x in 0..3 {
+                                    g[x] += gm * blocks[x][idx];
+                                }
+                                idx += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            (shells[a].atom, g)
+        })
+        .fold(
+            || vec![[0.0; 3]; n_atoms],
+            |mut acc, (atom, g)| {
+                for x in 0..3 {
+                    acc[atom][x] += 2.0 * g[x];
+                }
+                acc
+            },
+        )
+        .reduce(
+            || vec![[0.0; 3]; n_atoms],
+            |mut a, b| {
+                for (x, y) in a.iter_mut().zip(&b) {
+                    for k in 0..3 {
+                        x[k] += y[k];
+                    }
+                }
+                a
+            },
+        )
 }

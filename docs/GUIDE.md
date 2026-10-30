@@ -1,6 +1,6 @@
 # Hartree–Fock in chem-rs: a reading guide
 
-This guide walks through the Restricted Hartree–Fock (RHF) implementation, which is milestones M0–M3 of [DESIGN.md](DESIGN.md). Every equation below links to the code that implements it. The examples print the intermediate quantities, and the tests prove the results against PySCF.
+This guide walks through the Restricted Hartree–Fock (RHF) implementation, which covers milestones M0–M5 of [DESIGN.md](DESIGN.md): energies, then analytic gradients and geometry optimisation. Every equation below links to the code that implements it. The examples print the intermediate quantities, and the tests prove the results against PySCF.
 
 Recommended companion text: Szabo & Ostlund, *Modern Quantum Chemistry*, ch. 3 (HF and the Roothaan equations) and appendix A (Gaussian integrals). For the McMurchie–Davidson integrals, see Helgaker, Jørgensen & Olsen, ch. 9.
 
@@ -15,8 +15,11 @@ cargo run --release --example 02_h2_dissociation       # potential energy curve 
 cargo run --release --example 03_scf_convergence       # guesses, DIIS, multiple SCF solutions
 cargo run --release --example 04_basis_sets            # basis-set convergence
 cargo run --release --example 05_performance           # timings and thread scaling (~1 min)
+cargo run --release --example 06_gradients_and_optimization  # forces and geometry optimisation
 cargo run --release -- data/molecules/h2o.xyz cc-pvdz  # CLI: any .xyz + built-in basis
 cargo run --release -- data/molecules/h2o.xyz 6-31g* --cartesian
+cargo run --release -- data/molecules/h2o.xyz cc-pvdz --gradient   # also print dE/dR
+cargo run --release -- data/molecules/h2o.xyz cc-pvdz --optimize   # find the minimum
 ```
 
 Built-in basis sets: `sto-3g`, `6-31g`, `6-31g*`, `cc-pvdz` (elements H–Ne, from basissetexchange.org, stored in `data/basis/`). Molecules are in `data/molecules/` (XYZ format in Å, with an optional `charge=` on line 2).
@@ -106,6 +109,42 @@ There are N⁴ ERIs, but only about N⁴/8 are unique, because (μν|λσ) = (ν
 - **04:** the variational principle in action: bigger basis → lower energy. Koopmans' theorem: −ε_HOMO ≈ ionisation energy. For water it gives 13.4 eV vs. 12.6 eV measured, because HF neglects both relaxation and correlation.
 - **05:** where the time goes (next section).
 
+## 5b. Nuclear gradients and geometry optimisation → [src/gradient.rs](../src/gradient.rs), [src/optimize.rs](../src/optimize.rs)
+
+The force on a nucleus is −dE/dR_A. Differentiating the RHF energy gives four terms ([`rhf_gradient_terms`](../src/gradient.rs#L100)):
+
+```
+dE/dX = Σ P_μν ∂H_μν/∂X                      core Hamiltonian
+      + ½ Σ Γ_μνλσ ∂(μν|λσ)/∂X                electron repulsion,  Γ = P_μν P_λσ − ¼(P_μλ P_νσ + P_μσ P_νλ)
+      − Σ W_μν ∂S_μν/∂X                       overlap,             W = 2 Σ_occ ε_i C_μi C_νi
+      + ∂E_nn/∂X                               nuclear repulsion
+```
+
+**Why is there no ∂C/∂X term?** The SCF energy is stationary with respect to orbital rotations, so changing C has no first-order effect. The only catch is that orbitals must stay orthonormal while S changes with the geometry. Enforcing that constraint produces the −W·∂S term. This "variational ⇒ no response needed" result is why HF and DFT gradients are cheap. Non-variational methods (MP2, CIS) need extra response equations.
+
+**Why do the basis functions contribute at all?** They are attached to atoms and move with them. Those contributions are called *Pulay forces*. If the basis were complete, only the Hellmann–Feynman force would remain: the electrostatic pull of the electron density on the nucleus.
+
+**Derivative integrals are almost free to code.** Differentiating a Gaussian with respect to its centre gives two Gaussians with angular momentum one higher and one lower:
+
+```
+∂/∂A_x [x_A^i e^(−a x_A²)] = 2a x_A^(i+1) e^(…) − i x_A^(i−1) e^(…)
+```
+
+So the Hermite coefficients become D^{ij}_t = 2a E^{i+1,j}_t − i E^{i−1,j}_t ([`bra_derivative`](../src/integrals/hermite.rs#L111)). Everything else is unchanged.
+
+The code only differentiates the first function of each integral and uses symmetry for the rest:
+- ⟨μ|ν⟩ and Γ are symmetric, so summing bra derivatives over all ordered shell pairs and doubling covers the ket derivatives too.
+- The ERI derivative can act on any of four positions, and all four contribute equally ([`eri_gradient`](../src/integrals/two_electron.rs#L374)).
+- The derivative of the nuclear attraction with respect to the nucleus itself (Hellmann–Feynman) comes from **translational invariance**: ∂/∂C = −(∂/∂A + ∂/∂B).
+
+**Checking it.** [`numerical_gradient`](../src/gradient.rs#L172) uses central differences [E(x+h) − E(x−h)]/2h with h = 10⁻⁴ bohr. The truncation error is about h²·E‴, around 10⁻⁹. The analytic and numerical gradients agree to that level.
+
+**Optimisation** ([`optimize_geometry`](../src/optimize.rs#L123)) uses BFGS in Cartesian coordinates. It learns an approximate inverse Hessian M from successive gradients, steps Δx = −M·g, caps any atom's displacement at 0.3 bohr, and halves a step if the energy rises. Each new geometry's SCF starts from the previous density.
+
+Example 06 shows:
+- **The four gradient terms for water.** Each is several hartree/bohr, yet they cancel to 0.01. This is why gradient code must be exactly right.
+- **Optimisation from a badly distorted start.** RHF/cc-pVDZ water converges to r(OH) = 0.946 Å and 104.6°. The experimental values are 0.958 Å and 104.5°; RHF bonds are systematically short.
+
 ## 6. How correctness is established → [tests/](../tests/)
 
 | Test file | What it proves |
@@ -113,6 +152,7 @@ There are N⁴ ERIs, but only about N⁴/8 are unique, because (μν|λσ) = (ν
 | `boys.rs` | F_m(T) matches SciPy's ₁F₁ to 10⁻¹³ relative, for m ≤ 16 and T up to 500 |
 | `integrals.rs` | Every S, T, V element and sampled ERIs match PySCF/libcint to 10⁻¹⁰ (observed ~10⁻¹⁴) for STO-3G, Cartesian 6-31G\*, and spherical cc-pVDZ |
 | `rhf_energies.rs` | 23 molecule/basis combinations match PySCF total energies to 10⁻⁸ Eₕ (observed ≤ 10⁻¹²) and orbital energies to 10⁻⁶; Crawford's water; N₂ multiple-solution trap |
+| `gradients.rs` | Analytic gradients match PySCF to 10⁻⁷ Eₕ/bohr (observed ≤ 1.4×10⁻¹⁰) for 8 molecule/basis cases, and finite differences to 10⁻⁶ (observed 2×10⁻⁹). Net force and torque vanish. Optimised geometries match tightly converged PySCF minima to 10⁻⁴ Å (observed ≤ 6×10⁻⁶ Å). The optimiser recovers from a distorted start with a monotonically falling energy. |
 | `invariants.rs` | Energy is unchanged by rotation and translation. Tr(PS) = N. PSP = 2P. CᵀSC = 1. Mulliken charges sum to the total charge. DIIS changes speed but not the answer. A converged density is a fixed point. Szabo & Ostlund's H₂ value. |
 
 The reference data in `tests/reference/` is generated by `scripts/gen_refs.py` from the **same** basis-set files, so both codes use identical exponents.
@@ -149,6 +189,8 @@ Each exercise names its validation. PySCF can produce the reference value for al
 5. **UHF.** Use separate α and β orbitals, with F^α = H + J[P^α + P^β] − K[P^α]. Re-run example 02 and watch H₂ dissociate correctly beyond the Coulson–Fischer point (~1.2 Å).
 6. **SCF stability analysis.** Build the orbital Hessian, find its lowest eigenvalue, and detect that the N₂ core-guess solution is unstable (example 03).
 7. **SAD guess.** Superpose spherically averaged atomic densities. Compare iteration counts with GWH in example 03.
-8. **Analytic gradients.** This is milestone M5 and the gateway to geometry optimisation and molecular dynamics. Validate against finite differences of the energy.
+8. **Faster gradients.** The ERI-derivative loop in `eri_gradient` costs about 6× an energy calculation. Use translational invariance (compute 3 of the 4 centres and get the last as minus their sum) and density-weighted screening to skip negligible quartets. `tests/gradients.rs` guards correctness.
+9. **Vibrational frequencies.** Build the Hessian by finite differences of the analytic gradient, mass-weight it, and diagonalise. For water at the optimised geometry you should find 3 vibrations (plus 6 near-zero translations and rotations). Compare with PySCF's `hessian` module. RHF frequencies are ~10% too high.
+10. **Born–Oppenheimer MD.** Combine `rhf_gradient` with velocity Verlet (DESIGN.md §1.7) and watch the total energy drift as you loosen the SCF tolerance. This is the starting point for the research question in DESIGN.md §8.
 
 After these, the next phase in DESIGN.md is Kohn–Sham DFT (M6–M7). It reuses everything above except that K is replaced by a numerically integrated exchange–correlation potential.

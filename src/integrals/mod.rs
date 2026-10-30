@@ -43,7 +43,7 @@ fn transform_axis(data: &[f64], dims: &mut [usize], axis: usize, t: &[f64], nf: 
 }
 
 /// Transform every axis of a Cartesian block whose shell has a `cart_to_func` matrix.
-pub(crate) fn cartesian_to_functions(mut data: Vec<f64>, shells: &[&Shell]) -> Vec<f64> {
+pub fn cartesian_to_functions(mut data: Vec<f64>, shells: &[&Shell]) -> Vec<f64> {
     let mut dims: Vec<usize> = shells.iter().map(|s| s.n_cartesian()).collect();
     for (axis, s) in shells.iter().enumerate() {
         if let Some(t) = &s.cart_to_func {

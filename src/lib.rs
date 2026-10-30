@@ -19,9 +19,11 @@
 pub mod basis;
 pub mod boys;
 mod error;
+pub mod gradient;
 pub mod integrals;
 pub mod linalg;
 pub mod molecule;
+pub mod optimize;
 pub mod scf;
 pub mod units;
 

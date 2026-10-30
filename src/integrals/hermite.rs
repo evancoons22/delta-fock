@@ -93,9 +93,28 @@ impl HermiteE {
     }
 
     #[inline]
-    fn get_or_zero(&self, i: usize, j: usize, t: usize) -> f64 {
+    pub(crate) fn get_or_zero(&self, i: usize, j: usize, t: usize) -> f64 {
         // `t` may be usize::MAX after wrapping_sub(1); anything above i + j is zero by definition.
         if t > i + j { 0.0 } else { self.get(i, j, t) }
+    }
+
+    /// Hermite coefficients of the product after differentiating the *first*
+    /// function with respect to its centre A:
+    ///
+    /// ```text
+    /// ∂/∂A_x [x_A^i e^{−a x_A²}] = 2a x_A^{i+1} e^{−a x_A²} − i x_A^{i−1} e^{−a x_A²}
+    /// ⇒  D^{ij}_t = 2a E^{i+1,j}_t − i E^{i−1,j}_t        (t ≤ i + j + 1)
+    /// ```
+    ///
+    /// The table must have been built with `imax ≥ i + 1`.
+    #[inline]
+    pub fn bra_derivative(&self, a: f64, i: usize, j: usize, t: usize) -> f64 {
+        let up = 2.0 * a * self.get_or_zero(i + 1, j, t);
+        if i == 0 {
+            up
+        } else {
+            up - i as f64 * self.get_or_zero(i - 1, j, t)
+        }
     }
 }
 
