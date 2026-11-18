@@ -172,7 +172,7 @@ What this shows:
    groups absent from training: carboxylic acid, amide, a nitrile next to a methyl.
    There the first pass lands 6–14 kcal/mol up, worse than a mildly distorted start.
 2. **A first pass rescues bad starts, and can spoil good ones.** From starts more than
-   ~15 kcal/mol above the minimum the surrogate improved the energy in 14 of 15 cases.
+   ~15 kcal/mol above the minimum the surrogate improved the energy in 11 of 12 cases.
    It always goes to *its own* minimum, so a start that is already better than that
    gets worse.
 3. **Curvature transfers better than position.** Starting BFGS from the first-pass
