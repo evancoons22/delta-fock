@@ -64,12 +64,14 @@ fn run(args: &[String]) -> chem_rs::Result<()> {
     let ood_max: f64 = arg(args, "--ood-max", 0.45);
     let min_ratio: f64 = arg(args, "--min-ratio", 0.6);
     let max_ratio: f64 = arg(args, "--max-ratio", 1.7);
-    let energy_cap: f64 = arg(args, "--energy-cap", 0.3);
+
     let seed: u64 = arg(args, "--seed", 0);
     let out: String = arg(args, "--out", "data/ml/dataset".to_string());
 
     let start = Molecule::from_xyz_file(&args[0])?;
     let basis = BasisSet::new(&start, &args[1], AngularForm::Spherical)?;
+    // Distorting every atom costs energy in proportion to the number of atoms.
+    let energy_cap: f64 = arg(args, "--energy-cap", 0.1 * start.atoms.len() as f64);
     let scf = ScfOptions::default();
 
     // The reference structure is the RHF minimum, so σ measures distance from equilibrium.

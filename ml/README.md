@@ -16,7 +16,9 @@ Everything is in atomic units (bohr, hartree, hartree/bohr).
 | `chemrl/oracle.py` | `HFOracle` (Rust) and `SurrogateOracle` (network) behind one interface, both counting evaluations |
 | `chemrl/env.py` | The RL environment. Runs on either oracle |
 | `chemrl/policy.py` | Equivariant learned-optimiser policy and PPO |
-| `train_surrogate.py`, `train_policy.py`, `evaluate.py` | The three experiments |
+| `chemrl/optim.py` | Surrogate relaxation and Hessian seeding for BFGS |
+| `train_surrogate.py`, `train_policy.py`, `evaluate.py` | The three single-molecule experiments |
+| `evaluate_transfer.py`, `scripts/gen_ml_datasets.sh` | The held-out-molecule experiment |
 
 ## Reproduce
 
@@ -60,7 +62,7 @@ So it is equivariant by construction, its steps shrink as the forces do (the tru
 stationary point is a fixed point however imperfect the network), and it starts out as
 steepest descent. What PPO learns is a geometry-dependent preconditioner.
 
-## Results (water, RHF/6-31G, 3585 training geometries)
+## Single-molecule results (water, RHF/6-31G, 3585 training geometries)
 
 **Surrogate.** 62k parameters, 400 epochs.
 
@@ -121,21 +123,94 @@ differently scaled energy reward was not tried.)
    surface. The numbers show the machinery works; whether it is *useful* depends on
    transfer to molecules that were not in the training set.
 
+## Transfer: one surrogate, unseen and larger molecules
+
+Does a surrogate trained on small molecules give a useful *first pass* at a favourable
+geometry for a molecule it has never seen, including bigger ones? This is where a
+learned potential could matter most: its cost grows roughly linearly with size, while
+Hartree–Fock grows as the fourth power of the basis size.
+
+```sh
+./scripts/gen_ml_datasets.sh        # 25 molecules, ~40 min
+cd ml
+uv run train_surrogate.py --data ../data/ml/{h2,hf,n2,co,nh3,ch4,h2o,hcn,c2h2,co2,h2o2,formaldehyde,ch2nh,ch3f,ethylene,ch3oh,n2h4,c2h6}_6-31g \
+    --cutoff 7 --max-train 800 --hidden 96 --layers 4 --epochs 250 --out runs/transfer/surrogate.pt   # ~23 min
+uv run evaluate_transfer.py --data ../data/ml/{ch3nh2,formic_acid,formamide,acetonitrile,acetaldehyde,ethanol,propane}_6-31g   # ~45 min
+```
+
+**Split.** Train on 18 molecules with at most two heavy atoms (CO₂ excepted), 9039
+geometries. Hold out methylamine (same size as training molecules) and six larger
+molecules. The model has a 7 bohr cutoff so that atomic energies are local.
+
+**On the training molecules** (held-out geometries): energy MAE 0.01–1.5 kcal/mol,
+force MAE 6e-5–3.5e-3 Eh/bohr. Good, though 3–10× worse than the single-molecule model.
+
+**On the held-out molecules.** "First pass" is the geometry obtained by relaxing on the
+surrogate alone, with no Hartree–Fock. Medians over 4 distorted starts per molecule;
+energies are Hartree–Fock energies above the true minimum; the last three columns are
+Hartree–Fock evaluations to converge to 1e-4.
+
+| Molecule | Atoms | Force MAE (Eh/bohr) | Start → first pass (kcal/mol) | BFGS | First pass → BFGS | First pass → BFGS + Hessian seed |
+|---|---|---|---|---|---|---|
+| methylamine | 7 | 4.3e-3 | 11.1 → 0.32 | 21 | 14 | 5 |
+| propane | 11 | 8.1e-3 | 32.2 → 0.62 | 31.5 | 30 | 12.5 |
+| ethanol | 9 | 8.3e-3 | 41.5 → 4.3 | 25 | 24.5 | 17 |
+| acetaldehyde | 7 | 1.1e-2 | 35.1 → 5.2 | 17.5 | 15 | 7 |
+| formamide | 6 | 1.3e-2 | 8.0 → 6.2 | 18 | 19.5 | 13 |
+| acetonitrile | 6 | 1.7e-2 | 12.4 → 14.1 | 16 | 11 | 7 |
+| formic acid | 5 | 2.0e-2 | 8.3 → 13.1 | 16 | 20 | 15 |
+
+Every optimisation, with or without the first pass, ended at the same Hartree–Fock
+minimum.
+
+What this shows:
+
+1. **Size is not the obstacle; chemistry is.** Propane is the largest molecule and
+   one of the two best: its first-pass geometry is 0.6 kcal/mol above the true minimum
+   and 0.02 Å from it, from starts 6–250 kcal/mol up. It is built from environments the
+   model has seen (ethane, methane). The failures are the molecules with functional
+   groups absent from training: carboxylic acid, amide, a nitrile next to a methyl.
+   There the first pass lands 6–14 kcal/mol up, worse than a mildly distorted start.
+2. **A first pass rescues bad starts, and can spoil good ones.** From starts more than
+   ~15 kcal/mol above the minimum the surrogate improved the energy in 14 of 15 cases.
+   It always goes to *its own* minimum, so a start that is already better than that
+   gets worse.
+3. **Curvature transfers better than position.** Starting BFGS from the first-pass
+   geometry alone barely helps. Adding the surrogate's Hessian cuts evaluations by
+   2–4× on four of the seven molecules, even where the geometry itself was mediocre
+   (acetaldehyde 17.5 → 7, acetonitrile 16 → 7).
+4. **It fails silently.** One ethanol relaxation (largest distortion) wandered to a
+   structure 134 kcal/mol above the minimum. Nothing in the surrogate flagged it; only
+   the Hartree–Fock check did.
+5. **The relaxation is not yet cheap.** It took 10–25 s per molecule here, the price of
+   5–10 Hartree–Fock evaluations at this size, because `surrogate_minimum` builds a
+   full autograd Hessian every iteration. A gradient-only optimiser would be far
+   faster; the model itself evaluates in milliseconds.
+
+Four starts per molecule and one training seed: these are indications, not statistics.
+
 ## Where to take it
 
-The most promising direction is the hybrid, in this order:
+For large molecules the realistic role is the one tested above: a cheap first pass that
+hands Hartree–Fock a sensible geometry and a Hessian. The transfer experiment says what
+stands in the way, in order:
 
-1. **More molecules, one surrogate.** Generate datasets for the other molecules in
-   `data/molecules/` and train one model on all but one. The question becomes: how many
-   evaluations does pre-opt + seeded BFGS need on the held-out molecule? The model here
-   is fully connected and invariant-only, which is complete for a triatomic but not in
-   general; a cutoff and an equivariant architecture (PaiNN) are the upgrades to make.
-2. **Active learning instead of a fixed dataset.** `evaluate.py` already evaluates
-   Hartree–Fock at each surrogate minimum. Feeding those points back into training
-   targets exactly the region that decides whether one confirming evaluation is
-   enough, and should cut the dataset by a large factor.
-3. **RL where curvature is not enough.** The policy is per-atom and per-pair, so the
-   same weights apply to any molecule. Its natural niche is far-from-equilibrium starts
-   and transition-state-like regions, where a quadratic model is wrong. Train it across
-   molecules on the multi-molecule surrogate, with lower `--gtol` so it practises the
-   end game.
+1. **Cover the chemistry, not the size.** Add small molecules containing the missing
+   groups (formic acid, formamide, acetonitrile, acetaldehyde, ethanol are all small
+   enough to label) and hold out new larger ones. If point 1 above is right, errors on
+   the larger molecules should fall to the propane level.
+2. **Know when not to trust it.** Train 3–5 surrogates with different seeds and use
+   their disagreement on forces as an error bar. Refuse the first pass (or fall back to
+   Hartree–Fock) when it is large. This directly addresses the silent ethanol failure
+   and the "spoils a good start" cases.
+3. **Active learning.** `evaluate_transfer.py` already computes Hartree–Fock at every
+   surrogate minimum. Feed those points back into training: they are exactly where the
+   surrogate is wrong and confident.
+4. **A stronger model.** This one sees only distances. An equivariant architecture
+   (PaiNN) is the standard upgrade and should need less data for the same accuracy.
+5. **A fast relaxer.** Replace the per-iteration Hessian in `surrogate_minimum` with
+   L-BFGS, then try a genuinely large molecule (benzene is in `data/molecules/`).
+6. **RL across molecules.** The policy is per-atom and per-pair, so the same weights
+   apply to any molecule. Train it on the multi-molecule surrogate with a lower
+   `--gtol` so it practises the end game, and compare it against the Hessian seed on
+   the held-out set.

@@ -25,30 +25,9 @@ import torch
 
 from chemrl import data, schnet
 from chemrl.env import GeomOptEnv
+from chemrl.optim import inverse_hessian, surrogate_minimum
 from chemrl.oracle import HFOracle
 from chemrl.policy import Policy, evals_to_reach, rollout
-
-
-K0 = 0.5  # default force constant of the Rust BFGS, used for the modes the surrogate cannot supply
-
-
-def inverse_hessian(model, z, pos, floor=0.02):
-    """Positive-definite inverse of the surrogate Hessian. The six translation /
-    rotation modes (and any negative curvature) are replaced by the default K0."""
-    lam, vec = torch.linalg.eigh(model.hessian(z, pos))
-    lam = torch.where(lam < floor, torch.full_like(lam, K0), lam)
-    return (vec / lam) @ vec.T
-
-
-def surrogate_minimum(model, z, pos, max_step=0.3, tol=1e-8, max_iter=100):
-    """Newton's method on the surrogate surface. Costs no HF evaluations."""
-    for _ in range(max_iter):
-        _, g = model.energy_and_grad(z, pos[None])
-        if g.abs().max() < tol:
-            break
-        dx = -(inverse_hessian(model, z, pos) @ g.reshape(-1)).view_as(pos)
-        pos = pos + dx * min(1.0, max_step / dx.norm(dim=-1).max().item())
-    return pos
 
 
 def summarise(name, evals, seconds, n):

@@ -7,8 +7,12 @@ rotation and permutation of identical atoms by construction. Forces are the exac
 negative gradient of the predicted energy (autograd), so they are conservative and
 rotate with the molecule.
 
-Molecules are small here, so every atom talks to every other atom (no cutoff or
-neighbour list). That is the one thing to change before scaling to large systems.
+With `cutoff` set, messages fade smoothly to zero at that distance, so an atom's
+energy depends only on its neighbourhood. That locality is what lets a model trained
+on small molecules be applied to larger ones built from the same local environments.
+Per-element reference energies (`atom_ref`) absorb the bulk of the total energy, so
+the network only learns the part that depends on geometry and bonding. Distances are
+still computed for all pairs (no neighbour list): fine up to a few hundred atoms.
 """
 
 import torch
@@ -50,31 +54,42 @@ class Interaction(nn.Module):
 
 
 class SchNet(nn.Module):
-    def __init__(self, hidden=64, n_rbf=32, n_layers=3, max_z=20):
+    def __init__(self, hidden=64, n_rbf=32, n_layers=3, max_z=20, cutoff=None):
         super().__init__()
+        self.cutoff = cutoff
         self.embed = nn.Embedding(max_z, hidden)
-        self.rbf = RadialBasis(n_rbf)
+        self.rbf = RadialBasis(n_rbf, 0.5, cutoff or 8.0)
         self.layers = nn.ModuleList(Interaction(hidden, n_rbf) for _ in range(n_layers))
         self.readout = nn.Sequential(nn.Linear(hidden, hidden), nn.SiLU(), nn.Linear(hidden, 1))
-        # Energies are ~-76 Eh with ~0.01 Eh variations: learn (E - shift) / scale.
-        self.register_buffer("shift", torch.zeros((), dtype=torch.float64))
+        # Total energies are ~-76 Eh with ~0.01 Eh variations: the network learns
+        # (E - sum of per-element references) / scale.
+        self.register_buffer("atom_ref", torch.zeros(max_z, dtype=torch.float64))
         self.register_buffer("scale", torch.ones((), dtype=torch.float64))
         self.double()
 
-    def set_normalisation(self, energies):
-        self.shift.copy_(energies.mean())
-        self.scale.copy_(energies.std())
+    def set_normalisation(self, sets):
+        """Fit per-element reference energies by least squares over `sets`, a list
+        of dicts with z (N,) and energy (M,), one per molecule."""
+        max_z = len(self.atom_ref)
+        counts = torch.stack([torch.bincount(s["z"], minlength=max_z).double() for s in sets])
+        mean_e = torch.stack([s["energy"].mean() for s in sets])
+        self.atom_ref.copy_(torch.linalg.lstsq(counts, mean_e[:, None]).solution[:, 0])
+        resid = torch.cat([(s["energy"] - counts[i] @ self.atom_ref) / len(s["z"]) ** 0.5
+                           for i, s in enumerate(sets)])
+        self.scale.copy_(resid.std())
 
     def forward(self, z, pos):
         """z (N,) or (B,N) atomic numbers, pos (B,N,3) bohr -> energy (B,) hartree."""
         d, _ = pair_geometry(pos)
         n = pos.shape[-2]
-        mask = 1.0 - torch.eye(n, dtype=pos.dtype, device=pos.device)
+        mask = (1.0 - torch.eye(n, dtype=pos.dtype, device=pos.device)).expand_as(d)
+        if self.cutoff:
+            mask = mask * 0.5 * (torch.cos(torch.pi * d / self.cutoff) + 1.0) * (d < self.cutoff)
         rbf = self.rbf(d)
         x = self.embed(z).expand(pos.shape[0], n, -1)
         for layer in self.layers:
             x = layer(x, rbf, mask)
-        return self.readout(x).sum((1, 2)) * self.scale + self.shift
+        return self.readout(x).sum((1, 2)) * self.scale + self.atom_ref[z].sum()
 
     def energy_and_grad(self, z, pos, create_graph=False):
         """Energy (B,) and dE/dR (B,N,3). Forces are the negative of the gradient."""
@@ -93,7 +108,7 @@ class SchNet(nn.Module):
 
 def save(model, path, **extra):
     cfg = {"hidden": model.embed.embedding_dim, "n_rbf": len(model.rbf.centers),
-           "n_layers": len(model.layers)}
+           "n_layers": len(model.layers), "cutoff": model.cutoff}
     torch.save({"config": cfg, "state": model.state_dict(), **extra}, path)
 
 

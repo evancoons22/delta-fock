@@ -28,3 +28,13 @@ def load(prefix):
         for name, rs in rows.items()
     }
     return splits, meta
+
+
+def name(prefix):
+    """'../data/ml/h2o_6-31g' -> 'h2o'."""
+    return str(prefix).rsplit("/", 1)[-1].rsplit("_", 1)[0]
+
+
+def subset(split, n):
+    """The first n geometries of a split (all of them if n is 0)."""
+    return {k: (v if k == "z" or not n else v[:n]) for k, v in split.items()}
