@@ -24,6 +24,7 @@ pub mod integrals;
 pub mod linalg;
 pub mod molecule;
 pub mod optimize;
+pub mod sample;
 pub mod scf;
 pub mod units;
 

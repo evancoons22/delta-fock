@@ -183,3 +183,63 @@ fn optimizer_recovers_from_a_distorted_start() {
             .all(|w| w[1].energy <= w[0].energy + 1e-10)
     );
 }
+
+/// A good starting inverse Hessian (here: finite differences of the analytic gradient
+/// at the start geometry) must cut the number of energy+gradient evaluations. This is
+/// the hook a learned potential uses to hand its curvature to BFGS.
+#[test]
+fn seeded_inverse_hessian_saves_evaluations() {
+    let mol = common::molecule("h2o");
+    let basis = BasisSet::new(&mol, "sto-3g", AngularForm::Spherical).unwrap();
+    let scf = ScfOptions::default();
+    let plain = optimize_geometry(&mol, &basis, &scf, &OptimizeOptions::default()).unwrap();
+    assert!(plain.evaluations >= plain.history.len());
+
+    // Hessian by central differences. Its six translation/rotation modes have zero
+    // curvature, so invert it mode by mode and give those the default force constant.
+    let n = 3 * mol.atoms.len();
+    let h = 1e-3;
+    let grad_at = |i: usize, d: f64| {
+        let mut m = mol.clone();
+        m.atoms[i / 3].position[i % 3] += d;
+        let p = chem_rs::optimize::single_point(&m, &basis, &scf, None).unwrap();
+        p.gradient.iter().flatten().copied().collect::<Vec<f64>>()
+    };
+    let mut hess = faer::Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        let (gp, gm) = (grad_at(i, h), grad_at(i, -h));
+        for j in 0..n {
+            hess[(j, i)] = (gp[j] - gm[j]) / (2.0 * h);
+        }
+    }
+    let sym = faer::Mat::from_fn(n, n, |i, j| 0.5 * (hess[(i, j)] + hess[(j, i)]));
+    let (lambda, v) = chem_rs::linalg::sym_eigen(&sym);
+    let mut hinv = vec![0.0; n * n];
+    for (k, &l) in lambda.iter().enumerate() {
+        let l = if l < 0.02 { 0.5 } else { l };
+        for i in 0..n {
+            for j in 0..n {
+                hinv[i * n + j] += v[(i, k)] * v[(j, k)] / l;
+            }
+        }
+    }
+
+    let seeded = optimize_geometry(
+        &mol,
+        &basis,
+        &scf,
+        &OptimizeOptions {
+            initial_inverse_hessian: Some(hinv),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(seeded.converged);
+    assert!((seeded.energy - plain.energy).abs() < 1e-8);
+    assert!(
+        seeded.evaluations < plain.evaluations,
+        "seeded {} vs plain {}",
+        seeded.evaluations,
+        plain.evaluations
+    );
+}

@@ -34,6 +34,10 @@ pub struct OptimizeOptions {
     /// The initial Hessian guess is `initial_force_constant` × identity (hartree/bohr²).
     /// Typical bond-stretch force constants are 0.3–0.6.
     pub initial_force_constant: f64,
+    /// Optional starting inverse Hessian (row-major 3N × 3N, bohr²/hartree), e.g. from
+    /// a cheaper model of the surface. Replaces the scaled identity for the first steps;
+    /// if it ever yields an uphill direction the optimiser falls back to the identity.
+    pub initial_inverse_hessian: Option<Vec<f64>>,
     pub verbose: bool,
 }
 
@@ -44,6 +48,7 @@ impl Default for OptimizeOptions {
             gradient_tolerance: 1e-5,
             max_step: 0.3,
             initial_force_constant: 0.5,
+            initial_inverse_hessian: None,
             verbose: false,
         }
     }
@@ -67,22 +72,29 @@ pub struct OptimizationResult {
     pub energy: f64,
     pub gradient: Gradient,
     pub history: Vec<OptimizationStep>,
+    /// Total energy+gradient evaluations, including rejected line-search trials.
+    /// This is the cost that learned optimisers are compared against.
+    pub evaluations: usize,
 }
 
-struct Point {
-    mol: Molecule,
-    energy: f64,
-    gradient: Gradient,
-    density: faer::Mat<f64>,
-    scf_iterations: usize,
+/// One converged RHF energy + analytic gradient at a fixed geometry.
+#[derive(Debug, Clone)]
+pub struct SinglePoint {
+    pub mol: Molecule,
+    pub energy: f64,
+    pub gradient: Gradient,
+    pub density: faer::Mat<f64>,
+    pub scf_iterations: usize,
 }
 
-fn evaluate(
+/// Energy and gradient of `mol`, optionally warm-starting the SCF from `guess`
+/// (the density of a nearby geometry). Errors if the SCF does not converge.
+pub fn single_point(
     mol: &Molecule,
     basis: &BasisSet,
     scf: &ScfOptions,
     guess: Option<&faer::Mat<f64>>,
-) -> Result<Point> {
+) -> Result<SinglePoint> {
     let rhf = Rhf::new(mol, &basis.with_geometry(mol))?;
     let opts = ScfOptions {
         guess: guess.map_or(scf.guess.clone(), |d| InitialGuess::Density(d.clone())),
@@ -92,7 +104,7 @@ fn evaluate(
     if !result.converged {
         bail!("SCF did not converge during geometry optimisation");
     }
-    Ok(Point {
+    Ok(SinglePoint {
         mol: mol.clone(),
         energy: result.energy,
         gradient: rhf_gradient(&rhf, &result),
@@ -137,9 +149,14 @@ pub fn optimize_geometry(
         }
         m
     };
-    let mut hinv = reset();
+    let mut hinv = match &opts.initial_inverse_hessian {
+        Some(m) if m.len() == n * n => m.clone(),
+        Some(_) => bail!("initial_inverse_hessian must have (3N)² entries"),
+        None => reset(),
+    };
 
-    let mut current = evaluate(mol, basis, scf, None)?;
+    let mut current = single_point(mol, basis, scf, None)?;
+    let mut evaluations = 1;
     let mut history = vec![OptimizationStep {
         step: 0,
         energy: current.energy,
@@ -166,6 +183,7 @@ pub fn optimize_geometry(
                 energy: current.energy,
                 gradient: current.gradient,
                 history,
+                evaluations,
             });
         }
         let g = flat(&current.gradient);
@@ -190,7 +208,8 @@ pub fn optimize_geometry(
         // Accept the step if the energy does not rise; otherwise backtrack.
         let mut next = None;
         for _ in 0..8 {
-            let trial = evaluate(
+            evaluations += 1;
+            let trial = single_point(
                 &displaced(&current.mol, &dx),
                 basis,
                 scf,
@@ -250,5 +269,6 @@ pub fn optimize_geometry(
         energy: current.energy,
         gradient: current.gradient,
         history,
+        evaluations,
     })
 }
