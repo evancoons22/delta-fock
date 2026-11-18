@@ -9,6 +9,9 @@ Many molecules, one model (local model with a cutoff, for transfer to unseen mol
     uv run train_surrogate.py --data ../data/ml/{h2,hf,...}_6-31g --cutoff 7 \
         --max-train 800 --out runs/transfer/surrogate.pt
 
+Add --delta to learn the difference to a cheaper level of theory instead (after
+`relabel.py`), and --seed to train the members of an ensemble.
+
 Reports energy / force errors per molecule on the held-out test split, and on the
 out-of-distribution split (larger distortions than anything in training) if present.
 """
@@ -44,12 +47,14 @@ def main():
     p.add_argument("--cutoff", type=float, default=0.0, help="bohr; 0 = all pairs interact")
     p.add_argument("--force-weight", type=float, default=10.0)
     p.add_argument("--max-train", type=int, default=0, help="cap on training points per molecule")
+    p.add_argument("--delta", action="store_true",
+                   help="learn the correction to the cheap level written by relabel.py")
     p.add_argument("--seed", type=int, default=0)
     args = p.parse_args()
     torch.manual_seed(args.seed)
 
     names = [data.name(d) for d in args.data]
-    loaded = [data.load(d) for d in args.data]
+    loaded = [data.load(d, delta=args.delta) for d in args.data]
     trains = [data.subset(splits["train"], args.max_train) for splits, _ in loaded]
     sizes = [len(t["pos"]) for t in trains]
 
@@ -105,7 +110,7 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     model.requires_grad_(False)
-    schnet.save(model, out, report=report, data=args.data)
+    schnet.save(model, out, report=report, data=args.data, delta=args.delta)
     out.with_suffix(".json").write_text(json.dumps(report, indent=2))
     print(f"saved {out}")
 

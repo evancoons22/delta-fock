@@ -117,3 +117,28 @@ def load(path):
     model = SchNet(**ckpt["config"])
     model.load_state_dict(ckpt["state"])
     return model.eval().requires_grad_(False), ckpt
+
+
+class Ensemble:
+    """Several independently trained models used as one. Predictions are the mean;
+    the spread between members is a (free) estimate of how far to trust them: models
+    agree where the training data pins them down and drift apart where it does not."""
+
+    def __init__(self, models):
+        self.models = models
+
+    def energy_and_grad(self, z, pos):
+        out = [m.energy_and_grad(z, pos) for m in self.models]
+        return sum(e for e, _ in out) / len(out), sum(g for _, g in out) / len(out)
+
+    def hessian(self, z, pos):
+        return sum(m.hessian(z, pos) for m in self.models) / len(self.models)
+
+    def force_std(self, z, pos):
+        """Disagreement on forces, averaged over components: (B,) hartree/bohr."""
+        g = torch.stack([m.energy_and_grad(z, pos)[1] for m in self.models])
+        return g.std(0).mean((1, 2))
+
+
+def load_ensemble(paths):
+    return Ensemble([load(p)[0] for p in paths])

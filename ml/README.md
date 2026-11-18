@@ -18,7 +18,8 @@ Everything is in atomic units (bohr, hartree, hartree/bohr).
 | `chemrl/policy.py` | Equivariant learned-optimiser policy and PPO |
 | `chemrl/optim.py` | Surrogate relaxation and Hessian seeding for BFGS |
 | `train_surrogate.py`, `train_policy.py`, `evaluate.py` | The three single-molecule experiments |
-| `evaluate_transfer.py`, `scripts/gen_ml_datasets.sh` | The held-out-molecule experiment |
+| `evaluate_transfer.py`, `scripts/gen_ml_datasets.sh` | The held-out-molecule experiments |
+| `relabel.py`, `run_round2.sh` | Cheap-basis labels for delta learning; the round-2 pipeline |
 
 ## Reproduce
 
@@ -130,13 +131,18 @@ geometry for a molecule it has never seen, including bigger ones? This is where 
 learned potential could matter most: its cost grows roughly linearly with size, while
 Hartree–Fock grows as the fourth power of the basis size.
 
+Round 1. (The commands below reproduce it with today's scripts, which generate 400
+geometries for the held-out molecules; the numbers here used the first 40.)
+
 ```sh
-./scripts/gen_ml_datasets.sh        # 25 molecules, ~40 min
+./scripts/gen_ml_datasets.sh
 cd ml
 uv run train_surrogate.py --data ../data/ml/{h2,hf,n2,co,nh3,ch4,h2o,hcn,c2h2,co2,h2o2,formaldehyde,ch2nh,ch3f,ethylene,ch3oh,n2h4,c2h6}_6-31g \
-    --cutoff 7 --max-train 800 --hidden 96 --layers 4 --epochs 250 --out runs/transfer/surrogate.pt   # ~23 min
-uv run evaluate_transfer.py --data ../data/ml/{ch3nh2,formic_acid,formamide,acetonitrile,acetaldehyde,ethanol,propane}_6-31g   # ~45 min
+    --cutoff 7 --max-train 800 --hidden 96 --layers 4 --epochs 250 --out runs/transfer/surrogate.pt
 ```
+
+The table below came from the first version of `evaluate_transfer.py` (surrogate
+relaxation by Newton steps); the current script is the round-2 one.
 
 **Split.** Train on 18 molecules with at most two heavy atoms (CO₂ excepted), 9039
 geometries. Hold out methylamine (same size as training molecules) and six larger
@@ -189,28 +195,99 @@ What this shows:
 
 Four starts per molecule and one training seed: these are indications, not statistics.
 
+## Round 2: wider coverage, an error bar, and delta learning
+
+Three follow-ups to the transfer experiment, tested together.
+
+```sh
+./scripts/gen_ml_datasets.sh    # adds the round-2 data, ~75 min more
+cd ml && ./run_round2.sh        # STO-3G relabel, 4 trainings, evaluation: ~3 h
+```
+
+**Split.** The seven round-1 held-out molecules move into training (25 molecules,
+11,377 geometries), so every functional group below has a small example in training.
+Held out: dimethyl ether, acetic acid, acetamide, acetone (8–10 atoms, 2.3–5.3 s per
+6-31G evaluation). Three starts each. (Round 1 above used the first 40 geometries of
+the datasets that are now 400 strong.)
+
+**Methods.** Each produces a first-pass geometry without any 6-31G calculation, then
+hands it and an inverse-Hessian guess to BFGS at 6-31G.
+
+* `ml`: relax on the direct surrogate (mean of a 3-seed ensemble).
+* `low`: relax with Hartree–Fock in STO-3G. No learning; the classic multi-level trick.
+* `delta`: relax on STO-3G Hartree–Fock plus a network trained on the 6-31G − STO-3G
+  difference (same architecture and data as the direct surrogate).
+
+Medians over starts. "First pass" is kcal/mol above the true 6-31G minimum; "evals"
+are 6-31G evaluations to converge to 1e-4; "time" is total wall seconds including the
+first pass.
+
+| Molecule | BFGS evals / time | `ml` first pass / evals / time | `low` first pass / evals / time | `delta` first pass / evals / time |
+|---|---|---|---|---|
+| dimethyl ether | 28 / 65 | 8.1 / 6 / 15 | 1.6 / 8 / 35 | 1.0 / 9 / 38 |
+| acetic acid | 20 / 77 | 15.3 / 25 / 97 | 3.5 / 12 / 64 | 0.5 / 13 / 65 |
+| acetamide | 25 / 113 | 21.8 / 23 / 105 | 10.0 / 33 / 226 | 0.5 / 13 / 85 |
+| acetone | 28 / 150 | 4.7 / 19 / 102 | 1.1 / 10 / 89 | 0.1 / 7 / 86 |
+
+What this shows:
+
+1. **Delta learning is the method that transfers.** Its first pass landed within
+   1.4 kcal/mol of the true minimum on all 12 runs (0.1–1.0 median), and every run
+   then converged to the right minimum in 6–14 expensive evaluations instead of 16–34.
+   On the training molecules the delta model's force error is 2.6× lower than the
+   direct surrogate's (5.5e-4 against 1.5e-3 Eh/bohr, mean over molecules), from
+   identical data: the cheap calculation already carries the chemistry, and the
+   network only has to learn a smooth correction.
+2. **It also beats the no-learning baseline on geometry**, by 2–20× in first-pass
+   energy. Acetamide is the clearest case: STO-3G alone lands 10 kcal/mol up and its
+   Hessian guess makes BFGS *slower* than starting cold (33 evaluations against 25).
+3. **Covering the chemistry did not fix the direct surrogate.** I expected errors on
+   larger molecules to fall to the round-1 propane level once their groups were in
+   training. They did not: held-out force MAE is 6e-3–1.2e-2 Eh/bohr (round 1:
+   4e-3–2e-2) and first passes land 5–22 kcal/mol up. Composing known groups into a
+   new molecule is itself something this model does poorly. (These models trained for
+   150 epochs against 250 in round 1, which may account for part of it.)
+4. **The direct surrogate can change the molecule.** In 3 of 12 runs BFGS from the
+   `ml` first pass converged to a different stationary point: a conformer of acetic
+   acid 8.4 kcal/mol up (twice), and a structure of acetamide 59.9 kcal/mol up. As a
+   first pass for a large molecule that is the failure that matters, and neither
+   `low` nor `delta` ever did it.
+5. **The ensemble error bar ranks well but did not catch that failure.** Across 29
+   molecules (25 training, 4 held out) the spread between the three models predicts
+   the actual force error with rank correlation 0.94, and 0.92 geometry by geometry;
+   the error is typically 1–3× the spread. So it reliably says "this molecule is
+   outside what I know". But at the endpoint of the acetamide run that went wrong the
+   spread was *lower* (5.1e-3) than at the endpoints that went right (8.4e-3). It is a
+   useful screen, not a safety net.
+6. **Wall time is a modest win here, for a specific reason.** `delta` is 1.2–1.7×
+   faster than plain BFGS end to end. STO-3G is only ~4× cheaper than 6-31G in
+   chem-rs, and the first pass takes 15–40 cheap evaluations, so it eats much of the
+   saving. `ml` is the fastest when it works (15 s against 65 s on dimethyl ether)
+   because its first pass costs under a second.
+
+Three starts per molecule and a single delta model: indications, not statistics.
+
 ## Where to take it
 
-For large molecules the realistic role is the one tested above: a cheap first pass that
-hands Hartree–Fock a sensible geometry and a Hessian. The transfer experiment says what
-stands in the way, in order:
+Delta learning is now the most promising avenue: it is the only method here that was
+both accurate and safe on unseen, larger molecules.
 
-1. **Cover the chemistry, not the size.** Add small molecules containing the missing
-   groups (formic acid, formamide, acetonitrile, acetaldehyde, ethanol are all small
-   enough to label) and hold out new larger ones. If point 1 above is right, errors on
-   the larger molecules should fall to the propane level.
-2. **Know when not to trust it.** Train 3–5 surrogates with different seeds and use
-   their disagreement on forces as an error bar. Refuse the first pass (or fall back to
-   Hartree–Fock) when it is large. This directly addresses the silent ethanol failure
-   and the "spoils a good start" cases.
-3. **Active learning.** `evaluate_transfer.py` already computes Hartree–Fock at every
-   surrogate minimum. Feed those points back into training: they are exactly where the
-   surrogate is wrong and confident.
-4. **A stronger model.** This one sees only distances. An equivariant architecture
-   (PaiNN) is the standard upgrade and should need less data for the same accuracy.
-5. **A fast relaxer.** Replace the per-iteration Hessian in `surrogate_minimum` with
-   L-BFGS, then try a genuinely large molecule (benzene is in `data/molecules/`).
-6. **RL across molecules.** The policy is per-atom and per-pair, so the same weights
-   apply to any molecule. Train it on the multi-molecule surrogate with a lower
-   `--gtol` so it practises the end game, and compare it against the Hessian seed on
-   the held-out set.
+1. **Widen the gap between the two levels.** The saving scales with how much cheaper
+   the low level is. Target cc-pVDZ (≈10× the cost of 6-31G here) with STO-3G or
+   6-31G as the base, or use a semi-empirical / tight-binding base once one exists in
+   chem-rs. The expensive side is then where almost all the time goes.
+2. **Larger molecules.** Benzene is in `data/molecules/` and contains chemistry
+   (aromaticity) absent from training: a hard test for the delta model and a natural
+   place to see whether the ensemble screen fires.
+3. **Make the first pass cheaper.** It currently restarts BFGS from an identity
+   Hessian; seeding it with the direct surrogate's Hessian (which costs nothing)
+   should cut its 15–40 cheap evaluations substantially. That combines both models:
+   the direct surrogate for curvature, the delta model for position.
+4. **Ensemble the delta model** and test whether its spread flags failures better
+   than the direct ensemble's did.
+5. **RL on top of the delta surface.** Still untested across molecules. The policy is
+   per-atom and per-pair, so the same weights apply to any molecule; the delta model
+   gives it a far more trustworthy training environment than the direct surrogate.
+6. **A stronger architecture** (equivariant, e.g. PaiNN) for the direct surrogate, if
+   a Hartree–Fock-free first pass is still wanted. Result 3 suggests the limit is the
+   model, not the data.
