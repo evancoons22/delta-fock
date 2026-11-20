@@ -1,0 +1,61 @@
+
+=== ch3nh2: 7 atoms, 617 ms per HF evaluation ===
+  surrogate on 80 distorted geometries: force MAE 4.34e-03 Eh/bohr (typical |force| 2.43e-02), energy MAE 1.09 kcal/mol after removing a constant offset
+  sigma 0.02: E-Emin    0.93 ->   0.32 kcal/mol, max|g| 3.8e-02 -> 1.5e-02, dist-RMSD 0.014 -> 0.017 A | HF evals: bfgs 12, pre-opt+bfgs 14, +hess 5
+  sigma 0.05: E-Emin    5.58 ->   0.32 kcal/mol, max|g| 7.0e-02 -> 1.5e-02, dist-RMSD 0.036 -> 0.017 A | HF evals: bfgs 14, pre-opt+bfgs 13, +hess 5
+  sigma 0.11: E-Emin   16.61 ->   0.32 kcal/mol, max|g| 1.0e-01 -> 1.5e-02, dist-RMSD 0.064 -> 0.018 A | HF evals: bfgs 28, pre-opt+bfgs 14, +hess 5
+  sigma 0.30: E-Emin   73.07 ->   0.76 kcal/mol, max|g| 1.5e-01 -> 1.5e-02, dist-RMSD 0.263 -> 0.054 A | HF evals: bfgs 30, pre-opt+bfgs 27, +hess 18
+
+=== formic_acid: 5 atoms, 957 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 1.95e-02 Eh/bohr (typical |force| 3.09e-02), energy MAE 5.61 kcal/mol after removing a constant offset
+  sigma 0.03: E-Emin    0.32 ->   7.68 kcal/mol, max|g| 1.8e-02 -> 1.0e-01, dist-RMSD 0.020 -> 0.075 A | HF evals: bfgs 11, pre-opt+bfgs 17, +hess 12
+  sigma 0.05: E-Emin    6.37 ->   8.77 kcal/mol, max|g| 1.3e-01 -> 1.0e-01, dist-RMSD 0.031 -> 0.078 A | HF evals: bfgs 14, pre-opt+bfgs 16, +hess 11
+  sigma 0.12: E-Emin   10.32 ->  17.49 kcal/mol, max|g| 7.2e-02 -> 1.0e-01, dist-RMSD 0.067 -> 0.129 A | HF evals: bfgs 18, pre-opt+bfgs 23, +hess 18
+  sigma 0.26: E-Emin  120.92 ->  17.48 kcal/mol, max|g| 2.4e-01 -> 1.0e-01, dist-RMSD 0.200 -> 0.129 A | HF evals: bfgs 19, pre-opt+bfgs 23, +hess 18
+
+=== formamide: 6 atoms, 1217 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 1.34e-02 Eh/bohr (typical |force| 2.13e-02), energy MAE 3.00 kcal/mol after removing a constant offset
+  sigma 0.02: E-Emin    0.65 ->   6.03 kcal/mol, max|g| 2.6e-02 -> 4.0e-02, dist-RMSD 0.017 -> 0.055 A | HF evals: bfgs 16, pre-opt+bfgs 16, +hess 13
+  sigma 0.03: E-Emin    1.64 ->   6.11 kcal/mol, max|g| 5.1e-02 -> 4.1e-02, dist-RMSD 0.022 -> 0.055 A | HF evals: bfgs 16, pre-opt+bfgs 20, +hess 13
+  sigma 0.09: E-Emin   14.42 ->   6.23 kcal/mol, max|g| 1.5e-01 -> 4.0e-02, dist-RMSD 0.075 -> 0.056 A | HF evals: bfgs 22, pre-opt+bfgs 20, +hess 13
+  sigma 0.26: E-Emin   63.94 ->   8.10 kcal/mol, max|g| 3.4e-01 -> 5.1e-02, dist-RMSD 0.174 -> 0.049 A | HF evals: bfgs 20, pre-opt+bfgs 19, +hess 15
+
+=== acetonitrile: 6 atoms, 1213 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 1.68e-02 Eh/bohr (typical |force| 2.69e-02), energy MAE 2.85 kcal/mol after removing a constant offset
+  sigma 0.02: E-Emin    0.37 ->  14.05 kcal/mol, max|g| 2.1e-02 -> 1.6e-01, dist-RMSD 0.013 -> 0.096 A | HF evals: bfgs 16, pre-opt+bfgs 11, +hess 7
+  sigma 0.03: E-Emin    1.28 ->  14.05 kcal/mol, max|g| 5.6e-02 -> 1.6e-01, dist-RMSD 0.020 -> 0.096 A | HF evals: bfgs 16, pre-opt+bfgs 11, +hess 7
+  sigma 0.09: E-Emin   23.53 ->  14.05 kcal/mol, max|g| 2.8e-01 -> 1.6e-01, dist-RMSD 0.084 -> 0.096 A | HF evals: bfgs 16, pre-opt+bfgs 11, +hess 7
+  sigma 0.26: E-Emin  201.01 ->  14.05 kcal/mol, max|g| 1.0e+00 -> 1.6e-01, dist-RMSD 0.189 -> 0.096 A | HF evals: bfgs 21, pre-opt+bfgs 11, +hess 7
+
+=== acetaldehyde: 7 atoms, 1522 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 1.10e-02 Eh/bohr (typical |force| 3.23e-02), energy MAE 3.77 kcal/mol after removing a constant offset
+  sigma 0.03: E-Emin    0.89 ->   5.16 kcal/mol, max|g| 1.1e-02 -> 3.4e-02, dist-RMSD 0.023 -> 0.094 A | HF evals: bfgs 14, pre-opt+bfgs 15, +hess 7
+  sigma 0.08: E-Emin   12.85 ->   5.16 kcal/mol, max|g| 1.1e-01 -> 3.4e-02, dist-RMSD 0.054 -> 0.094 A | HF evals: bfgs 16, pre-opt+bfgs 15, +hess 7
+  sigma 0.14: E-Emin   57.43 ->   5.16 kcal/mol, max|g| 3.3e-01 -> 3.5e-02, dist-RMSD 0.122 -> 0.094 A | HF evals: bfgs 19, pre-opt+bfgs 15, +hess 7
+  sigma 0.30: E-Emin   99.47 ->   5.16 kcal/mol, max|g| 5.3e-01 -> 3.5e-02, dist-RMSD 0.160 -> 0.094 A | HF evals: bfgs 31, pre-opt+bfgs 15, +hess 7
+
+=== ethanol: 9 atoms, 2305 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 8.31e-03 Eh/bohr (typical |force| 3.06e-02), energy MAE 3.63 kcal/mol after removing a constant offset
+  sigma 0.03: E-Emin    2.37 ->   3.83 kcal/mol, max|g| 3.9e-02 -> 3.2e-02, dist-RMSD 0.020 -> 0.064 A | HF evals: bfgs 17, pre-opt+bfgs 24, +hess 14
+  sigma 0.07: E-Emin   12.93 ->   4.14 kcal/mol, max|g| 1.1e-01 -> 3.1e-02, dist-RMSD 0.064 -> 0.068 A | HF evals: bfgs 17, pre-opt+bfgs 25, +hess 16
+  sigma 0.20: E-Emin   70.00 ->   4.53 kcal/mol, max|g| 2.3e-01 -> 2.9e-02, dist-RMSD 0.122 -> 0.075 A | HF evals: bfgs 33, pre-opt+bfgs 26, +hess 18
+  sigma 0.28: E-Emin  118.78 -> 134.12 kcal/mol, max|g| 2.3e-01 -> 8.6e-02, dist-RMSD 0.206 -> 0.426 A | HF evals: bfgs 44, pre-opt+bfgs 24, +hess 24
+
+=== propane: 11 atoms, 3401 ms per HF evaluation ===
+  surrogate on 40 distorted geometries: force MAE 8.09e-03 Eh/bohr (typical |force| 3.35e-02), energy MAE 3.13 kcal/mol after removing a constant offset
+  sigma 0.05: E-Emin    6.25 ->   0.62 kcal/mol, max|g| 6.7e-02 -> 1.3e-02, dist-RMSD 0.038 -> 0.021 A | HF evals: bfgs 32, pre-opt+bfgs 30, +hess 9
+  sigma 0.08: E-Emin   14.17 ->   0.62 kcal/mol, max|g| 9.0e-02 -> 1.3e-02, dist-RMSD 0.054 -> 0.021 A | HF evals: bfgs 26, pre-opt+bfgs 30, +hess 9
+  sigma 0.14: E-Emin   50.16 ->   0.62 kcal/mol, max|g| 2.0e-01 -> 1.3e-02, dist-RMSD 0.107 -> 0.022 A | HF evals: bfgs 31, pre-opt+bfgs 30, +hess 16
+  sigma 0.27: E-Emin  246.61 ->   1.45 kcal/mol, max|g| 7.2e-01 -> 1.2e-02, dist-RMSD 0.185 -> 0.071 A | HF evals: bfgs 40, pre-opt+bfgs 32, +hess 19
+
+molecule      atoms  E-Emin kcal/mol   dist-RMSD A      HF evaluations (median)
+                     start -> first   start -> first   bfgs  pre+bfgs  pre+bfgs+hess
+ch3nh2           7    11.1 ->  0.32   0.050 -> 0.018    21.0     14.0        5.0
+formic_acid      5     8.3 -> 13.12   0.049 -> 0.103    16.0     20.0       15.0
+formamide        6     8.0 ->  6.17   0.049 -> 0.055    18.0     19.5       13.0
+acetonitrile     6    12.4 -> 14.05   0.052 -> 0.096    16.0     11.0        7.0
+acetaldehyde     7    35.1 ->  5.16   0.088 -> 0.094    17.5     15.0        7.0
+ethanol          9    41.5 ->  4.34   0.093 -> 0.071    25.0     24.5       17.0
+propane         11    32.2 ->  0.62   0.080 -> 0.022    31.5     30.0       12.5
+
+wrote runs/transfer/transfer.json

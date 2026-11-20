@@ -267,6 +267,55 @@ What this shows:
 
 Three starts per molecule and a single delta model: indications, not statistics.
 
+## Status and handoff
+
+State of the work as of 2026-11-19, for picking it up on another machine.
+
+**Findings so far**
+
+1. *Single molecule (water).* A surrogate trained on ~3600 geometries is accurate
+   enough that pre-optimising on it and seeding BFGS with its Hessian converges in 2
+   Hartree–Fock evaluations instead of ~9. The RL policy learns (4.4 evaluations) but
+   only with the `log_grad` reward; the `energy` reward does not train.
+2. *Direct surrogate across molecules.* It does not transfer reliably to larger unseen
+   molecules, even with every functional group covered in training. First passes land
+   5–22 kcal/mol up, and 3 of 12 runs ended at a different structure.
+3. *Delta learning (network learns 6-31G − STO-3G).* The only method that was both
+   accurate and safe on unseen molecules: first pass within 1.4 kcal/mol on all 12
+   runs, 6–14 expensive evaluations against 16–34 for BFGS. Wall-time gain is only
+   1.2–1.7× because STO-3G is just ~4× cheaper than 6-31G in chem-rs.
+4. *Ensemble spread* ranks force error well (Spearman 0.94 over 29 molecules) but did
+   not flag the worst failure. Use it as a screen, not a guarantee.
+
+**Not done:** RL policy across molecules; an ensemble of delta models (one seed only);
+benzene; any target basis above 6-31G. Round 2 used 3 starts per molecule and 150
+epochs (round 1 used 250), so its numbers are indicative.
+
+**What is in git and what is not**
+
+- Code, molecules, scripts and this write-up are tracked.
+- `ml/results/` holds the result JSON files and training logs behind every number
+  above (copied from `ml/runs/`).
+- Datasets (`data/ml/`, 16 MB) and checkpoints (`ml/runs/*.pt`, 8 MB) are *not*
+  tracked. Regenerate them: `./scripts/gen_ml_datasets.sh` (seeded, skips files that
+  exist), then the commands under Reproduce, then `cd ml && ./run_round2.sh`
+  (~3 hours on a 4-core laptop; it skips checkpoints that exist).
+
+**Setup on a new machine:** Rust toolchain, `uv`, then `cargo build --release` and
+`cd ml && uv sync`. Python must be below 3.14; torch is the CPU build. No GPU needed.
+
+**Things that cost time the first time**
+
+- The policy step scale `K0` in `chemrl/policy.py` must stay at 1.0. At 0.5 the
+  steepest-descent initialisation is unstable on water and PPO learns nothing.
+- PPO needs `--lr 1e-3`.
+- Checkpoints saved before per-element reference energies were added do not load;
+  retrain rather than convert.
+- `evaluate_transfer.py` on the four round-2 molecules takes over an hour; run it on
+  its own if a job time limit applies.
+
+**Start here next:** item 1 below (cc-pVDZ target), then item 3.
+
 ## Where to take it
 
 Delta learning is now the most promising avenue: it is the only method here that was

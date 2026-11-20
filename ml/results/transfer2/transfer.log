@@ -1,0 +1,108 @@
+Surrogate force error on labelled geometries:
+  h2             training force MAE 1.56e-04 Eh/bohr   ensemble spread 5.81e-05   ratio 2.7
+  hf             training force MAE 4.68e-05 Eh/bohr   ensemble spread 7.32e-05   ratio 0.6
+  n2             training force MAE 6.29e-05 Eh/bohr   ensemble spread 1.31e-04   ratio 0.5
+  co             training force MAE 7.81e-05 Eh/bohr   ensemble spread 6.16e-05   ratio 1.3
+  nh3            training force MAE 5.30e-04 Eh/bohr   ensemble spread 4.35e-04   ratio 1.2
+  ch4            training force MAE 1.51e-03 Eh/bohr   ensemble spread 8.15e-04   ratio 1.8
+  h2o            training force MAE 6.28e-04 Eh/bohr   ensemble spread 3.72e-04   ratio 1.7
+  hcn            training force MAE 5.04e-04 Eh/bohr   ensemble spread 3.70e-04   ratio 1.4
+  c2h2           training force MAE 1.72e-03 Eh/bohr   ensemble spread 6.12e-04   ratio 2.8
+  co2            training force MAE 4.63e-04 Eh/bohr   ensemble spread 2.27e-04   ratio 2.0
+  h2o2           training force MAE 7.37e-04 Eh/bohr   ensemble spread 6.03e-04   ratio 1.2
+  formaldehyde   training force MAE 7.16e-04 Eh/bohr   ensemble spread 5.23e-04   ratio 1.4
+  ch2nh          training force MAE 3.03e-03 Eh/bohr   ensemble spread 1.36e-03   ratio 2.2
+  ch3f           training force MAE 1.67e-03 Eh/bohr   ensemble spread 9.88e-04   ratio 1.7
+  ethylene       training force MAE 1.32e-03 Eh/bohr   ensemble spread 6.35e-04   ratio 2.1
+  ch3oh          training force MAE 1.45e-03 Eh/bohr   ensemble spread 1.19e-03   ratio 1.2
+  n2h4           training force MAE 1.29e-03 Eh/bohr   ensemble spread 9.93e-04   ratio 1.3
+  c2h6           training force MAE 1.25e-03 Eh/bohr   ensemble spread 9.56e-04   ratio 1.3
+  ch3nh2         training force MAE 1.51e-03 Eh/bohr   ensemble spread 1.08e-03   ratio 1.4
+  formic_acid    training force MAE 3.29e-03 Eh/bohr   ensemble spread 1.53e-03   ratio 2.1
+  formamide      training force MAE 2.07e-03 Eh/bohr   ensemble spread 1.31e-03   ratio 1.6
+  acetonitrile   training force MAE 1.13e-03 Eh/bohr   ensemble spread 9.98e-04   ratio 1.1
+  acetaldehyde   training force MAE 3.59e-03 Eh/bohr   ensemble spread 1.21e-03   ratio 3.0
+  ethanol        training force MAE 1.77e-03 Eh/bohr   ensemble spread 1.36e-03   ratio 1.3
+  propane        training force MAE 1.30e-03 Eh/bohr   ensemble spread 9.77e-04   ratio 1.3
+  dimethyl_ether held out force MAE 9.88e-03 Eh/bohr   ensemble spread 6.16e-03   ratio 1.6
+  acetic_acid    held out force MAE 1.05e-02 Eh/bohr   ensemble spread 8.04e-03   ratio 1.3
+  acetamide      held out force MAE 1.15e-02 Eh/bohr   ensemble spread 7.99e-03   ratio 1.4
+  acetone        held out force MAE 6.06e-03 Eh/bohr   ensemble spread 7.06e-03   ratio 0.9
+  does spread predict error?  Spearman rank correlation: 0.94 across 29 molecules, 0.92 across all geometries
+
+=== dimethyl_ether: 9 atoms, 2.31 s per 6-31g evaluation ===
+  sigma 0.04, start    2.5 kcal/mol above the minimum
+    bfgs  16 evaluations,   35.1 s total
+    ml    first pass lands   8.06 kcal/mol up (  0.5 s), then 6 evaluations,   14.5 s total
+    low   first pass lands   1.62 kcal/mol up ( 10.9 s), then 8 evaluations,   29.6 s total
+    delta first pass lands   0.96 kcal/mol up (  9.3 s), then 8 evaluations,   27.9 s total
+  sigma 0.15, start   49.9 kcal/mol above the minimum
+    bfgs  28 evaluations,   65.4 s total
+    ml    first pass lands   8.52 kcal/mol up (  0.6 s), then 16 evaluations,   37.9 s total
+    low   first pass lands   1.62 kcal/mol up ( 16.1 s), then 15 evaluations,   51.1 s total
+    delta first pass lands   1.36 kcal/mol up ( 23.8 s), then 9 evaluations,   44.8 s total
+  sigma 0.28, start  287.4 kcal/mol above the minimum
+    bfgs  30 evaluations,   70.1 s total
+    ml    first pass lands   8.06 kcal/mol up (  0.6 s), then 6 evaluations,   14.5 s total
+    low   first pass lands   1.62 kcal/mol up ( 16.7 s), then 8 evaluations,   35.3 s total
+    delta first pass lands   0.97 kcal/mol up ( 15.1 s), then 10 evaluations,   38.3 s total
+
+=== acetic_acid: 8 atoms, 3.81 s per 6-31g evaluation ===
+  sigma 0.02, start    0.8 kcal/mol above the minimum
+    bfgs  17 evaluations,   65.3 s total
+    ml    first pass lands   2.05 kcal/mol up (  0.4 s), then 10 evaluations,   38.6 s total
+    low   first pass lands   3.51 kcal/mol up ( 17.6 s), then 12 evaluations,   63.7 s total
+    delta first pass lands   0.55 kcal/mol up ( 15.1 s), then 13 evaluations,   64.9 s total
+  sigma 0.10, start   17.3 kcal/mol above the minimum
+    bfgs  20 evaluations,   76.6 s total
+    ml    first pass lands  15.26 kcal/mol up (  0.9 s), then 25 evaluations,   96.6 s total
+    low   first pass lands   3.52 kcal/mol up ( 19.4 s), then 13 evaluations,   70.9 s total
+    delta first pass lands   0.54 kcal/mol up ( 31.0 s), then 8 evaluations,   61.8 s total
+  sigma 0.30, start  172.2 kcal/mol above the minimum
+    bfgs  21 evaluations,   80.5 s total
+    ml    first pass lands  15.26 kcal/mol up (  0.7 s), then 25 evaluations,   96.6 s total
+    low   first pass lands   3.51 kcal/mol up ( 24.7 s), then 8 evaluations,   55.4 s total
+    delta first pass lands   0.54 kcal/mol up ( 19.5 s), then 14 evaluations,   73.2 s total
+
+=== acetamide: 9 atoms, 4.52 s per 6-31g evaluation ===
+  sigma 0.04, start    2.4 kcal/mol above the minimum
+    bfgs  21 evaluations,   95.5 s total
+    ml    first pass lands  21.83 kcal/mol up (  0.8 s), then 23 evaluations,  105.4 s total
+    low   first pass lands   9.96 kcal/mol up ( 82.9 s), then 34 evaluations,  237.3 s total
+    delta first pass lands   0.52 kcal/mol up ( 21.4 s), then 14 evaluations,   84.9 s total
+  sigma 0.15, start   35.3 kcal/mol above the minimum
+    bfgs  28 evaluations,  127.2 s total
+    ml    first pass lands  21.81 kcal/mol up (  0.8 s), then 23 evaluations,  105.3 s total
+    low   first pass lands   9.95 kcal/mol up ( 75.5 s), then 33 evaluations,  225.6 s total
+    delta first pass lands   0.52 kcal/mol up ( 26.7 s), then 10 evaluations,   72.1 s total
+  sigma 0.28, start  167.0 kcal/mol above the minimum
+    bfgs  25 evaluations,  113.4 s total
+    ml    first pass lands 198.99 kcal/mol up (  1.1 s), then 55 evaluations,  250.4 s total
+    low   first pass lands  10.72 kcal/mol up ( 39.2 s), then 13 evaluations,   98.3 s total
+    delta first pass lands   0.52 kcal/mol up ( 29.9 s), then 13 evaluations,   89.1 s total
+
+=== acetone: 10 atoms, 5.32 s per 6-31g evaluation ===
+  sigma 0.06, start   11.8 kcal/mol above the minimum
+    bfgs  22 evaluations,  117.6 s total
+    ml    first pass lands   4.66 kcal/mol up (  0.8 s), then 19 evaluations,  102.3 s total
+    low   first pass lands   1.11 kcal/mol up ( 30.3 s), then 12 evaluations,   94.1 s total
+    delta first pass lands   0.14 kcal/mol up ( 24.1 s), then 12 evaluations,   88.8 s total
+  sigma 0.10, start   32.2 kcal/mol above the minimum
+    bfgs  34 evaluations,  181.3 s total
+    ml    first pass lands   4.66 kcal/mol up (  0.7 s), then 19 evaluations,  101.8 s total
+    low   first pass lands   1.11 kcal/mol up ( 44.2 s), then 8 evaluations,   87.0 s total
+    delta first pass lands   0.14 kcal/mol up ( 39.4 s), then 6 evaluations,   71.3 s total
+  sigma 0.25, start  172.7 kcal/mol above the minimum
+    bfgs  28 evaluations,  149.9 s total
+    ml    first pass lands   4.66 kcal/mol up (  0.7 s), then 19 evaluations,  102.2 s total
+    low   first pass lands   1.12 kcal/mol up ( 35.4 s), then 10 evaluations,   89.0 s total
+    delta first pass lands   0.13 kcal/mol up ( 48.3 s), then 7 evaluations,   85.5 s total
+
+Medians over starts. 'up' = kcal/mol above the true minimum after the first pass; 'evals' = expensive evaluations; 's' = total wall seconds.
+molecule        atoms  start up   bfgs: up  evals     s     ml: up  evals     s    low: up  evals     s  delta: up  evals     s
+dimethyl_ether     9      49.9              28.0    65       8.06    6.0    15       1.62    8.0    35       0.97    9.0    38
+acetic_acid        8      17.3              20.0    77      15.26   25.0    97       3.51   12.0    64       0.54   13.0    65
+acetamide          9      35.3              25.0   113      21.83   23.0   105       9.96   33.0   226       0.52   13.0    85
+acetone           10      32.2              28.0   150       4.66   19.0   102       1.11   10.0    89       0.14    7.0    86
+
+wrote runs/transfer2/transfer.json
