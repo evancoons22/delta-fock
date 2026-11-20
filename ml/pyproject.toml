@@ -1,0 +1,17 @@
+[project]
+name = "chemrl"
+version = "0.1.0"
+description = "Learned potentials and RL geometry optimisation on top of chem-rs Hartree-Fock"
+requires-python = ">=3.11,<3.14"
+dependencies = ["numpy", "torch"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

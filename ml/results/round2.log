@@ -1,0 +1,67 @@
+../data/ml/h2_6-31g: 800 geometries, 0.1 ms each (sto-3g) vs 0.3 ms
+../data/ml/hf_6-31g: 800 geometries, 3.3 ms each (sto-3g) vs 13.2 ms
+../data/ml/n2_6-31g: 781 geometries, 22.8 ms each (sto-3g) vs 114.8 ms
+../data/ml/co_6-31g: 788 geometries, 24.1 ms each (sto-3g) vs 114.0 ms
+../data/ml/nh3_6-31g: 797 geometries, 13.6 ms each (sto-3g) vs 52.5 ms
+../data/ml/ch4_6-31g: 800 geometries, 22.7 ms each (sto-3g) vs 84.4 ms
+../data/ml/h2o_6-31g: 4457 geometries, 7.8 ms each (sto-3g) vs 29.5 ms
+../data/ml/hcn_6-31g: 399 geometries, 38.4 ms each (sto-3g) vs 169.5 ms
+../data/ml/c2h2_6-31g: 399 geometries, 56.9 ms each (sto-3g) vs 244.1 ms
+../data/ml/co2_6-31g: 395 geometries, 120.2 ms each (sto-3g) vs 564.2 ms
+../data/ml/h2o2_6-31g: 399 geometries, 57.4 ms each (sto-3g) vs 244.1 ms
+../data/ml/formaldehyde_6-31g: 399 geometries, 57.3 ms each (sto-3g) vs 245.1 ms
+../data/ml/ch2nh_6-31g: 400 geometries, 81.9 ms each (sto-3g) vs 341.3 ms
+../data/ml/ch3f_6-31g: 400 geometries, 82.1 ms each (sto-3g) vs 339.6 ms
+../data/ml/ethylene_6-31g: 400 geometries, 113.9 ms each (sto-3g) vs 465.1 ms
+../data/ml/ch3oh_6-31g: 400 geometries, 118.8 ms each (sto-3g) vs 463.7 ms
+../data/ml/n2h4_6-31g: 400 geometries, 114.0 ms each (sto-3g) vs 463.2 ms
+../data/ml/c2h6_6-31g: 400 geometries, 204.4 ms each (sto-3g) vs 804.0 ms
+../data/ml/ch3nh2_6-31g: 400 geometries, 154.4 ms each (sto-3g) vs 658.7 ms
+../data/ml/formic_acid_6-31g: 399 geometries, 215.4 ms each (sto-3g) vs 968.1 ms
+../data/ml/formamide_6-31g: 399 geometries, 279.9 ms each (sto-3g) vs 1294.5 ms
+../data/ml/acetonitrile_6-31g: 400 geometries, 279.0 ms each (sto-3g) vs 1219.0 ms
+../data/ml/acetaldehyde_6-31g: 400 geometries, 360.7 ms each (sto-3g) vs 1535.5 ms
+../data/ml/ethanol_6-31g: 400 geometries, 559.7 ms each (sto-3g) vs 2313.9 ms
+../data/ml/propane_6-31g: 200 geometries, 834.3 ms each (sto-3g) vs 3358.9 ms
+../data/ml/dimethyl_ether_6-31g: 12 geometries, 558.3 ms each (sto-3g) vs 2314.9 ms
+../data/ml/acetic_acid_6-31g: 12 geometries, 867.4 ms each (sto-3g) vs 3808.9 ms
+../data/ml/acetamide_6-31g: 12 geometries, 1041.1 ms each (sto-3g) vs 4517.1 ms
+../data/ml/acetone_6-31g: 12 geometries, 1246.8 ms each (sto-3g) vs 5316.2 ms
+Surrogate force error on labelled geometries:
+  h2             training force MAE 1.56e-04 Eh/bohr   ensemble spread 5.81e-05   ratio 2.7
+  hf             training force MAE 4.68e-05 Eh/bohr   ensemble spread 7.32e-05   ratio 0.6
+  n2             training force MAE 6.29e-05 Eh/bohr   ensemble spread 1.31e-04   ratio 0.5
+  co             training force MAE 7.81e-05 Eh/bohr   ensemble spread 6.16e-05   ratio 1.3
+  nh3            training force MAE 5.30e-04 Eh/bohr   ensemble spread 4.35e-04   ratio 1.2
+  ch4            training force MAE 1.51e-03 Eh/bohr   ensemble spread 8.15e-04   ratio 1.8
+  h2o            training force MAE 6.28e-04 Eh/bohr   ensemble spread 3.72e-04   ratio 1.7
+  hcn            training force MAE 5.04e-04 Eh/bohr   ensemble spread 3.70e-04   ratio 1.4
+  c2h2           training force MAE 1.72e-03 Eh/bohr   ensemble spread 6.12e-04   ratio 2.8
+  co2            training force MAE 4.63e-04 Eh/bohr   ensemble spread 2.27e-04   ratio 2.0
+  h2o2           training force MAE 7.37e-04 Eh/bohr   ensemble spread 6.03e-04   ratio 1.2
+  formaldehyde   training force MAE 7.16e-04 Eh/bohr   ensemble spread 5.23e-04   ratio 1.4
+  ch2nh          training force MAE 3.03e-03 Eh/bohr   ensemble spread 1.36e-03   ratio 2.2
+  ch3f           training force MAE 1.67e-03 Eh/bohr   ensemble spread 9.88e-04   ratio 1.7
+  ethylene       training force MAE 1.32e-03 Eh/bohr   ensemble spread 6.35e-04   ratio 2.1
+  ch3oh          training force MAE 1.45e-03 Eh/bohr   ensemble spread 1.19e-03   ratio 1.2
+  n2h4           training force MAE 1.29e-03 Eh/bohr   ensemble spread 9.93e-04   ratio 1.3
+  c2h6           training force MAE 1.25e-03 Eh/bohr   ensemble spread 9.56e-04   ratio 1.3
+  ch3nh2         training force MAE 1.51e-03 Eh/bohr   ensemble spread 1.08e-03   ratio 1.4
+  formic_acid    training force MAE 3.29e-03 Eh/bohr   ensemble spread 1.53e-03   ratio 2.1
+  formamide      training force MAE 2.07e-03 Eh/bohr   ensemble spread 1.31e-03   ratio 1.6
+  acetonitrile   training force MAE 1.13e-03 Eh/bohr   ensemble spread 9.98e-04   ratio 1.1
+  acetaldehyde   training force MAE 3.59e-03 Eh/bohr   ensemble spread 1.21e-03   ratio 3.0
+  ethanol        training force MAE 1.77e-03 Eh/bohr   ensemble spread 1.36e-03   ratio 1.3
+  propane        training force MAE 1.30e-03 Eh/bohr   ensemble spread 9.77e-04   ratio 1.3
+  dimethyl_ether held out force MAE 9.88e-03 Eh/bohr   ensemble spread 6.16e-03   ratio 1.6
+  acetic_acid    held out force MAE 1.05e-02 Eh/bohr   ensemble spread 8.04e-03   ratio 1.3
+  acetamide      held out force MAE 1.15e-02 Eh/bohr   ensemble spread 7.99e-03   ratio 1.4
+  acetone        held out force MAE 6.06e-03 Eh/bohr   ensemble spread 7.06e-03   ratio 0.9
+  does spread predict error?  Spearman rank correlation: 0.94 across 29 molecules, 0.92 across all geometries
+
+=== dimethyl_ether: 9 atoms, 2.31 s per 6-31g evaluation ===
+  sigma 0.04, start    2.5 kcal/mol above the minimum
+    bfgs  16 evaluations,   37.3 s total
+    ml    first pass lands   8.06 kcal/mol up (  0.5 s), then 6 evaluations,   14.5 s total
+    low   first pass lands   1.62 kcal/mol up ( 10.9 s), then 8 evaluations,   29.6 s total
+    delta first pass lands   0.96 kcal/mol up (  9.3 s), then 8 evaluations,   28.1 s total

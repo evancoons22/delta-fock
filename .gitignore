@@ -1,1 +1,5 @@
 /target
+/data/ml/
+/ml/runs/
+/ml/.venv/
+__pycache__/

@@ -19,3 +19,4 @@ Start with [docs/GUIDE.md](docs/GUIDE.md), which walks from theory to code to ex
 | `tests/` | validation against PySCF and physical invariants |
 | `data/` | basis sets (Basis Set Exchange JSON) and molecule geometries |
 | `scripts/` | PySCF reference generation and timing |
+| `ml/` | learned potentials and RL geometry optimisation: see [ml/README.md](ml/README.md) |

@@ -1,0 +1,21 @@
+3585 training geometries, 61569 parameters
+epoch   25      17 s  test energy MAE 3.96e-04 Eh  force MAE 1.18e-03 Eh/bohr
+epoch   50      35 s  test energy MAE 1.93e-03 Eh  force MAE 8.79e-04 Eh/bohr
+epoch   75      60 s  test energy MAE 1.54e-03 Eh  force MAE 8.55e-04 Eh/bohr
+epoch  100      91 s  test energy MAE 1.53e-03 Eh  force MAE 7.09e-04 Eh/bohr
+epoch  125     119 s  test energy MAE 7.62e-04 Eh  force MAE 1.07e-03 Eh/bohr
+epoch  150     138 s  test energy MAE 7.87e-05 Eh  force MAE 2.75e-04 Eh/bohr
+epoch  175     158 s  test energy MAE 2.45e-04 Eh  force MAE 2.47e-04 Eh/bohr
+epoch  200     178 s  test energy MAE 1.07e-04 Eh  force MAE 2.75e-04 Eh/bohr
+epoch  225     197 s  test energy MAE 2.96e-04 Eh  force MAE 2.56e-04 Eh/bohr
+epoch  250     217 s  test energy MAE 7.57e-04 Eh  force MAE 3.35e-04 Eh/bohr
+epoch  275     236 s  test energy MAE 2.19e-04 Eh  force MAE 2.21e-04 Eh/bohr
+epoch  300     256 s  test energy MAE 2.71e-04 Eh  force MAE 1.42e-04 Eh/bohr
+epoch  325     275 s  test energy MAE 1.08e-04 Eh  force MAE 1.67e-04 Eh/bohr
+epoch  350     295 s  test energy MAE 6.45e-05 Eh  force MAE 1.26e-04 Eh/bohr
+epoch  375     315 s  test energy MAE 6.44e-05 Eh  force MAE 1.03e-04 Eh/bohr
+epoch  400     334 s  test energy MAE 3.01e-05 Eh  force MAE 9.32e-05 Eh/bohr
+test  energy MAE 3.01e-05 Eh (0.019 kcal/mol)   force MAE 9.32e-05  max 1.16e-02 Eh/bohr
+ood   energy MAE 6.39e-04 Eh (0.401 kcal/mol)   force MAE 1.76e-03  max 1.45e-01 Eh/bohr
+inference 1.69 ms per energy+forces vs 29.5 ms for Hartree-Fock
+saved runs/h2o_6-31g/surrogate.pt

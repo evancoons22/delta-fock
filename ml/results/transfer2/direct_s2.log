@@ -1,0 +1,35 @@
+25 molecules, 11377 training geometries, 172609 parameters
+epoch   25     228 s  test energy MAE 1.74e-02 Eh  force MAE 7.34e-03 Eh/bohr (mean over molecules)
+epoch   50     458 s  test energy MAE 1.53e-02 Eh  force MAE 5.93e-03 Eh/bohr (mean over molecules)
+epoch   75     687 s  test energy MAE 5.69e-03 Eh  force MAE 3.58e-03 Eh/bohr (mean over molecules)
+epoch  100     915 s  test energy MAE 3.72e-03 Eh  force MAE 2.93e-03 Eh/bohr (mean over molecules)
+epoch  125    1142 s  test energy MAE 1.96e-03 Eh  force MAE 1.69e-03 Eh/bohr (mean over molecules)
+epoch  150    1370 s  test energy MAE 1.58e-03 Eh  force MAE 1.41e-03 Eh/bohr (mean over molecules)
+h2            test energy MAE 3.45e-04 Eh ( 0.216 kcal/mol)   force MAE 4.66e-04  max 6.05e-02 Eh/bohr
+hf            test energy MAE 2.51e-04 Eh ( 0.158 kcal/mol)   force MAE 2.63e-04  max 3.60e-02 Eh/bohr
+n2            test energy MAE 2.30e-04 Eh ( 0.144 kcal/mol)   force MAE 1.34e-04  max 1.79e-03 Eh/bohr
+co            test energy MAE 4.55e-04 Eh ( 0.285 kcal/mol)   force MAE 1.15e-04  max 2.89e-03 Eh/bohr
+nh3           test energy MAE 2.33e-04 Eh ( 0.146 kcal/mol)   force MAE 6.68e-04  max 1.61e-02 Eh/bohr
+ch4           test energy MAE 9.32e-04 Eh ( 0.585 kcal/mol)   force MAE 1.53e-03  max 8.15e-02 Eh/bohr
+h2o           test energy MAE 7.71e-04 Eh ( 0.484 kcal/mol)   force MAE 4.89e-04  max 5.05e-02 Eh/bohr
+h2o           ood  energy MAE 1.97e-03 Eh ( 1.234 kcal/mol)   force MAE 4.32e-03  max 1.88e-01 Eh/bohr
+hcn           test energy MAE 3.36e-04 Eh ( 0.211 kcal/mol)   force MAE 5.00e-04  max 1.15e-02 Eh/bohr
+c2h2          test energy MAE 1.01e-03 Eh ( 0.632 kcal/mol)   force MAE 1.72e-03  max 3.10e-02 Eh/bohr
+co2           test energy MAE 2.40e-03 Eh ( 1.505 kcal/mol)   force MAE 4.15e-04  max 4.65e-03 Eh/bohr
+h2o2          test energy MAE 5.28e-04 Eh ( 0.332 kcal/mol)   force MAE 8.28e-04  max 2.26e-02 Eh/bohr
+formaldehyde  test energy MAE 5.55e-04 Eh ( 0.348 kcal/mol)   force MAE 8.02e-04  max 8.72e-03 Eh/bohr
+ch2nh         test energy MAE 2.30e-03 Eh ( 1.444 kcal/mol)   force MAE 3.23e-03  max 5.86e-02 Eh/bohr
+ch3f          test energy MAE 1.54e-03 Eh ( 0.964 kcal/mol)   force MAE 1.89e-03  max 1.04e-01 Eh/bohr
+ethylene      test energy MAE 8.24e-04 Eh ( 0.517 kcal/mol)   force MAE 1.46e-03  max 4.06e-02 Eh/bohr
+ch3oh         test energy MAE 1.51e-03 Eh ( 0.948 kcal/mol)   force MAE 1.76e-03  max 4.46e-02 Eh/bohr
+n2h4          test energy MAE 4.11e-04 Eh ( 0.258 kcal/mol)   force MAE 1.40e-03  max 1.85e-02 Eh/bohr
+c2h6          test energy MAE 1.51e-03 Eh ( 0.949 kcal/mol)   force MAE 1.36e-03  max 5.24e-02 Eh/bohr
+ch3nh2        test energy MAE 8.89e-04 Eh ( 0.558 kcal/mol)   force MAE 1.60e-03  max 3.38e-02 Eh/bohr
+formic_acid   test energy MAE 4.12e-03 Eh ( 2.584 kcal/mol)   force MAE 3.41e-03  max 2.37e-01 Eh/bohr
+formamide     test energy MAE 1.13e-03 Eh ( 0.709 kcal/mol)   force MAE 2.33e-03  max 4.01e-02 Eh/bohr
+acetonitrile  test energy MAE 1.54e-03 Eh ( 0.968 kcal/mol)   force MAE 1.49e-03  max 8.12e-02 Eh/bohr
+acetaldehyde  test energy MAE 7.31e-03 Eh ( 4.586 kcal/mol)   force MAE 4.01e-03  max 5.44e-01 Eh/bohr
+ethanol       test energy MAE 3.66e-03 Eh ( 2.298 kcal/mol)   force MAE 2.01e-03  max 8.49e-02 Eh/bohr
+propane       test energy MAE 4.66e-03 Eh ( 2.923 kcal/mol)   force MAE 1.36e-03  max 6.99e-02 Eh/bohr
+h2: inference 3.81 ms per energy+forces vs 0.3 ms for Hartree-Fock
+saved runs/transfer2/direct_s2.pt
