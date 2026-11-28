@@ -340,3 +340,92 @@ both accurate and safe on unseen, larger molecules.
 6. **A stronger architecture** (equivariant, e.g. PaiNN) for the direct surrogate, if
    a Hartree–Fock-free first pass is still wanted. Result 3 suggests the limit is the
    model, not the data.
+
+## M1 Pro pilot — ammonia inversion with a tight-binding first pass
+
+Can a cheap method search more configurations while preserving an inversion profile?
+We scanned neutral singlet ammonia on 21 signed N heights above the H plane
+(−0.50 to +0.50 Å) and nine in-plane H radii (0.88 to 1.04 Å). The three H atoms
+form an equilateral triangle. At each height the reference takes the lowest of
+nine RHF/cc-pVDZ energies. The grid barrier is the difference between the planar
+profile energy and the lowest pyramidal grid energy. This is a symmetry-constrained
+electronic energy difference. Continuous relaxation, zero-point energy and tunnelling
+are outside this experiment.
+
+| Search | cc-pVDZ calls | Error at selected minimum (kcal/mol) | Grid barrier (kcal/mol) |
+|---|---:|---:|---:|
+| Full cc-pVDZ grid | 189 | 0 | 7.25 |
+| Fixed radius 0.94 Å, cc-pVDZ at each height | 21 | 0.19 | 12.56 |
+| GFN2-xTB alone | 0 | 0.19¹ | 6.06 |
+| Best STO-3G radius per height, rescore | 21 | 0.23 | 7.02 |
+| Best xTB radius per height, rescore | 21 | 0.19 | 7.07 |
+| Best two xTB radii per height, rescore | 42 | 0.00 | 7.25 |
+
+¹ Post-hoc cc-pVDZ energy of the xTB-selected geometry relative to the cc-pVDZ
+grid minimum. Energies from different Hamiltonians are never subtracted.
+
+On the M1 Pro the 189 energy-plus-gradient calls totaled 0.036 s with xTB,
+5.53 s with PySCF/STO-3G and 16.47 s with PySCF/cc-pVDZ. Summing the measured
+calls used by each shortlist gives 1.86 s for one xTB candidate per height and
+3.69 s for two. These are replay estimates from one timed sweep.
+
+The cc-pVDZ wells lie at signed heights ±0.40 Å and radius 0.92 Å. xTB alone
+places them at ±0.35 Å and 0.94 Å. Sampling both signs was built into the search.
+The experiment tests candidate ranking given an inversion coordinate. Finding
+that coordinate or discovering a pathway autonomously remains an open experiment.
+A native arm64 release build of the Rust oracle agreed with PySCF within
+3e-13 hartree at the two reference minima and the planar geometry of radius 1.00 Å.
+
+Reproduce from the repo root (isolated Python environment, one untimed warm-up
+per method, fresh electronic guess for each timed energy and gradient):
+
+```sh
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  uv run --isolated --python 3.12 --with pyscf==2.11.0 --with tblite==0.8.0 \
+  python scripts/inversion_scan.py > scan.csv
+```
+
+[Raw energies, nitrogen axial gradients and timings](results/inversion/scan.csv).
+The tight-binding backend is [tblite](https://tblite.readthedocs.io/en/latest/api/python.html).
+
+**Next experiment.** Try held-out neutral closed-shell torsions such as ethanol.
+Give xTB screening, a uniform scan and randomized multistart the same wall time.
+Refine each shortlist with the Rust optimiser and count distinct reference minima
+recovered. Keep a separate score for missed low-energy minima. This tests whether
+xTB buys structural diversity as the dimension grows. Train an xTB→cc-pVDZ delta
+model only if ranking errors repeatedly consume the refinement budget.
+
+For reaction-specific RL, start with inversion as a controlled benchmark. Supply
+a start and target basin, let the policy propose intermediate path images, and
+score endpoint connectivity and the maximum energy along the path. Interpolate
+and rescore between images to detect jumps. Compare with interpolated paths
+relaxed by a nudged elastic band under the same force-call budget. Verify candidate
+saddles by a single imaginary vibrational mode and downhill paths to both endpoints.
+The existing force-scaled PPO action vanishes at a stationary point, so starting
+in a relaxed basin requires an explicit displacement proposal. Reuse the policy
+as a local relaxer first. Train a proposal policy only after the classical baseline
+establishes how much search effort is available to save.
+
+### Cross-molecule sampling tests
+
+Run `uv run --with numpy python scripts/sampling_holdouts.py stretch` and repeat
+with `bend` from the repository root. Both commands replay saved surfaces and
+write one force MAE per training set, test molecule, sampling rule, budget and
+evaluation seed. Each policy trains for 1,500 episodes at 16 calls; evaluation
+uses 100 matched seeds and includes the three random starting labels in the budget.
+The spaced baseline greedily maximizes distance from existing points in normalized
+coordinates. Uncertainty maximizes linear-model leverage.
+
+On four diatomic leave-one-molecule-out folds, RL beat uniform random sampling
+at 8, 12 and 16 calls. At 8 calls uncertainty sampling beat RL on every fold.
+For coupled motion, 49 geometries per molecule vary one hydrogen's bond length
+(±15%) and direction (±15°) while the remaining atoms stay fixed. On each grid,
+25 checkerboard points are available for acquisition and 24 for force scoring.
+The metric averages radial and in-plane tangential absolute force errors for the
+moving hydrogen. The model fits a cubic correction to xTB with ten coefficients;
+at eight labels the regularizer determines some coefficients. Increasing the
+training set from water to water + methane + ammonia had little effect at 16
+calls on formaldehyde or methanol. Uncertainty achieved the lowest error on both.
+
+The two-dimensional reference data can be regenerated with
+`OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run --isolated --python 3.12 --with pyscf==2.11.0 --with tblite==0.8.0 python scripts/stretch_bend.py`.
