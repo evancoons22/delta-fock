@@ -49,12 +49,20 @@ pub struct GradientTerms {
     pub overlap: Gradient,
     /// ½ Σ Γ ∂(μν|λσ)/∂X.
     pub two_electron: Gradient,
+    /// External point charges (zero without embedding): basis functions moving
+    /// through their potential, plus nucleus–charge repulsion.
+    pub embedding: Gradient,
 }
 
 impl GradientTerms {
     pub fn total(&self) -> Gradient {
         let mut g = self.nuclear_repulsion.clone();
-        for part in [&self.core_hamiltonian, &self.overlap, &self.two_electron] {
+        for part in [
+            &self.core_hamiltonian,
+            &self.overlap,
+            &self.two_electron,
+            &self.embedding,
+        ] {
             add(&mut g, part, 1.0);
         }
         g
@@ -118,6 +126,7 @@ pub fn rhf_gradient_terms(rhf: &Rhf, result: &RhfResult) -> GradientTerms {
 
     let mut core = vec![[0.0; 3]; n_atoms];
     let mut overlap = vec![[0.0; 3]; n_atoms];
+    let mut embedding = nuclear_external_gradient(mol, &rhf.external_charges).0;
     let charges = mol.point_charges();
 
     // One-electron terms. ∂X_μν/∂R_A has a bra part (μ on A) and a ket part (ν on A).
@@ -149,6 +158,14 @@ pub fn rhf_gradient_terms(rhf: &Rhf, result: &RhfResult) -> GradientTerms {
                     core[ic][k] -= 2.0 * v;
                 }
             }
+            // External charges carry no basis functions: only the basis-function part
+            // acts on the molecule (the Hellmann–Feynman part is a force on the charge).
+            for &charge in &rhf.external_charges {
+                let dv = to_functions(nuclear_bra_derivative(sa, sb, charge));
+                for k in 0..3 {
+                    embedding[sa.atom][k] += 2.0 * contract(&dv[k], &p, oa, na, ob, nb);
+                }
+            }
         }
     }
 
@@ -157,7 +174,48 @@ pub fn rhf_gradient_terms(rhf: &Rhf, result: &RhfResult) -> GradientTerms {
         core_hamiltonian: core,
         overlap,
         two_electron: eri_gradient(basis, &p, n_atoms),
+        embedding,
     }
+}
+
+/// Gradient of Σ_A Σ_k Z_A q_k / |R_A − r_k| with respect to the nuclei and to the charges.
+fn nuclear_external_gradient(mol: &Molecule, charges: &[(f64, [f64; 3])]) -> (Gradient, Gradient) {
+    let mut g_atoms = vec![[0.0; 3]; mol.atoms.len()];
+    let mut g_charges = vec![[0.0; 3]; charges.len()];
+    for (a, ga) in mol.atoms.iter().zip(&mut g_atoms) {
+        for (&(q, r), gc) in charges.iter().zip(&mut g_charges) {
+            let d = distance(a.position, r);
+            for k in 0..3 {
+                let v = a.z as f64 * q * (a.position[k] - r[k]) / d.powi(3);
+                ga[k] -= v;
+                gc[k] += v;
+            }
+        }
+    }
+    (g_atoms, g_charges)
+}
+
+/// dE/dr_k for each external point charge (hartree/bohr): minus the force the
+/// molecule's electrons and nuclei exert on it. This is pure Hellmann–Feynman,
+/// since the charges carry no basis functions.
+pub fn external_charge_gradient(rhf: &Rhf, result: &RhfResult) -> Gradient {
+    let basis = &rhf.basis;
+    let p = &result.density;
+    let mut g = nuclear_external_gradient(&rhf.molecule, &rhf.external_charges).1;
+    for (ia, sa) in basis.shells.iter().enumerate() {
+        for (ib, sb) in basis.shells.iter().enumerate() {
+            let (oa, ob) = (basis.offsets[ia], basis.offsets[ib]);
+            let (na, nb) = (sa.n_functions, sb.n_functions);
+            for (gc, &charge) in g.iter_mut().zip(&rhf.external_charges) {
+                let dv = nuclear_bra_derivative(sa, sb, charge)
+                    .map(|b| cartesian_to_functions(b, &[sa, sb]));
+                for k in 0..3 {
+                    gc[k] -= 2.0 * contract(&dv[k], p, oa, na, ob, nb);
+                }
+            }
+        }
+    }
+    g
 }
 
 /// Analytic RHF gradient dE/dR (hartree/bohr), one `[x, y, z]` per atom.

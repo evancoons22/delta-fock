@@ -1,5 +1,9 @@
 # Learned potentials and RL geometry optimisation
 
+> Follow-up: [the response-theory and theozyme write-up](../docs/research/2026-11-27-electronic-response-and-rl-theozyme-design.md)
+> covers the electronic side, where response theory replaces the SCF for environment changes,
+> and an RL designer of electrostatic active sites that transfers across reactions. New write-ups go in [docs/research/](../docs/research/README.md).
+
 Can machine learning cut the number of Hartree–Fock evaluations needed to optimise a
 geometry? This directory holds three experiments on water / 6-31G that answer it, and
 the training setup for the approach that came out ahead.

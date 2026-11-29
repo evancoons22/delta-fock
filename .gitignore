@@ -3,3 +3,4 @@
 /ml/runs/
 /ml/.venv/
 __pycache__/
+/data/theozyme/model_*.json
