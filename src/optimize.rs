@@ -20,6 +20,7 @@
 
 use crate::basis::BasisSet;
 use crate::gradient::{Gradient, max_component, rhf_gradient, rms};
+use crate::hessian::{add_restraint, align_to, project_gradient};
 use crate::molecule::Molecule;
 use crate::scf::{InitialGuess, Rhf, ScfOptions};
 use crate::{Result, bail};
@@ -38,6 +39,16 @@ pub struct OptimizeOptions {
     /// a cheaper model of the surface. Replaces the scaled identity for the first steps;
     /// if it ever yields an uphill direction the optimiser falls back to the identity.
     pub initial_inverse_hessian: Option<Vec<f64>>,
+    /// External point charges `(q, position)` the molecule is embedded in (bohr).
+    pub external_charges: Vec<(f64, [f64; 3])>,
+    /// Project net force and torque out of every gradient, so the molecule only
+    /// relaxes internally (a substrate held in place by a binding pocket). Needed in
+    /// an external field, where rigid-body motion is otherwise not free.
+    pub freeze_rigid_body: bool,
+    /// Harmonic restraint of stiffness κ (hartree/bohr²) on every atom towards the
+    /// starting geometry (see [`crate::hessian::add_restraint`]); 0 disables it. The
+    /// reported energy includes the restraint energy.
+    pub restraint: f64,
     pub verbose: bool,
 }
 
@@ -49,6 +60,9 @@ impl Default for OptimizeOptions {
             max_step: 0.3,
             initial_force_constant: 0.5,
             initial_inverse_hessian: None,
+            external_charges: Vec::new(),
+            freeze_rigid_body: false,
+            restraint: 0.0,
             verbose: false,
         }
     }
@@ -95,7 +109,19 @@ pub fn single_point(
     scf: &ScfOptions,
     guess: Option<&faer::Mat<f64>>,
 ) -> Result<SinglePoint> {
-    let rhf = Rhf::new(mol, &basis.with_geometry(mol))?;
+    single_point_embedded(mol, basis, scf, guess, &[])
+}
+
+/// [`single_point`] for a molecule embedded in external point charges. The gradient is
+/// with respect to the molecule's nuclei only (the charges stay fixed).
+pub fn single_point_embedded(
+    mol: &Molecule,
+    basis: &BasisSet,
+    scf: &ScfOptions,
+    guess: Option<&faer::Mat<f64>>,
+    charges: &[(f64, [f64; 3])],
+) -> Result<SinglePoint> {
+    let rhf = Rhf::with_external_charges(mol, &basis.with_geometry(mol), charges)?;
     let opts = ScfOptions {
         guess: guess.map_or(scf.guess.clone(), |d| InitialGuess::Density(d.clone())),
         ..scf.clone()
@@ -155,7 +181,23 @@ pub fn optimize_geometry(
         None => reset(),
     };
 
-    let mut current = single_point(mol, basis, scf, None)?;
+    let evaluate = |m: &Molecule, guess: Option<&faer::Mat<f64>>| -> Result<SinglePoint> {
+        let mut sp = single_point_embedded(m, basis, scf, guess, &opts.external_charges)?;
+        if opts.restraint > 0.0 {
+            add_restraint(
+                &sp.mol,
+                mol,
+                opts.restraint,
+                &mut sp.energy,
+                &mut sp.gradient,
+            );
+        }
+        if opts.freeze_rigid_body {
+            sp.gradient = project_gradient(&sp.mol, &sp.gradient);
+        }
+        Ok(sp)
+    };
+    let mut current = evaluate(mol, None)?;
     let mut evaluations = 1;
     let mut history = vec![OptimizationStep {
         step: 0,
@@ -209,12 +251,11 @@ pub fn optimize_geometry(
         let mut next = None;
         for _ in 0..8 {
             evaluations += 1;
-            let trial = single_point(
-                &displaced(&current.mol, &dx),
-                basis,
-                scf,
-                Some(&current.density),
-            )?;
+            let mut geometry = displaced(&current.mol, &dx);
+            if opts.freeze_rigid_body {
+                geometry = align_to(&geometry, mol);
+            }
+            let trial = evaluate(&geometry, Some(&current.density))?;
             if trial.energy <= current.energy + 1e-10 {
                 next = Some(trial);
                 break;
@@ -222,8 +263,28 @@ pub fn optimize_geometry(
             dx.iter_mut().for_each(|d| *d *= 0.5);
         }
         let Some(next) = next else {
+            // Close to a minimum, energy changes of ~1e-10 are lost in SCF noise and the
+            // line search cannot succeed: stop there (unconverged) rather than fail.
+            if max_component(&current.gradient) < 1e-3 {
+                return Ok(OptimizationResult {
+                    converged: false,
+                    molecule: current.mol,
+                    energy: current.energy,
+                    gradient: current.gradient,
+                    history,
+                    evaluations,
+                });
+            }
             bail!("geometry optimisation could not lower the energy at step {step}");
         };
+        if opts.freeze_rigid_body {
+            // The step actually taken, after re-alignment.
+            for (i, (a, b)) in next.mol.atoms.iter().zip(&current.mol.atoms).enumerate() {
+                for k in 0..3 {
+                    dx[3 * i + k] = a.position[k] - b.position[k];
+                }
+            }
+        }
 
         // BFGS update of the inverse Hessian.
         let y: Vec<f64> = flat(&next.gradient)

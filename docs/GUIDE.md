@@ -145,6 +145,39 @@ Example 06 shows:
 - **The four gradient terms for water.** Each is several hartree/bohr, yet they cancel to 0.01. This is why gradient code must be exactly right.
 - **Optimisation from a badly distorted start.** RHF/cc-pVDZ water converges to r(OH) = 0.946 Å and 104.6°. The experimental values are 0.958 Å and 104.5°; RHF bonds are systematically short.
 
+## 5c. Embedding, response, stability and transition states
+
+These pieces exist for the enzyme-design experiments in [docs/research/2026-11-27-electronic-response-and-rl-theozyme-design.md](research/2026-11-27-electronic-response-and-rl-theozyme-design.md), but each is standard quantum chemistry and is tested on its own.
+
+**Point-charge embedding** ([`Rhf::with_external_charges`](../src/scf.rs)). External charges q_k at r_k add V_ext = Σ_k q_k ⟨μ|−1/|r − r_k||ν⟩ to the core Hamiltonian and Σ_A Σ_k Z_A q_k / |R_A − r_k| to the nuclear energy. That is QM/MM electrostatic embedding. The ERIs do not change, so `set_external_charges` swaps the environment without recomputing them. The gradient gains an `embedding` term: basis functions moving through V_ext, plus the nucleus–charge repulsion. [`external_charge_gradient`](../src/gradient.rs) gives the force on the charges themselves, which is pure Hellmann–Feynman since they carry no basis functions.
+
+**The orbital Hessian** ([src/response.rs](../src/response.rs)). This is the second derivative of the energy with respect to rotating occupied orbital i into virtual a:
+
+```
+A_ai,bj = δ (ε_a − ε_i) + 4(ai|bj) − (ab|ij) − (aj|ib)      singlet: stays RHF
+T_ai,bj = δ (ε_a − ε_i)            − (ab|ij) − (aj|ib)      triplet: RHF → UHF
+```
+
+It is built from MO integrals made by four one-index transforms (`MoEri`, O(N⁵)). It has three uses:
+
+- **Stability analysis.** A negative eigenvalue of A means SCF converged to a saddle point among determinants. This is how the N₂ core-guess state of example 03 is recognised as wrong. A negative eigenvalue of T means breaking spin symmetry lowers the energy, as in H₂ past the Coulson–Fischer point. This checks that the "electron configuration" SCF found is the right one.
+- **CPHF.** A one-electron perturbation V rotates the orbitals by U = −A⁻¹v, with v_ai = (C_vᵀ V C_o)_ai. The density changes by P¹ = 2(C_v U C_oᵀ + C_o Uᵀ C_vᵀ).
+- **Polarisation by point charges.** `charge_response` returns φ_k, the electrostatic potential at each point (= ∂E/∂q_k), and Π_kl = −4 v_kᵀA⁻¹v_l (= ∂²E/∂q_k∂q_l). With these the energy of *any* arrangement of charges on those points is E₀ + φᵀq + ½qᵀΠq + O(q³). That costs microseconds instead of an SCF.
+
+**Energy functionals of a guess density** ([`energy_of_density`, `harris_energy`](../src/scf.rs)). E[P] is variational for idempotent P. The Harris–Foulkes energy E_H[P₀] = Tr[P₁F(P₀)] − ½Tr[P₀G(P₀)] + E_nn needs one Fock build and one diagonalisation. It is stationary at the SCF density, so its error is second order in the error of P₀. Fed the linear-response density P₀ + Σ q_k ∂P/∂q_k, whose error is itself O(q²), it is accurate to O(q⁴).
+
+**DIIS conditioning.** Near convergence the DIIS matrix B_ij = ⟨e_i, e_j⟩ falls to ~10⁻²⁰ and was declared singular, so DIIS kept discarding its history and stalled at |FPS − SPF| ≈ 10⁻¹⁰. [`Diis::extrapolate`](../src/scf.rs) now rescales B by its largest diagonal entry first, which leaves the coefficients unchanged.
+
+**Hessians and frequencies** ([src/hessian.rs](../src/hessian.rs)). `numerical_hessian` takes central differences of analytic gradients (6N gradients, run in parallel). `harmonic_frequencies` mass-weights the Hessian, projects out translations and rotations, and converts to cm⁻¹. Imaginary frequencies are reported as negative numbers.
+
+**Transition states** ([src/saddle.rs](../src/saddle.rs)). Partitioned rational-function optimisation (Baker 1986) maximises along one Hessian mode and minimises along the others, with a trust radius and Bofill updates. The test finds the HCN → HNC saddle point, checks it has one imaginary frequency, and relaxes downhill both ways to HCN and HNC.
+
+**A molecule held in a field.** A molecule surrounded by fixed charges feels a net force and torque. To mimic a substrate held by a binding pocket, rigid-body motion is frozen (`OptimizeOptions::freeze_rigid_body`) in two steps:
+1. Project translations and rotations out of each gradient.
+2. Re-align every trial geometry exactly onto the reference (Horn's quaternion method, [`align_to`](../src/hessian.rs)).
+
+The projection alone is only first-order. In a strong field, the small rotation that a finite step still contains can cost more energy than the step gains, and the line search then fails. For a linear reference the alignment is degenerate (spinning about the axis changes nothing), so the optimal rotation closest to no rotation is taken. An optional harmonic restraint ½κΣ|r_i − r_i⁰|² (`restraint`) models a pocket's stiffness, and keeps very soft modes from following a strong field indefinitely.
+
 ## 6. How correctness is established → [tests/](../tests/)
 
 | Test file | What it proves |
@@ -153,6 +186,7 @@ Example 06 shows:
 | `integrals.rs` | Every S, T, V element and sampled ERIs match PySCF/libcint to 10⁻¹⁰ (observed ~10⁻¹⁴) for STO-3G, Cartesian 6-31G\*, and spherical cc-pVDZ |
 | `rhf_energies.rs` | 23 molecule/basis combinations match PySCF total energies to 10⁻⁸ Eₕ (observed ≤ 10⁻¹²) and orbital energies to 10⁻⁶; Crawford's water; N₂ multiple-solution trap |
 | `gradients.rs` | Analytic gradients match PySCF to 10⁻⁷ Eₕ/bohr (observed ≤ 1.4×10⁻¹⁰) for 8 molecule/basis cases, and finite differences to 10⁻⁶ (observed 2×10⁻⁹). Net force and torque vanish. Optimised geometries match tightly converged PySCF minima to 10⁻⁴ Å (observed ≤ 6×10⁻⁶ Å). The optimiser recovers from a distorted start with a monotonically falling energy. |
+| `response.rs` | Embedded energies, QM gradients and gradients on the charges match PySCF's `qmmm.mm_charge` to 10⁻¹³ Eₕ and 10⁻¹⁰ Eₕ/bohr. φ = ∂E/∂q and the CPHF polarisation Π match finite fields to 10⁻⁸. The second-order model beats first order 500× on a strong 3-charge environment. Harris error is quadratic in the density error. Stability analysis flags the N₂ core-guess state and the RHF → UHF instability of stretched H₂. Hessians match PySCF's analytic ones (frequencies to 0.002 cm⁻¹). P-RFO finds the HCN → HNC saddle and its two endpoints. Relaxation in a field keeps the centroid fixed. Alignment undoes rigid motions, and does not spin a molecule aligned onto a linear reference. |
 | `invariants.rs` | Energy is unchanged by rotation and translation. Tr(PS) = N. PSP = 2P. CᵀSC = 1. Mulliken charges sum to the total charge. DIIS changes speed but not the answer. A converged density is a fixed point. Szabo & Ostlund's H₂ value. |
 
 The reference data in `tests/reference/` is generated by `scripts/gen_refs.py` from the **same** basis-set files, so both codes use identical exponents.
