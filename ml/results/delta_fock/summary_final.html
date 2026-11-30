@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conformers, Newton Fallback & Native Rust DeltaFockNet</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+  .kpi {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-val {
+    font-size: 21px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .kpi-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-top: 4px;
+  }
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-top: 2px;
+    opacity: 0.85;
+  }
+  .panel {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 14px 16px;
+  }
+  .panel-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .panel-title { font-size: 13.5px; font-weight: 600; }
+  .panel-sub { font-size: 11px; color: var(--muted-foreground, #a1a1aa); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 12px;
+  }
+  svg { display: block; width: 100%; overflow: visible; }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+  .c1 { color: var(--chart-1, #38bdf8); }
+  .c2 { color: var(--chart-2, #34d399); }
+  .c3 { color: var(--chart-3, #fbbf24); }
+  .c5 { color: var(--destructive, #f87171); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-val c2">71&times; &ndash; 85&times;</div>
+      <div class="kpi-lbl">Rust vs PyTorch CPU</div>
+      <div class="kpi-sub">Caffeine: 694ms &rarr; 9.7ms (8.9e-8 Eh)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val c1">0.34 kcal</div>
+      <div class="kpi-lbl">Ala-Dipeptide Rel MAE</div>
+      <div class="kpi-sub">8 conformers &middot; 1 Fock &middot; &rho; = 0.976</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val c3">-40% W</div>
+      <div class="kpi-lbl">Motif Bracket Drop</div>
+      <div class="kpi-sub">Caffeine: 113 &rarr; 68 (Mid 0.80 kcal)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val c5">0.68&times;</div>
+      <div class="kpi-lbl">Exact Newton vs DIIS</div>
+      <div class="kpi-sub">427s vs 290s (1.47&times; slower)</div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Native Rust DeltaFockModel inference latency vs PyTorch CPU (log scale) -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">Pure-Rust DeltaFockModel vs PyTorch CPU Inference Latency (Log Scale)</div>
+      <div class="panel-sub">Zero ML runtime &middot; 1.10 MB .dfnet (2.76 ms load) &middot; max |diff| &le; 8.94e-8 Eh across all 7 molecules</div>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--muted-foreground,#71717a);opacity:0.55"></span>PyTorch CPU (ms)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1,#38bdf8)"></span>Rust 1 thread (ms)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2,#34d399)"></span>Rust 8 threads (ms)</span>
+    </div>
+    <svg id="rust-svg" viewBox="0 0 680 218" height="218"></svg>
+  </div>
+
+  <!-- Panel 2: Side-by-side Conformers (Alanine dipeptide scatter) + Newton vs Warm DIIS fallback -->
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">Alanine Dipeptide Conformers (B3LYP, 1 Fock)</div>
+        <div class="panel-sub">Relative &Delta;E vs exact B3LYP (8 conformers, 12.0 kcal span)</div>
+      </div>
+      <svg id="conf-svg" viewBox="0 0 330 206" height="206"></svg>
+      <div class="panel-sub" style="margin-top:6px;">All 8 conformers pass W &lt; 40 kcal/mol (Mean W = 35.5). Aspirin rotamers (W = 64&ndash;75) flag missing ortho-H-bond motifs.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">Fallback Cost: Warm DIIS vs mf.newton()</div>
+        <div class="panel-sub">B3LYP/def2-SVP wall time (s) from DeltaFockNet P<sub>1</sub></div>
+      </div>
+      <svg id="newt-svg" viewBox="0 0 315 206" height="206"></svg>
+      <div class="panel-sub" style="margin-top:6px;">Exact Newton converges in 3&ndash;5 macros but needs 16&ndash;40 veff+vind calls; warm DIIS(P<sub>1</sub>) wins on every molecule.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// 1. Rust vs PyTorch inference latency (log scale, 1 ms to 1000 ms)
+{
+  const svg = document.getElementById("rust-svg");
+  const rows = [
+    { name: "Caffeine (246 AO)",    pt: 694.25, r1: 10.69, r8: 9.74, sp: "71.2×" },
+    { name: "Aspirin (222 AO)",     pt: 590.16, r1:  9.10, r8: 8.02, sp: "73.6×" },
+    { name: "Ala-dipep (200 AO)",   pt: 570.96, r1:  8.91, r8: 8.93, sp: "64.0×" },
+    { name: "Paracetamol (199 AO)", pt: 507.64, r1:  8.80, r8: 5.95, sp: "85.4×" },
+    { name: "Uracil (132 AO)",      pt: 250.61, r1:  5.23, r8: 4.91, sp: "51.0×" },
+    { name: "Benzene (114 AO)",     pt: 227.61, r1:  5.68, r8: 4.12, sp: "55.3×" },
+    { name: "Me₂O (72 AO)",         pt: 140.03, r1:  2.82, r8: 2.95, sp: "47.5×" },
+  ];
+  const x0 = 132, W = 408;
+  const lmin = Math.log10(1.0), lmax = Math.log10(1000.0);
+  const lx = v => x0 + ((Math.log10(v) - lmin) / (lmax - lmin)) * W;
+
+  for (const tick of [1, 10, 100, 1000]) {
+    const x = lx(tick);
+    svg.appendChild(el("line", { x1: x, y1: 4, x2: x, y2: 196, stroke: "var(--border,#27272a)", "stroke-dasharray": tick > 1 ? "2,3" : "none" }));
+    svg.appendChild(el("text", { x, y: 211, "text-anchor": "middle", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 10, class: "mono" }, tick + " ms"));
+  }
+  rows.forEach((r, i) => {
+    const y = 8 + i * 27;
+    svg.appendChild(el("text", { x: x0 - 8, y: y + 14, "text-anchor": "end", fill: "var(--foreground,#e5e7eb)", "font-size": 10.8, "font-weight": 500 }, r.name));
+    // PyTorch bar
+    svg.appendChild(el("rect", { x: x0, y, width: lx(r.pt) - x0, height: 6.5, rx: 1.5, fill: "var(--muted-foreground,#71717a)", opacity: 0.45 }));
+    // Rust 1T bar
+    svg.appendChild(el("rect", { x: x0, y: y + 7.5, width: lx(r.r1) - x0, height: 6.0, rx: 1.5, fill: "var(--chart-1,#38bdf8)" }));
+    // Rust 8T bar
+    svg.appendChild(el("rect", { x: x0, y: y + 14.5, width: lx(r.r8) - x0, height: 6.5, rx: 1.5, fill: "var(--chart-2,#34d399)" }));
+    // Label at right of PyTorch bar
+    svg.appendChild(el("text", { x: lx(r.pt) + 6, y: y + 6.2, fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.3, class: "mono" }, `${r.pt.toFixed(0)}ms`));
+    // Label at right of Rust 8T bar
+    svg.appendChild(el("text", { x: lx(Math.max(r.r1, r.r8)) + 6, y: y + 18.8, fill: "var(--chart-2,#34d399)", "font-size": 9.5, "font-weight": 700, class: "mono" }, `${r.r8.toFixed(1)}ms (${r.sp})`));
+  });
+}
+
+// 2. Alanine dipeptide relative conformer scatter (DF-JXC0 1-Fock vs Exact B3LYP)
+{
+  const svg = document.getElementById("conf-svg");
+  // Exact relative energies (kcal/mol above C7ax minimum) from exp4_b3lyp_motifs_conformers.json
+  // Using centered relative energies shifted so min(ref) = 0
+  const pts = [
+    { id: "C7ax",   ref:  0.00, pred:  0.04 },
+    { id: "C7eq",   ref:  3.28, pred:  3.04 },
+    { id: "C5",     ref:  4.59, pred:  4.14 },
+    { id: "alphaR", ref:  5.77, pred:  6.22 },
+    { id: "alphaL", ref:  6.01, pred:  6.00 },
+    { id: "PII",    ref:  6.51, pred:  6.68 },
+    { id: "beta2",  ref:  9.01, pred:  8.32 },
+    { id: "ext_tw", ref: 12.01, pred: 12.72 },
+  ];
+  const m = { l: 38, r: 16, t: 12, b: 34 };
+  const W = 330 - m.l - m.r, H = 206 - m.t - m.b;
+  const maxV = 13.5;
+  const sx = v => m.l + (v / maxV) * W;
+  const sy = v => m.t + H - (v / maxV) * H;
+
+  for (const t of [0, 3, 6, 9, 12]) {
+    svg.appendChild(el("line", { x1: m.l, y1: sy(t), x2: m.l + W, y2: sy(t), stroke: "var(--border,#27272a)", "stroke-dasharray": t ? "2,3" : "none" }));
+    svg.appendChild(el("line", { x1: sx(t), y1: m.t, x2: sx(t), y2: m.t + H, stroke: "var(--border,#27272a)", "stroke-dasharray": t ? "2,3" : "none" }));
+    svg.appendChild(el("text", { x: m.l - 6, y: sy(t) + 3.5, "text-anchor": "end", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.5, class: "mono" }, t));
+    svg.appendChild(el("text", { x: sx(t), y: m.t + H + 13, "text-anchor": "middle", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.5, class: "mono" }, t));
+  }
+  // y=x diagonal + +-1 kcal band
+  svg.appendChild(el("line", { x1: sx(0), y1: sy(0), x2: sx(13.2), y2: sy(13.2), stroke: "var(--muted-foreground,#a1a1aa)", "stroke-dasharray": "4,3", "stroke-width": 1.2 }));
+  pts.forEach(p => {
+    svg.appendChild(el("circle", { cx: sx(p.ref), cy: sy(p.pred), r: 4.0, fill: "var(--chart-2,#34d399)", stroke: "var(--card,#18181b)", "stroke-width": 1.2 }));
+  });
+  // Select clean non-overlapping labels
+  svg.appendChild(el("text", { x: sx(0.5), y: sy(0.04) - 6, fill: "var(--foreground,#e5e7eb)", "font-size": 8.8, class: "mono" }, "C7ax"));
+  svg.appendChild(el("text", { x: sx(3.8), y: sy(3.04) + 4, fill: "var(--foreground,#e5e7eb)", "font-size": 8.8, class: "mono" }, "C7eq"));
+  svg.appendChild(el("text", { x: sx(9.5), y: sy(8.32) + 4, fill: "var(--foreground,#e5e7eb)", "font-size": 8.8, class: "mono" }, "β2"));
+  svg.appendChild(el("text", { x: sx(11.6), y: sy(12.72) + 12, "text-anchor": "end", fill: "var(--foreground,#e5e7eb)", "font-size": 8.8, class: "mono" }, "ext_tw"));
+  svg.appendChild(el("text", { x: m.l + 6, y: m.t + 14, fill: "var(--chart-2,#34d399)", "font-size": 9.8, "font-weight": 700, class: "mono" }, "MAE = 0.34 kcal/mol"));
+  svg.appendChild(el("text", { x: m.l + 6, y: m.t + 26, fill: "var(--chart-1,#38bdf8)", "font-size": 9.5, class: "mono" }, "Spearman ρ = 0.976"));
+  svg.appendChild(el("text", { x: m.l + W / 2, y: 201, "text-anchor": "middle", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.8 }, "Exact B3LYP ΔE (kcal/mol)"));
+  svg.appendChild(el("text", { x: 11, y: m.t + H / 2, "text-anchor": "middle", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.8, transform: `rotate(-90 11 ${m.t + H / 2})` }, "DF-JXC0 1-Fock ΔE"));
+}
+
+// 3. Fallback wall-clock comparison: Warm DIIS(P1) vs Exact mf.newton(P1)
+{
+  const svg = document.getElementById("newt-svg");
+  const rows = [
+    { name: "Caffeine",    diis: 117.5, newt: 183.7, m: "4m(30f)" },
+    { name: "Aspirin",     diis:  92.9, newt: 135.0, m: "5m(33f)" },
+    { name: "Paracetamol", diis:  28.3, newt:  33.9, m: "4m(28f)" },
+    { name: "Ala-dipep",   diis:  22.1, newt:  29.7, m: "3m(26f)" },
+    { name: "Uracil",      diis:  14.6, newt:  27.4, m: "5m(40f)" },
+    { name: "Pyridine",    diis:   7.9, newt:   7.9, m: "3m(16f)" },
+  ];
+  const x0 = 76, W = 175, maxS = 195;
+  for (const t of [0, 60, 120, 180]) {
+    const x = x0 + (t / maxS) * W;
+    svg.appendChild(el("line", { x1: x, y1: 18, x2: x, y2: 184, stroke: "var(--border,#27272a)", "stroke-dasharray": t ? "2,3" : "none" }));
+    svg.appendChild(el("text", { x, y: 198, "text-anchor": "middle", fill: "var(--muted-foreground,#a1a1aa)", "font-size": 9.5, class: "mono" }, t + "s"));
+  }
+  // Inline legend
+  svg.appendChild(el("rect", { x: x0, y: 3, width: 8, height: 8, rx: 2, fill: "var(--chart-1,#38bdf8)" }));
+  svg.appendChild(el("text", { x: x0 + 12, y: 10.5, fill: "var(--foreground,#e5e7eb)", "font-size": 9.3 }, "Warm DIIS(P₁)"));
+  svg.appendChild(el("rect", { x: x0 + 96, y: 3, width: 8, height: 8, rx: 2, fill: "var(--destructive,#f87171)" }));
+  svg.appendChild(el("text", { x: x0 + 108, y: 10.5, fill: "var(--foreground,#e5e7eb)", "font-size": 9.3 }, "mf.newton(P₁)"));
+
+  rows.forEach((r, i) => {
+    const y = 22 + i * 26.5;
+    svg.appendChild(el("text", { x: x0 - 6, y: y + 12.5, "text-anchor": "end", fill: "var(--foreground,#e5e7eb)", "font-size": 10 }, r.name));
+    const wd = Math.max(3, (r.diis / maxS) * W);
+    const wn = Math.max(3, (r.newt / maxS) * W);
+    svg.appendChild(el("rect", { x: x0, y, width: wd, height: 8, rx: 1.5, fill: "var(--chart-1,#38bdf8)" }));
+    svg.appendChild(el("rect", { x: x0, y: y + 9.5, width: wn, height: 8, rx: 1.5, fill: "var(--destructive,#f87171)", opacity: 0.9 }));
+    svg.appendChild(el("text", { x: x0 + wn + 5, y: y + 16.5, fill: "var(--muted-foreground,#a1a1aa)", "font-size": 8.6, class: "mono" }, `${r.newt.toFixed(0)}s · ${r.m}`));
+  });
+}
+</script>
+</body>
+</html>

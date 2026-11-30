@@ -1,0 +1,3100 @@
+{
+  "method": "b3lyp",
+  "basis": "def2-svp",
+  "conformer_summary": {
+    "alanine_dipeptide_conf": {
+      "baseline_minao": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 98.28732832229153,
+        "rel_v1_centered_mae_kcal": 5.853335249610307,
+        "rel_mid_centered_mae_kcal": 6.641215473418385,
+        "rel_mid_centered_max_kcal": 8.500245396992051,
+        "rel_mid_vs_min_mae_kcal": 7.144871606136569,
+        "spearman_rho": -0.07142857142857144,
+        "mean_bracket_width_kcal": 584.28874082465,
+        "bracket_pct": 100.0
+      },
+      "baseline_sto3g": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 11.916924054930622,
+        "rel_v1_centered_mae_kcal": 1.1091160931694,
+        "rel_mid_centered_mae_kcal": 0.5086078783230519,
+        "rel_mid_centered_max_kcal": 1.0581701104486347,
+        "rel_mid_vs_min_mae_kcal": 1.0581701104174233,
+        "spearman_rho": 0.9047619047619048,
+        "mean_bracket_width_kcal": 97.08507581218231,
+        "bracket_pct": 100.0
+      },
+      "delta_b3lyp_motifs_minao": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 3.935184918907336,
+        "rel_v1_centered_mae_kcal": 1.0190506323546373,
+        "rel_mid_centered_mae_kcal": 0.3767053621794142,
+        "rel_mid_centered_max_kcal": 0.7716417819474946,
+        "rel_mid_vs_min_mae_kcal": 0.4945523164451656,
+        "spearman_rho": 0.9761904761904763,
+        "mean_bracket_width_kcal": 35.06009795360414,
+        "bracket_pct": 100.0
+      },
+      "delta_b3lyp_motifs_dfjxc0": {
+        "fock_builds": 1,
+        "abs_mid_mae_kcal": 6.383491660677723,
+        "rel_v1_centered_mae_kcal": 0.8590430607905857,
+        "rel_mid_centered_mae_kcal": 0.34323551875407604,
+        "rel_mid_centered_max_kcal": 0.7147973460213164,
+        "rel_mid_vs_min_mae_kcal": 0.34323551875407615,
+        "spearman_rho": 0.9761904761904763,
+        "mean_bracket_width_kcal": 35.506240997192336,
+        "bracket_pct": 100.0
+      }
+    },
+    "aspirin_conf": {
+      "baseline_minao": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 87.53474063054965,
+        "rel_v1_centered_mae_kcal": 3.3740498771212692,
+        "rel_mid_centered_mae_kcal": 5.126520403044544,
+        "rel_mid_centered_max_kcal": 15.379561209097963,
+        "rel_mid_vs_min_mae_kcal": 8.897388952068047,
+        "spearman_rho": -0.4285714285714286,
+        "mean_bracket_width_kcal": 627.2340576701728,
+        "bracket_pct": 100.0
+      },
+      "baseline_sto3g": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 10.338786046955784,
+        "rel_v1_centered_mae_kcal": 0.5344352187976885,
+        "rel_mid_centered_mae_kcal": 0.2512757606660834,
+        "rel_mid_centered_max_kcal": 0.5477452886919545,
+        "rel_mid_vs_min_mae_kcal": 0.5477452887038443,
+        "spearman_rho": 1.0,
+        "mean_bracket_width_kcal": 116.39361214237597,
+        "bracket_pct": 100.0
+      },
+      "delta_b3lyp_motifs_minao": {
+        "fock_builds": 2,
+        "abs_mid_mae_kcal": 1.8734790382592053,
+        "rel_v1_centered_mae_kcal": 3.8316409695268074,
+        "rel_mid_centered_mae_kcal": 1.9146651472647866,
+        "rel_mid_centered_max_kcal": 5.00562908390243,
+        "rel_mid_vs_min_mae_kcal": 5.005629083949988,
+        "spearman_rho": -0.028571428571428574,
+        "mean_bracket_width_kcal": 64.0160471834334,
+        "bracket_pct": 100.0
+      },
+      "delta_b3lyp_motifs_dfjxc0": {
+        "fock_builds": 1,
+        "abs_mid_mae_kcal": 3.542845224380476,
+        "rel_v1_centered_mae_kcal": 3.6944784237405948,
+        "rel_mid_centered_mae_kcal": 2.496108455588997,
+        "rel_mid_centered_max_kcal": 5.520687501720548,
+        "rel_mid_vs_min_mae_kcal": 5.520687501756218,
+        "spearman_rho": -0.4285714285714286,
+        "mean_bracket_width_kcal": 75.39088800913264,
+        "bracket_pct": 100.0
+      }
+    }
+  },
+  "entries": [
+    {
+      "idx": 384,
+      "name": "dimethyl_ether",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 72,
+      "e_ref_eh": -154.90907358151526,
+      "ref_cycles": 11,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.8507960931284,
+          "e_harris1_eh": -154.99264618247045,
+          "e_mid1_eh": -154.9217211377994,
+          "err_var1_kcal": 36.56967608735929,
+          "err_harris1_kcal": -52.44259887147872,
+          "err_mid1_kcal": -7.936461392050796,
+          "bracket_width_kcal": 89.012274958838,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7645647168597188
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.8876013060132,
+          "e_harris1_eh": -154.9409869514638,
+          "e_mid1_eh": -154.9142941287385,
+          "err_var1_kcal": 13.474056307228684,
+          "err_harris1_kcal": -20.02594199198982,
+          "err_mid1_kcal": -3.275942842380568,
+          "bracket_width_kcal": 33.499998299218504,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.49208268955535056
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.90421375194978,
+          "e_harris1_eh": -154.91086097838144,
+          "e_mid1_eh": -154.9075373651656,
+          "err_var1_kcal": 3.049589094667893,
+          "err_harris1_kcal": -1.121608467437051,
+          "err_mid1_kcal": 0.9639903136154212,
+          "bracket_width_kcal": 4.171197562104944,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.2418617735133991
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -154.90299510148455,
+          "e_harris1_eh": -154.912007162528,
+          "e_mid1_eh": -154.90750113200627,
+          "err_var1_kcal": 3.8143038071732533,
+          "err_harris1_kcal": -1.840849878426388,
+          "err_mid1_kcal": 0.9867269643734325,
+          "bracket_width_kcal": 5.655153685599641,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.23485048835927047
+        }
+      }
+    },
+    {
+      "idx": 385,
+      "name": "dimethyl_ether",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 72,
+      "e_ref_eh": -154.88364629736168,
+      "ref_cycles": 13,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.82139808442795,
+          "e_harris1_eh": -154.97092559138565,
+          "e_mid1_eh": -154.8961618379068,
+          "err_var1_kcal": 39.061343359409186,
+          "err_harris1_kcal": -54.7685838895813,
+          "err_mid1_kcal": -7.853620265077139,
+          "bracket_width_kcal": 93.82992724899049,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7842853594372875
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.8586603454745,
+          "e_harris1_eh": -154.9219657288118,
+          "e_mid1_eh": -154.89031303714316,
+          "err_var1_kcal": 15.67892152768676,
+          "err_harris1_kcal": -24.045806275670497,
+          "err_mid1_kcal": -4.183442373991867,
+          "bracket_width_kcal": 39.724727803357254,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5258784717266989
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.87923672126155,
+          "e_harris1_eh": -154.88452754468065,
+          "e_mid1_eh": -154.8818821329711,
+          "err_var1_kcal": 2.767050779433888,
+          "err_harris1_kcal": -0.5529910416476996,
+          "err_mid1_kcal": 1.107029868893094,
+          "bracket_width_kcal": 3.3200418210815874,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.23353281753328875
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -154.87769615366025,
+          "e_harris1_eh": -154.8861030996551,
+          "e_mid1_eh": -154.88189962665768,
+          "err_var1_kcal": 3.7337715446818307,
+          "err_harris1_kcal": -1.541666715014134,
+          "err_mid1_kcal": 1.0960524148249309,
+          "bracket_width_kcal": 5.275438259695965,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.2318882641119016
+        }
+      }
+    },
+    {
+      "idx": 386,
+      "name": "dimethyl_ether",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 72,
+      "e_ref_eh": -154.80661430621552,
+      "ref_cycles": 13,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.75132947678304,
+          "e_harris1_eh": -154.8828124132022,
+          "e_mid1_eh": -154.81707094499262,
+          "err_var1_kcal": 34.69175424084395,
+          "err_harris1_kcal": -47.81503403981578,
+          "err_mid1_kcal": -6.561639899485916,
+          "bracket_width_kcal": 82.50678828065972,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7450833544299585
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.78812580586666,
+          "e_harris1_eh": -154.83227577026315,
+          "e_mid1_eh": -154.8102007880649,
+          "err_var1_kcal": 11.601709130132317,
+          "err_harris1_kcal": -16.10281180821747,
+          "err_mid1_kcal": -2.2505513390336604,
+          "bracket_width_kcal": 27.704520938349788,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4571483728764586
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.8020725675994,
+          "e_harris1_eh": -154.80754741139106,
+          "e_mid1_eh": -154.80480998949523,
+          "err_var1_kcal": 2.849984010337403,
+          "err_harris1_kcal": -0.5855323379448407,
+          "err_mid1_kcal": 1.1322258361962811,
+          "bracket_width_kcal": 3.4355163482822437,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.24094845369404572
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -154.80106785779688,
+          "e_harris1_eh": -154.80835906557752,
+          "e_mid1_eh": -154.8047134616872,
+          "err_var1_kcal": 3.480448930099905,
+          "err_harris1_kcal": -1.094853029613843,
+          "err_mid1_kcal": 1.1927979502519486,
+          "bracket_width_kcal": 4.575301959713748,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.2333759290193401
+        }
+      }
+    },
+    {
+      "idx": 387,
+      "name": "dimethyl_ether",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 72,
+      "e_ref_eh": -154.72202445266737,
+      "ref_cycles": 14,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.6332145233216,
+          "e_harris1_eh": -154.8900933478778,
+          "e_mid1_eh": -154.76165393559972,
+          "err_var1_kcal": 55.72907205533714,
+          "err_harris1_kcal": -105.46482403986884,
+          "err_mid1_kcal": -24.867875992274765,
+          "bracket_width_kcal": 161.193896095206,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.911812775558512
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.69858782433812,
+          "e_harris1_eh": -154.76140416532132,
+          "e_mid1_eh": -154.72999599482972,
+          "err_var1_kcal": 14.706706316700142,
+          "err_harris1_kcal": -24.711142776238617,
+          "err_mid1_kcal": -5.0022182297692375,
+          "bracket_width_kcal": 39.41784909293876,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5048682977173117
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -154.71403103687868,
+          "e_harris1_eh": -154.72568071857862,
+          "e_mid1_eh": -154.71985587772866,
+          "err_var1_kcal": 5.015944137528302,
+          "err_harris1_kcal": -2.2943414990009674,
+          "err_mid1_kcal": 1.3608013192547497,
+          "bracket_width_kcal": 7.310285636529269,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.30742074516131274
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -154.71247618367056,
+          "e_harris1_eh": -154.72694039625338,
+          "e_mid1_eh": -154.71970828996197,
+          "err_var1_kcal": 5.99162925640086,
+          "err_harris1_kcal": -3.084801174183093,
+          "err_mid1_kcal": 1.4534140411088836,
+          "bracket_width_kcal": 9.076430430583953,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3151698614767479
+        }
+      }
+    },
+    {
+      "idx": 388,
+      "name": "acetic_acid",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 8,
+      "n_ao": 76,
+      "e_ref_eh": -228.91670948595169,
+      "ref_cycles": 15,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.73387009479035,
+          "e_harris1_eh": -229.23046213649718,
+          "e_mid1_eh": -228.98216611564376,
+          "err_var1_kcal": 114.73345018566832,
+          "err_harris1_kcal": -196.88276072970763,
+          "err_mid1_kcal": -41.074655272019655,
+          "bracket_width_kcal": 311.616210915376,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.3760958295644412
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.87287199494148,
+          "e_harris1_eh": -228.97711082579423,
+          "e_mid1_eh": -228.92499141036785,
+          "err_var1_kcal": 27.508440928061745,
+          "err_harris1_kcal": -37.90241299730026,
+          "err_mid1_kcal": -5.196986034619257,
+          "bracket_width_kcal": 65.410853925362,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7042952315217539
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.90436749067385,
+          "e_harris1_eh": -228.92642354437177,
+          "e_mid1_eh": -228.91539551752282,
+          "err_var1_kcal": 7.744718965684323,
+          "err_harris1_kcal": -6.0956636902071555,
+          "err_mid1_kcal": 0.8245276377296665,
+          "bracket_width_kcal": 13.840382655891478,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.35918357982960525
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -228.90485047058445,
+          "e_harris1_eh": -228.92526699061196,
+          "e_mid1_eh": -228.91505873059822,
+          "err_var1_kcal": 7.441644496000339,
+          "err_harris1_kcal": -5.369915248661167,
+          "err_mid1_kcal": 1.0358646236606686,
+          "bracket_width_kcal": 12.811559744661507,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.31911961476332534
+        }
+      }
+    },
+    {
+      "idx": 389,
+      "name": "acetic_acid",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 8,
+      "n_ao": 76,
+      "e_ref_eh": -228.88583206164145,
+      "ref_cycles": 15,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.72247676755137,
+          "e_harris1_eh": -229.12796770789356,
+          "e_mid1_eh": -228.92522223772247,
+          "err_var1_kcal": 102.50699467988996,
+          "err_harris1_kcal": -151.9424120315897,
+          "err_mid1_kcal": -24.717708675849874,
+          "bracket_width_kcal": 254.44940671147967,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.3275383213932628
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.84439418837547,
+          "e_harris1_eh": -228.93988548917508,
+          "e_mid1_eh": -228.89213983877528,
+          "err_var1_kcal": 26.00265805942664,
+          "err_harris1_kcal": -33.91903788293686,
+          "err_mid1_kcal": -3.958189911755111,
+          "bracket_width_kcal": 59.9216959423635,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6938917256191967
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.87732554775653,
+          "e_harris1_eh": -228.89017917832513,
+          "e_mid1_eh": -228.88375236304083,
+          "err_var1_kcal": 5.337918054039441,
+          "err_harris1_kcal": -2.7278569038639944,
+          "err_mid1_kcal": 1.3050305750877231,
+          "bracket_width_kcal": 8.065774957903436,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.31724055712575694
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -228.8778141507189,
+          "e_harris1_eh": -228.88892505427685,
+          "e_mid1_eh": -228.88336960249788,
+          "err_var1_kcal": 5.0313150660921835,
+          "err_harris1_kcal": -1.9408821819221318,
+          "err_mid1_kcal": 1.5452164420850258,
+          "bracket_width_kcal": 6.972197248014315,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.2851185887886939
+        }
+      }
+    },
+    {
+      "idx": 390,
+      "name": "acetic_acid",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 8,
+      "n_ao": 76,
+      "e_ref_eh": -228.86329722162606,
+      "ref_cycles": 16,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.6342435495519,
+          "e_harris1_eh": -229.35027480034177,
+          "e_mid1_eh": -228.99225917494684,
+          "err_var1_kcal": 143.73334929546806,
+          "err_harris1_kcal": -305.5830443004168,
+          "err_mid1_kcal": -80.92484750247436,
+          "bracket_width_kcal": 449.31639359588485,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.487086112034272
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.811184600712,
+          "e_harris1_eh": -228.94298385916878,
+          "e_mid1_eh": -228.8770842299404,
+          "err_var1_kcal": 32.701163341821946,
+          "err_harris1_kcal": -50.00412001429,
+          "err_mid1_kcal": -8.651478336242945,
+          "bracket_width_kcal": 82.70528335611195,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7547739766053064
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.84598834038968,
+          "e_harris1_eh": -228.88070230607798,
+          "e_mid1_eh": -228.86334532323383,
+          "err_var1_kcal": 10.861486961257972,
+          "err_harris1_kcal": -10.92185539044998,
+          "err_mid1_kcal": -0.030184214596004396,
+          "bracket_width_kcal": 21.78334235170795,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4044648759704839
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -228.84426887279415,
+          "e_harris1_eh": -228.8842700693236,
+          "e_mid1_eh": -228.8642694710589,
+          "err_var1_kcal": 11.940469167800812,
+          "err_harris1_kcal": -13.16066062829505,
+          "err_mid1_kcal": -0.6100957302560366,
+          "bracket_width_kcal": 25.10112979609586,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3894501461843115
+        }
+      }
+    },
+    {
+      "idx": 391,
+      "name": "acetic_acid",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 8,
+      "n_ao": 76,
+      "e_ref_eh": -228.7749965847704,
+      "ref_cycles": 18,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.55636021395708,
+          "e_harris1_eh": -229.17430205178906,
+          "e_mid1_eh": -228.86533113287305,
+          "err_var1_kcal": 137.1963940601367,
+          "err_harris1_kcal": -250.56796359939332,
+          "err_mid1_kcal": -56.68578476961939,
+          "bracket_width_kcal": 387.76435765953,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.4494996460869882
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.73391299834338,
+          "e_harris1_eh": -228.8362411972914,
+          "e_mid1_eh": -228.7850770978174,
+          "err_var1_kcal": 25.780339711445954,
+          "err_harris1_kcal": -38.431574592247436,
+          "err_mid1_kcal": -6.325617440409658,
+          "bracket_width_kcal": 64.21191430369339,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6690178378385688
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -228.74915051516842,
+          "e_harris1_eh": -228.80186463437337,
+          "e_mid1_eh": -228.7755075747709,
+          "err_var1_kcal": 16.218653542538274,
+          "err_harris1_kcal": -16.859955675459357,
+          "err_mid1_kcal": -0.32065106646054176,
+          "bracket_width_kcal": 33.07860921799763,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.47805540578900385
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -228.74838404169668,
+          "e_harris1_eh": -228.80445928871012,
+          "e_mid1_eh": -228.7764216652034,
+          "err_var1_kcal": 16.699622907674605,
+          "err_harris1_kcal": -18.488125853686867,
+          "err_mid1_kcal": -0.8942514730061307,
+          "bracket_width_kcal": 35.18774876136147,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.46289206244563225
+        }
+      }
+    },
+    {
+      "idx": 392,
+      "name": "acetamide",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 81,
+      "e_ref_eh": -209.0622173708619,
+      "ref_cycles": 15,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.89656755743272,
+          "e_harris1_eh": -209.39851912346649,
+          "e_mid1_eh": -209.1475433404496,
+          "err_var1_kcal": 103.94682730359771,
+          "err_harris1_kcal": -211.0325359034011,
+          "err_mid1_kcal": -53.54285429990169,
+          "bracket_width_kcal": 314.9793632069988,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.2560012549637878
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -209.03184310052444,
+          "e_harris1_eh": -209.11027652740447,
+          "e_mid1_eh": -209.07105981396444,
+          "err_var1_kcal": 19.06014240451056,
+          "err_harris1_kcal": -30.157576045940587,
+          "err_mid1_kcal": -5.548716820706096,
+          "bracket_width_kcal": 49.21771845045115,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5788947630392163
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -209.05190104685636,
+          "e_harris1_eh": -209.06600179701536,
+          "e_mid1_eh": -209.05895142193586,
+          "err_var1_kcal": 6.473591050983273,
+          "err_harris1_kcal": -2.3747632651875428,
+          "err_mid1_kcal": 2.049413892897865,
+          "bracket_width_kcal": 8.848354316170816,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3091393578527608
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -209.0502109479914,
+          "e_harris1_eh": -209.06611153963428,
+          "e_mid1_eh": -209.05816124381283,
+          "err_var1_kcal": 7.534144100854935,
+          "err_harris1_kcal": -2.4436277982668377,
+          "err_mid1_kcal": 2.5452581512940484,
+          "bracket_width_kcal": 9.977771899121773,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.30206340678695287
+        }
+      }
+    },
+    {
+      "idx": 393,
+      "name": "acetamide",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 81,
+      "e_ref_eh": -209.03181612696892,
+      "ref_cycles": 16,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.83982629192872,
+          "e_harris1_eh": -209.4754817380731,
+          "e_mid1_eh": -209.1576540150009,
+          "err_var1_kcal": 120.4754404115395,
+          "err_harris1_kcal": -278.40437428387673,
+          "err_mid1_kcal": -78.9644669361597,
+          "bracket_width_kcal": 398.8798146954162,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.3321220394962006
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.99454429137228,
+          "e_harris1_eh": -209.09534722529062,
+          "e_mid1_eh": -209.04494575833144,
+          "err_var1_kcal": 23.38842995261469,
+          "err_harris1_kcal": -39.866366094503505,
+          "err_mid1_kcal": -8.23896807093549,
+          "bracket_width_kcal": 63.2547960471182,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6332053470733785
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -209.01795500387277,
+          "e_harris1_eh": -209.0385037257291,
+          "e_mid1_eh": -209.02822936480095,
+          "err_var1_kcal": 8.697986063988179,
+          "err_harris1_kcal": -4.196531580745865,
+          "err_mid1_kcal": 2.2507272416122395,
+          "bracket_width_kcal": 12.894517644734043,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.34828158117734104
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -209.01575549988462,
+          "e_harris1_eh": -209.0386595582046,
+          "e_mid1_eh": -209.02720752904463,
+          "err_var1_kcal": 10.078195654792955,
+          "err_harris1_kcal": -4.294317935497457,
+          "err_mid1_kcal": 2.891938859638832,
+          "bracket_width_kcal": 14.372513590290412,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.349768338204191
+        }
+      }
+    },
+    {
+      "idx": 394,
+      "name": "acetamide",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 81,
+      "e_ref_eh": -209.0189601130164,
+      "ref_cycles": 16,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.84953418846737,
+          "e_harris1_eh": -209.37460104211937,
+          "e_mid1_eh": -209.11206761529337,
+          "err_var1_kcal": 106.3163728064083,
+          "err_harris1_kcal": -223.1680523767202,
+          "err_mid1_kcal": -58.425839785155944,
+          "bracket_width_kcal": 329.4844251831285,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.269196715142227
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.99219103570664,
+          "e_harris1_eh": -209.0599363874498,
+          "e_mid1_eh": -209.02606371157822,
+          "err_var1_kcal": 16.79784962379651,
+          "err_harris1_kcal": -25.713000418770953,
+          "err_mid1_kcal": -4.457575397487222,
+          "bracket_width_kcal": 42.51085004256746,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5423364346639993
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -209.00731832527782,
+          "e_harris1_eh": -209.02463665654386,
+          "e_mid1_eh": -209.01597749091084,
+          "err_var1_kcal": 7.305332100983435,
+          "err_harris1_kcal": -3.5620848434197896,
+          "err_mid1_kcal": 1.8716236287818226,
+          "bracket_width_kcal": 10.867416944403224,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3407548157252822
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -209.00560896262817,
+          "e_harris1_eh": -209.02415960328477,
+          "e_mid1_eh": -209.01488428295647,
+          "err_var1_kcal": 8.377973358247747,
+          "err_harris1_kcal": -3.2627294037083594,
+          "err_mid1_kcal": 2.5576219772696938,
+          "bracket_width_kcal": 11.640702761956106,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3375422885287946
+        }
+      }
+    },
+    {
+      "idx": 395,
+      "name": "acetamide",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 9,
+      "n_ao": 81,
+      "e_ref_eh": -208.6801410788156,
+      "ref_cycles": 15,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.5455212721144,
+          "e_harris1_eh": -208.85924161568184,
+          "e_mid1_eh": -208.7023814438981,
+          "err_var1_kcal": 84.47520410155225,
+          "err_harris1_kcal": -112.38728369334667,
+          "err_mid1_kcal": -13.956039795888291,
+          "bracket_width_kcal": 196.86248779489893,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.1601273429268406
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.6418708847305,
+          "e_harris1_eh": -208.73367015033685,
+          "e_mid1_eh": -208.6877705175337,
+          "err_var1_kcal": 24.01490936263429,
+          "err_harris1_kcal": -33.589999517379226,
+          "err_mid1_kcal": -4.787545077381385,
+          "bracket_width_kcal": 57.60490888001352,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6300778564331598
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -208.66275753424833,
+          "e_harris1_eh": -208.69327657060796,
+          "e_mid1_eh": -208.67801705242815,
+          "err_var1_kcal": 10.908338908766803,
+          "err_harris1_kcal": -8.242645546180547,
+          "err_mid1_kcal": 1.3328466812931277,
+          "bracket_width_kcal": 19.150984454947352,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4307095036597848
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -208.66436934772173,
+          "e_harris1_eh": -208.6885633088933,
+          "e_mid1_eh": -208.67646632830753,
+          "err_var1_kcal": 9.896910683783938,
+          "err_harris1_kcal": -5.2850291664861535,
+          "err_mid1_kcal": 2.305940758639975,
+          "bracket_width_kcal": 15.18193985027009,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4080216209420733
+        }
+      }
+    },
+    {
+      "idx": 396,
+      "name": "acetone",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 86,
+      "e_ref_eh": -193.01299231991015,
+      "ref_cycles": 13,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.8632110903501,
+          "e_harris1_eh": -193.3111839155641,
+          "e_mid1_eh": -193.0871975029571,
+          "err_var1_kcal": 93.98914058575924,
+          "err_harris1_kcal": -187.11805135884467,
+          "err_mid1_kcal": -46.564455386551636,
+          "bracket_width_kcal": 281.1071919446039,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.1864432517757808
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.99451017275817,
+          "e_harris1_eh": -193.04182791996445,
+          "e_mid1_eh": -193.01816904636132,
+          "err_var1_kcal": 11.597722438899163,
+          "err_harris1_kcal": -18.09461222436349,
+          "err_mid1_kcal": -3.248444892741082,
+          "bracket_width_kcal": 29.692334663262656,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4541885119123568
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.99848532716675,
+          "e_harris1_eh": -193.02344969384782,
+          "e_mid1_eh": -193.01096751050727,
+          "err_var1_kcal": 9.103275386652221,
+          "err_harris1_kcal": -6.562101219707837,
+          "err_mid1_kcal": 1.2705870834811093,
+          "bracket_width_kcal": 15.665376606360057,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.39259200087811186
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -192.99704397943196,
+          "e_harris1_eh": -193.02043342706204,
+          "e_mid1_eh": -193.008738703247,
+          "err_var1_kcal": 10.007734745647937,
+          "err_harris1_kcal": -4.66936523533026,
+          "err_mid1_kcal": 2.6691847551677563,
+          "bracket_width_kcal": 14.677099980978198,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3686397256476403
+        }
+      }
+    },
+    {
+      "idx": 397,
+      "name": "acetone",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 86,
+      "e_ref_eh": -192.9992974271654,
+      "ref_cycles": 16,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.84519919715038,
+          "e_harris1_eh": -193.32178794776232,
+          "e_mid1_eh": -193.08349357245635,
+          "err_var1_kcal": 96.6980992707819,
+          "err_harris1_kcal": -202.3658569701055,
+          "err_mid1_kcal": -52.8338788496618,
+          "bracket_width_kcal": 299.0639562408874,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.1946538300752279
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.98059525610043,
+          "e_harris1_eh": -193.02921037407492,
+          "e_mid1_eh": -193.0049028150877,
+          "err_var1_kcal": 11.73578952881938,
+          "err_harris1_kcal": -18.770657582869813,
+          "err_mid1_kcal": -3.5174340270341338,
+          "bracket_width_kcal": 30.50644711168919,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.45560676271420464
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.9826672874327,
+          "e_harris1_eh": -193.01278703648674,
+          "e_mid1_eh": -192.99772716195972,
+          "err_var1_kcal": 10.435570237269824,
+          "err_harris1_kcal": -8.4648576505507,
+          "err_mid1_kcal": 0.9853562933595622,
+          "bracket_width_kcal": 18.900427887820523,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.41584596148766517
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -192.98147758735897,
+          "e_harris1_eh": -193.00912809074015,
+          "e_mid1_eh": -192.99530283904954,
+          "err_var1_kcal": 11.182118304824916,
+          "err_harris1_kcal": -6.168834529480305,
+          "err_mid1_kcal": 2.506641887681223,
+          "bracket_width_kcal": 17.35095283430522,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3958926345116547
+        }
+      }
+    },
+    {
+      "idx": 398,
+      "name": "acetone",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 86,
+      "e_ref_eh": -192.95551435082038,
+      "ref_cycles": 18,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.8112034803592,
+          "e_harris1_eh": -193.24657824463785,
+          "e_mid1_eh": -193.02889086249854,
+          "err_var1_kcal": 90.55643842467623,
+          "err_harris1_kcal": -182.64535092815586,
+          "err_mid1_kcal": -46.04445625174874,
+          "bracket_width_kcal": 273.2017893528321,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.1672991096737522
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.9382261015324,
+          "e_harris1_eh": -192.9793573591114,
+          "e_mid1_eh": -192.95879173032188,
+          "err_var1_kcal": 10.848540218176138,
+          "err_harris1_kcal": -14.961713592773778,
+          "err_mid1_kcal": -2.056586687289903,
+          "bracket_width_kcal": 25.810253810949916,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.43550242282142376
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.939636465663,
+          "e_harris1_eh": -192.96714617835866,
+          "e_mid1_eh": -192.95339132201082,
+          "err_var1_kcal": 9.963523364341812,
+          "err_harris1_kcal": -7.299081980939368,
+          "err_mid1_kcal": 1.3322206917101396,
+          "bracket_width_kcal": 17.26260534528118,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.39868125652450576
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -192.93833385122747,
+          "e_harris1_eh": -192.96459832581587,
+          "e_mid1_eh": -192.95146608852167,
+          "err_var1_kcal": 10.780926263688755,
+          "err_harris1_kcal": -5.700280371822885,
+          "err_mid1_kcal": 2.540322945932935,
+          "bracket_width_kcal": 16.48120663551164,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.38067118084182583
+        }
+      }
+    },
+    {
+      "idx": 399,
+      "name": "acetone",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 86,
+      "e_ref_eh": -192.8710137341451,
+      "ref_cycles": 19,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.68762629755332,
+          "e_harris1_eh": -193.28266607573278,
+          "e_mid1_eh": -192.98514618664305,
+          "err_var1_kcal": 115.0773538854831,
+          "err_harris1_kcal": -258.3157443665304,
+          "err_mid1_kcal": -71.61919524052362,
+          "bracket_width_kcal": 373.3930982520135,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.2830611077515308
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.8499342750353,
+          "e_harris1_eh": -192.9035389080046,
+          "e_mid1_eh": -192.87673659151994,
+          "err_var1_kcal": 13.2275602995159,
+          "err_harris1_kcal": -20.409854742392866,
+          "err_mid1_kcal": -3.591147221429566,
+          "bracket_width_kcal": 33.63741504190877,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.47732785112192777
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -192.85330230209564,
+          "e_harris1_eh": -192.88213792830186,
+          "e_mid1_eh": -192.86772011519875,
+          "err_var1_kcal": 11.114091410256252,
+          "err_harris1_kcal": -6.980537224686872,
+          "err_mid1_kcal": 2.0667770927846902,
+          "bracket_width_kcal": 18.094628634943124,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4036909377165371
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -192.85069772775194,
+          "e_harris1_eh": -192.8826135517891,
+          "e_mid1_eh": -192.8666556397705,
+          "err_var1_kcal": 12.748486486833853,
+          "err_harris1_kcal": -7.278995469012622,
+          "err_mid1_kcal": 2.7347455089195334,
+          "bracket_width_kcal": 20.027481955846476,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4029137069654727
+        }
+      }
+    },
+    {
+      "idx": 400,
+      "name": "glycine",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 95,
+      "e_ref_eh": -284.22037755161654,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.0271173558274,
+          "e_harris1_eh": -284.55251088138647,
+          "e_mid1_eh": -284.28981411860696,
+          "err_var1_kcal": 121.27260381698167,
+          "err_harris1_kcal": -208.41681108275566,
+          "err_mid1_kcal": -43.57210363290483,
+          "bracket_width_kcal": 329.6894148997373,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.4147789049047514
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.16863774011665,
+          "e_harris1_eh": -284.290727658365,
+          "e_mid1_eh": -284.2296826992408,
+          "err_var1_kcal": 32.46722190241708,
+          "err_harris1_kcal": -44.145358485993604,
+          "err_mid1_kcal": -5.839068291788261,
+          "bracket_width_kcal": 76.61258038841068,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7599137599075227
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.204815802804,
+          "e_harris1_eh": -284.2311063471914,
+          "e_mid1_eh": -284.2179610749977,
+          "err_var1_kcal": 9.765144812870695,
+          "err_harris1_kcal": -6.732420868530737,
+          "err_mid1_kcal": 1.5163619721878134,
+          "bracket_width_kcal": 16.497565681401433,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.40336559171051306
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -284.20599435672545,
+          "e_harris1_eh": -284.2264144449052,
+          "e_mid1_eh": -284.2162044008153,
+          "err_var1_kcal": 9.025591061449639,
+          "err_harris1_kcal": -3.7882077325280745,
+          "err_mid1_kcal": 2.6186916644786167,
+          "bracket_width_kcal": 12.813798793977712,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3637802589714942
+        }
+      }
+    },
+    {
+      "idx": 401,
+      "name": "glycine",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 95,
+      "e_ref_eh": -284.1938619664588,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.0027223080748,
+          "e_harris1_eh": -284.5139263005292,
+          "e_mid1_eh": -284.258324304302,
+          "err_var1_kcal": 119.94194650516418,
+          "err_harris1_kcal": -200.84340193885194,
+          "err_mid1_kcal": -40.45072771684388,
+          "bracket_width_kcal": 320.78534844401617,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.417263214971548
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.14249722771825,
+          "e_harris1_eh": -284.26060808213776,
+          "e_mid1_eh": -284.20155265492804,
+          "err_var1_kcal": 32.23186019248614,
+          "err_harris1_kcal": -41.88381994544561,
+          "err_mid1_kcal": -4.825979876497571,
+          "bracket_width_kcal": 74.11568013793175,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7609105984538065
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.1790335459196,
+          "e_harris1_eh": -284.2028383327699,
+          "e_mid1_eh": -284.19093593934474,
+          "err_var1_kcal": 9.304974373759629,
+          "err_harris1_kcal": -5.632754902851144,
+          "err_mid1_kcal": 1.8361097354542424,
+          "bracket_width_kcal": 14.937729276610774,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.39753752050923175
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -284.17994970411917,
+          "e_harris1_eh": -284.1992948007051,
+          "e_mid1_eh": -284.18962225241216,
+          "err_var1_kcal": 8.730076423787173,
+          "err_harris1_kcal": -3.409154960554008,
+          "err_mid1_kcal": 2.660460731598748,
+          "bracket_width_kcal": 12.139231384341182,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3621107821050056
+        }
+      }
+    },
+    {
+      "idx": 402,
+      "name": "glycine",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 95,
+      "e_ref_eh": -284.11779607675925,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -283.9388101163589,
+          "e_harris1_eh": -284.39471329598007,
+          "e_mid1_eh": -284.1667617061695,
+          "err_var1_kcal": 112.31538587548707,
+          "err_harris1_kcal": -173.76817859227307,
+          "err_mid1_kcal": -30.72639635839301,
+          "bracket_width_kcal": 286.08356446776014,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.3626628186282306
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.06755073126806,
+          "e_harris1_eh": -284.18344489455467,
+          "e_mid1_eh": -284.12549781291136,
+          "err_var1_kcal": 31.52943032329635,
+          "err_harris1_kcal": -41.19525512766841,
+          "err_mid1_kcal": -4.832912402186031,
+          "bracket_width_kcal": 72.72468545096476,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7590439310278863
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -284.1044446422608,
+          "e_harris1_eh": -284.1243403261325,
+          "e_mid1_eh": -284.1143924841966,
+          "err_var1_kcal": 8.378151640125754,
+          "err_harris1_kcal": -4.106578482336363,
+          "err_mid1_kcal": 2.135786578894696,
+          "bracket_width_kcal": 12.484730122462118,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3769885582111171
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -284.1046865322104,
+          "e_harris1_eh": -284.12131109708264,
+          "e_mid1_eh": -284.1129988146465,
+          "err_var1_kcal": 8.226363405058182,
+          "err_harris1_kcal": -2.205708554452274,
+          "err_mid1_kcal": 3.0103274253029544,
+          "bracket_width_kcal": 10.432071959510456,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3608006772395072
+        }
+      }
+    },
+    {
+      "idx": 403,
+      "name": "glycine",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 10,
+      "n_ao": 95,
+      "e_ref_eh": -283.9504909153174,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -283.7117706345289,
+          "e_harris1_eh": -284.408094152013,
+          "e_mid1_eh": -284.05993239327097,
+          "err_var1_kcal": 149.79923784580436,
+          "err_harris1_kcal": -287.1503663884309,
+          "err_mid1_kcal": -68.67556427133108,
+          "bracket_width_kcal": 436.9496042342352,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.503486885460831
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -283.9008209362846,
+          "e_harris1_eh": -284.0242981785042,
+          "e_mid1_eh": -283.9625595573944,
+          "err_var1_kcal": 31.168382419588276,
+          "err_harris1_kcal": -46.314756904372764,
+          "err_mid1_kcal": -7.573187242392245,
+          "bracket_width_kcal": 77.48313932396104,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7414979389473892
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -283.91903037808163,
+          "e_harris1_eh": -283.9770461120907,
+          "e_mid1_eh": -283.9480382450862,
+          "err_var1_kcal": 19.741785174562644,
+          "err_harris1_kcal": -16.663637560856717,
+          "err_mid1_kcal": 1.539073806835128,
+          "bracket_width_kcal": 36.40542273541936,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5314704109328346
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -283.91725289328974,
+          "e_harris1_eh": -283.97737377921146,
+          "e_mid1_eh": -283.9473133362506,
+          "err_var1_kcal": 20.85717372147495,
+          "err_harris1_kcal": -16.869251783470883,
+          "err_mid1_kcal": 1.9939609690020343,
+          "bracket_width_kcal": 37.72642550494583,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5393309306405829
+        }
+      }
+    },
+    {
+      "idx": 404,
+      "name": "benzene",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 114,
+      "e_ref_eh": -232.08437754440567,
+      "ref_cycles": 9,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.05110150994568,
+          "e_harris1_eh": -232.11573225898323,
+          "e_mid1_eh": -232.08341688446444,
+          "err_var1_kcal": 20.88102688289242,
+          "err_harris1_kcal": -19.675380453963363,
+          "err_mid1_kcal": 0.6028232144734453,
+          "bracket_width_kcal": 40.556407336855784,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4631146120638047
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.080303560302,
+          "e_harris1_eh": -232.08748101301083,
+          "e_mid1_eh": -232.0838922866564,
+          "err_var1_kcal": 2.5564636222262602,
+          "err_harris1_kcal": -1.9474559521960453,
+          "err_mid1_kcal": 0.30450383502402484,
+          "bracket_width_kcal": 4.503919574422305,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.16610852564595066
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.07690638168594,
+          "e_harris1_eh": -232.0852263949806,
+          "e_mid1_eh": -232.08106638833328,
+          "err_var1_kcal": 4.6882253888942165,
+          "err_harris1_kcal": -0.5326617778297006,
+          "err_mid1_kcal": 2.077781805523341,
+          "bracket_width_kcal": 5.220887166723918,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.33589004696627983
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -232.0765957733929,
+          "e_harris1_eh": -232.0848209724975,
+          "e_mid1_eh": -232.0807083729452,
+          "err_var1_kcal": 4.883135035495883,
+          "err_harris1_kcal": -0.27825532869640446,
+          "err_mid1_kcal": 2.3024398534086568,
+          "bracket_width_kcal": 5.161390364192287,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.28500532100954085
+        }
+      }
+    },
+    {
+      "idx": 405,
+      "name": "benzene",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 114,
+      "e_ref_eh": -232.05584175878994,
+      "ref_cycles": 18,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.02178307854555,
+          "e_harris1_eh": -232.08874575161965,
+          "e_mid1_eh": -232.0552644150826,
+          "err_var1_kcal": 21.37214452743744,
+          "err_harris1_kcal": -20.647567235151318,
+          "err_mid1_kcal": 0.362288646143063,
+          "bracket_width_kcal": 42.01971176258876,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4702587193513483
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.05118194910924,
+          "e_harris1_eh": -232.05952931494815,
+          "e_mid1_eh": -232.0553556320287,
+          "err_var1_kcal": 2.924074721972157,
+          "err_harris1_kcal": -2.3139764254178496,
+          "err_mid1_kcal": 0.30504914827715357,
+          "bracket_width_kcal": 5.238051147390006,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.17876141887328106
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -232.04697255390076,
+          "e_harris1_eh": -232.0576178724564,
+          "e_mid1_eh": -232.05229521317858,
+          "err_var1_kcal": 5.5655100953672685,
+          "err_harris1_kcal": -1.1145281527203745,
+          "err_mid1_kcal": 2.225490971323447,
+          "bracket_width_kcal": 6.6800382480876435,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3536110459972867
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -232.04655031611955,
+          "e_harris1_eh": -232.0573747889446,
+          "e_mid1_eh": -232.05196255253207,
+          "err_var1_kcal": 5.830468303382936,
+          "err_harris1_kcal": -0.9619909460743344,
+          "err_mid1_kcal": 2.4342386786543013,
+          "bracket_width_kcal": 6.792459249457271,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3071092364333624
+        }
+      }
+    },
+    {
+      "idx": 406,
+      "name": "benzene",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 114,
+      "e_ref_eh": -231.94355402011007,
+      "ref_cycles": 15,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.9030946841276,
+          "e_harris1_eh": -231.98052029468667,
+          "e_mid1_eh": -231.94180748940715,
+          "err_var1_kcal": 25.38861664329677,
+          "err_harris1_kcal": -23.196687517633965,
+          "err_mid1_kcal": 1.0959645628224848,
+          "bracket_width_kcal": 48.58530416093073,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5142043238827677
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.93952949123286,
+          "e_harris1_eh": -231.94625931702433,
+          "e_mid1_eh": -231.9428944041286,
+          "err_var1_kcal": 2.5254299990897002,
+          "err_harris1_kcal": -1.6975994438501634,
+          "err_mid1_kcal": 0.4139152776197683,
+          "bracket_width_kcal": 4.223029442939864,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.173609683960837
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.93350831541017,
+          "e_harris1_eh": -231.94623574542808,
+          "e_mid1_eh": -231.9398720304191,
+          "err_var1_kcal": 6.303774872830849,
+          "err_harris1_kcal": -1.682808043887846,
+          "err_mid1_kcal": 2.310483414480419,
+          "bracket_width_kcal": 7.986582916718696,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3841817554625908
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -231.9332289845138,
+          "e_harris1_eh": -231.9458026730998,
+          "e_mid1_eh": -231.9395158288068,
+          "err_var1_kcal": 6.479057656705325,
+          "err_harris1_kcal": -1.4110510549300963,
+          "err_mid1_kcal": 2.534003300878697,
+          "bracket_width_kcal": 7.890108711635421,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.33862088870168494
+        }
+      }
+    },
+    {
+      "idx": 407,
+      "name": "benzene",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 114,
+      "e_ref_eh": -231.92280515751665,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.87059577180239,
+          "e_harris1_eh": -231.98947353355268,
+          "e_mid1_eh": -231.93003465267753,
+          "err_var1_kcal": 32.76188417071507,
+          "err_harris1_kcal": -41.83503758301284,
+          "err_mid1_kcal": -4.5365767061488835,
+          "bracket_width_kcal": 74.59692175372791,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5942582761980579
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.9162645979009,
+          "e_harris1_eh": -231.92927928878413,
+          "e_mid1_eh": -231.92277194334252,
+          "err_var1_kcal": 4.104263124562341,
+          "err_harris1_kcal": -4.062578706672598,
+          "err_mid1_kcal": 0.02084220893595452,
+          "bracket_width_kcal": 8.166841831234938,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.21242942487317132
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -231.90809612488803,
+          "e_harris1_eh": -231.93290074731127,
+          "e_mid1_eh": -231.92049843609965,
+          "err_var1_kcal": 9.230057328759875,
+          "err_harris1_kcal": -6.335078242376564,
+          "err_mid1_kcal": 1.4474895431916555,
+          "bracket_width_kcal": 15.565135571136441,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.41895874524659904
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -231.90751448032736,
+          "e_harris1_eh": -231.93371461243214,
+          "e_mid1_eh": -231.92061454637974,
+          "err_var1_kcal": 9.595044801116527,
+          "err_harris1_kcal": -6.845786316335348,
+          "err_mid1_kcal": 1.3746292423995072,
+          "bracket_width_kcal": 16.440831117451875,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3693280876755123
+        }
+      }
+    },
+    {
+      "idx": 408,
+      "name": "pyridine",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 11,
+      "n_ao": 109,
+      "e_ref_eh": -248.10491269829825,
+      "ref_cycles": 16,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.0772616113974,
+          "e_harris1_eh": -248.13168321253946,
+          "e_mid1_eh": -248.10447241196843,
+          "err_var1_kcal": 17.351318998423054,
+          "err_harris1_kcal": -16.798751311898478,
+          "err_mid1_kcal": 0.2762838432622874,
+          "bracket_width_kcal": 34.15007031032153,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.43785680630300594
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.099230001341,
+          "e_harris1_eh": -248.1091500632361,
+          "e_mid1_eh": -248.10419003228856,
+          "err_var1_kcal": 3.5659461789046856,
+          "err_harris1_kcal": -2.6589866435550262,
+          "err_mid1_kcal": 0.4534797676659122,
+          "bracket_width_kcal": 6.224932822459712,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.2206880976156837
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.09756561519666,
+          "e_harris1_eh": -248.10731340528878,
+          "e_mid1_eh": -248.10243951024273,
+          "err_var1_kcal": 4.610364252978192,
+          "err_harris1_kcal": -1.5064663810058823,
+          "err_mid1_kcal": 1.5519489359772376,
+          "bracket_width_kcal": 6.116830633984074,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.31194989568143966
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -248.09516589083736,
+          "e_harris1_eh": -248.1073635466352,
+          "e_mid1_eh": -248.10126471873627,
+          "err_var1_kcal": 6.116214023574572,
+          "err_harris1_kcal": -1.5379305509360521,
+          "err_mid1_kcal": 2.2891417363281774,
+          "bracket_width_kcal": 7.6541445745106245,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3024607247003902
+        }
+      }
+    },
+    {
+      "idx": 409,
+      "name": "pyridine",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 11,
+      "n_ao": 109,
+      "e_ref_eh": -248.08738119419203,
+      "ref_cycles": 17,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.05789436429407,
+          "e_harris1_eh": -248.1166547768588,
+          "e_mid1_eh": -248.08727457057643,
+          "err_var1_kcal": 18.503265121058387,
+          "err_harris1_kcal": -18.369450463170757,
+          "err_mid1_kcal": 0.06690732895273122,
+          "bracket_width_kcal": 36.87271558422914,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.4501729233487829
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.08164460931684,
+          "e_harris1_eh": -248.09169363442305,
+          "e_mid1_eh": -248.08666912186993,
+          "err_var1_kcal": 3.5997613579514716,
+          "err_harris1_kcal": -2.7060971012949095,
+          "err_mid1_kcal": 0.44683212833719843,
+          "bracket_width_kcal": 6.305858459246381,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.22288802608813776
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -248.07882230780487,
+          "e_harris1_eh": -248.09119539591947,
+          "e_mid1_eh": -248.08500885186217,
+          "err_var1_kcal": 5.370782295374801,
+          "err_harris1_kcal": -2.3934477199543958,
+          "err_mid1_kcal": 1.4886672877102027,
+          "bracket_width_kcal": 7.764230015329197,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3282706743714567
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -248.07632130184757,
+          "e_harris1_eh": -248.09125464351513,
+          "e_mid1_eh": -248.08378797268136,
+          "err_var1_kcal": 6.940187228268293,
+          "err_harris1_kcal": -2.4306261475452553,
+          "err_mid1_kcal": 2.2547805403526016,
+          "bracket_width_kcal": 9.370813375813547,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.3181776072848023
+        }
+      }
+    },
+    {
+      "idx": 410,
+      "name": "pyridine",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 11,
+      "n_ao": 109,
+      "e_ref_eh": -247.99748901135035,
+      "ref_cycles": 18,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.9553495935592,
+          "e_harris1_eh": -248.04218728878644,
+          "e_mid1_eh": -247.9987684411728,
+          "err_var1_kcal": 26.44288389545747,
+          "err_harris1_kcal": -28.04859256544319,
+          "err_mid1_kcal": -0.8028543349928606,
+          "bracket_width_kcal": 54.49147646090066,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5464007091453883
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.9909755004198,
+          "e_harris1_eh": -248.00360488426625,
+          "e_mid1_eh": -247.99729019234303,
+          "err_var1_kcal": 4.0872898183310875,
+          "err_harris1_kcal": -3.837768196892533,
+          "err_mid1_kcal": 0.1247608107192772,
+          "bracket_width_kcal": 7.9250580152236205,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.24179415896936782
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.98532115481876,
+          "e_harris1_eh": -248.00657164090387,
+          "e_mid1_eh": -247.9959463978613,
+          "err_var1_kcal": 7.635445252613523,
+          "err_harris1_kcal": -5.69943609423806,
+          "err_mid1_kcal": 0.9680045791966487,
+          "bracket_width_kcal": 13.334881346851583,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.38180692252970555
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -247.98342097770413,
+          "e_harris1_eh": -248.00623552976572,
+          "e_mid1_eh": -247.9948282537349,
+          "err_var1_kcal": 8.827824394444853,
+          "err_harris1_kcal": -5.4885231707084925,
+          "err_mid1_kcal": 1.6696506118770973,
+          "bracket_width_kcal": 14.316347565153345,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.374324669470462
+        }
+      }
+    },
+    {
+      "idx": 411,
+      "name": "pyridine",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 11,
+      "n_ao": 109,
+      "e_ref_eh": -247.4989259379995,
+      "ref_cycles": 19,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.37704030532524,
+          "e_harris1_eh": -247.652145039588,
+          "e_mid1_eh": -247.51459267245662,
+          "err_var1_kcal": 76.48438925527553,
+          "err_harris1_kcal": -96.14643785421437,
+          "err_mid1_kcal": -9.831024299469417,
+          "bracket_width_kcal": 172.6308271094899,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9736652690676619
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.48128111519316,
+          "e_harris1_eh": -247.51501816743206,
+          "e_mid1_eh": -247.4981496413126,
+          "err_var1_kcal": 11.072293479147012,
+          "err_harris1_kcal": -10.098026427727664,
+          "err_mid1_kcal": 0.48713352570967383,
+          "bracket_width_kcal": 21.170319906874674,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.40895085293957223
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -247.4550741297749,
+          "e_harris1_eh": -247.53343090082274,
+          "e_mid1_eh": -247.49425251529883,
+          "err_var1_kcal": 27.517425115727004,
+          "err_harris1_kcal": -21.65219107377474,
+          "err_mid1_kcal": 2.9326170209761324,
+          "bracket_width_kcal": 49.169616189501745,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.675593069692281
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -247.45707130598595,
+          "e_harris1_eh": -247.5323663329444,
+          "e_mid1_eh": -247.49471881946516,
+          "err_var1_kcal": 26.264178121929437,
+          "err_harris1_kcal": -20.984164644339074,
+          "err_mid1_kcal": 2.6400067388040984,
+          "bracket_width_kcal": 47.248342766268514,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6457091458996239
+        }
+      }
+    },
+    {
+      "idx": 412,
+      "name": "uracil",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 132,
+      "e_ref_eh": -414.51976306378015,
+      "ref_cycles": 21,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.1875105399297,
+          "e_harris1_eh": -415.2978851709035,
+          "e_mid1_eh": -414.7426978554166,
+          "err_var1_kcal": 208.49160649753773,
+          "err_harris1_kcal": -488.27899419784563,
+          "err_mid1_kcal": -139.8936938501718,
+          "bracket_width_kcal": 696.7706006953833,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.7870700486522575
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.46275553623116,
+          "e_harris1_eh": -414.6175927529739,
+          "e_mid1_eh": -414.54017414460253,
+          "err_var1_kcal": 35.77276362990431,
+          "err_harris1_kcal": -61.38905681373218,
+          "err_mid1_kcal": -12.808146591913937,
+          "bracket_width_kcal": 97.16182044363649,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7989031301299987
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.46754268648374,
+          "e_harris1_eh": -414.6117659645079,
+          "e_mid1_eh": -414.5396543254958,
+          "err_var1_kcal": 32.76878149264539,
+          "err_harris1_kcal": -57.73269184796733,
+          "err_mid1_kcal": -12.481955177643139,
+          "bracket_width_kcal": 90.50147334061272,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6609506229070483
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -414.45476331667044,
+          "e_harris1_eh": -414.6393830495087,
+          "e_mid1_eh": -414.54707318308954,
+          "err_var1_kcal": 40.78795712304829,
+          "err_harris1_kcal": -75.06267433195657,
+          "err_mid1_kcal": -17.137358604436304,
+          "bracket_width_kcal": 115.85063145500486,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7293476935638704
+        }
+      }
+    },
+    {
+      "idx": 413,
+      "name": "uracil",
+      "geom_idx": 1,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 132,
+      "e_ref_eh": -414.4888892665783,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.16421026109214,
+          "e_harris1_eh": -415.2422134736637,
+          "e_mid1_eh": -414.70321186737795,
+          "err_var1_kcal": 203.73915197196882,
+          "err_harris1_kcal": -472.7180769871425,
+          "err_mid1_kcal": -134.4894625076047,
+          "bracket_width_kcal": 676.4572289591114,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.776107431362865
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.4340114584091,
+          "e_harris1_eh": -414.578127970566,
+          "e_mid1_eh": -414.5060697144876,
+          "err_var1_kcal": 34.43634454201398,
+          "err_harris1_kcal": -55.99813220538764,
+          "err_mid1_kcal": -10.780893831704669,
+          "bracket_width_kcal": 90.43447674740162,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7826418299753043
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.44007008007003,
+          "e_harris1_eh": -414.5718498466582,
+          "e_mid1_eh": -414.50595996336415,
+          "err_var1_kcal": 30.634502050009683,
+          "err_harris1_kcal": -52.05854997389801,
+          "err_mid1_kcal": -10.712023961961998,
+          "bracket_width_kcal": 82.6930520239077,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6461937330811375
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -414.42725473008903,
+          "e_harris1_eh": -414.59752550989896,
+          "e_mid1_eh": -414.512390119994,
+          "err_var1_kcal": 38.67625557651959,
+          "err_harris1_kcal": -68.17027191032064,
+          "err_mid1_kcal": -14.747008166900523,
+          "bracket_width_kcal": 106.84652748684023,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7170008687940131
+        }
+      }
+    },
+    {
+      "idx": 414,
+      "name": "uracil",
+      "geom_idx": 2,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 132,
+      "e_ref_eh": -414.3576450216091,
+      "ref_cycles": 22,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -413.95106469719946,
+          "e_harris1_eh": -415.9286785366641,
+          "e_mid1_eh": -414.9398716169318,
+          "err_var1_kcal": 255.13300553468355,
+          "err_harris1_kcal": -985.8384147676883,
+          "err_mid1_kcal": -365.35270461650236,
+          "bracket_width_kcal": 1240.9714203023718,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.9024080150744866
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.28412275527813,
+          "e_harris1_eh": -414.5036222796703,
+          "e_mid1_eh": -414.3938725174742,
+          "err_var1_kcal": 46.13591867725536,
+          "err_harris1_kcal": -91.60211243118002,
+          "err_mid1_kcal": -22.733096876962332,
+          "bracket_width_kcal": 137.7380311084354,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9001391902219863
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.28169610243043,
+          "e_harris1_eh": -414.56544101504073,
+          "e_mid1_eh": -414.4235685587356,
+          "err_var1_kcal": 47.65866632945109,
+          "err_harris1_kcal": -130.39395455072008,
+          "err_mid1_kcal": -41.36764411065233,
+          "bracket_width_kcal": 178.05262088017116,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.751270621790289
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -414.2600561946393,
+          "e_harris1_eh": -414.6887004005827,
+          "e_mid1_eh": -414.474378297611,
+          "err_var1_kcal": 61.23791348625252,
+          "err_harris1_kcal": -207.74038674551196,
+          "err_mid1_kcal": -73.25123662962972,
+          "bracket_width_kcal": 268.9783002317645,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8503273488275279
+        }
+      }
+    },
+    {
+      "idx": 415,
+      "name": "uracil",
+      "geom_idx": 3,
+      "tag": "",
+      "n_atoms": 12,
+      "n_ao": 132,
+      "e_ref_eh": -414.24506928371505,
+      "ref_cycles": 22,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -413.8447539917853,
+          "e_harris1_eh": -415.457121277356,
+          "e_mid1_eh": -414.65093763457065,
+          "err_var1_kcal": 251.2016382982586,
+          "err_harris1_kcal": -760.5741090667675,
+          "err_mid1_kcal": -254.68623538425447,
+          "bracket_width_kcal": 1011.7757473650262,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.8962899705824223
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.17083850273343,
+          "e_harris1_eh": -414.38939059630104,
+          "e_mid1_eh": -414.28011454951724,
+          "err_var1_kcal": 46.580518333071105,
+          "err_harris1_kcal": -90.56299095692897,
+          "err_mid1_kcal": -21.991236311928933,
+          "bracket_width_kcal": 137.14350929000008,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.902727925275252
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -414.18502281640497,
+          "e_harris1_eh": -414.33108959450266,
+          "e_mid1_eh": -414.25805620545384,
+          "err_var1_kcal": 37.67972712110003,
+          "err_harris1_kcal": -53.97855998107329,
+          "err_mid1_kcal": -8.149416430004463,
+          "bracket_width_kcal": 91.65828710217332,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6839065847424866
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -414.1679789768584,
+          "e_harris1_eh": -414.37646854491055,
+          "e_mid1_eh": -414.27222376088446,
+          "err_var1_kcal": 48.37489791096855,
+          "err_harris1_kcal": -82.4542812850664,
+          "err_mid1_kcal": -17.03969168703109,
+          "bracket_width_kcal": 130.82917919603494,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7690402649636829
+        }
+      }
+    },
+    {
+      "idx": 416,
+      "name": "paracetamol",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 20,
+      "n_ao": 199,
+      "e_ref_eh": -515.1134443913688,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -514.8763323657413,
+          "e_harris1_eh": -515.5313260540859,
+          "e_mid1_eh": -515.2038292099136,
+          "err_var1_kcal": 148.79004249557326,
+          "err_harris1_kcal": -262.2247023921812,
+          "err_mid1_kcal": -56.71732994830396,
+          "bracket_width_kcal": 411.0147448877545,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.509685043116944
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -515.0699146385987,
+          "e_harris1_eh": -515.1777439039147,
+          "e_mid1_eh": -515.1238292712567,
+          "err_var1_kcal": 27.315332266896753,
+          "err_harris1_kcal": -40.34855330016525,
+          "err_mid1_kcal": -6.516610516634247,
+          "bracket_width_kcal": 67.663885567062,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6937601218714682
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -515.0743691395492,
+          "e_harris1_eh": -515.1423744715627,
+          "e_mid1_eh": -515.1083718055559,
+          "err_var1_kcal": 24.520090718242905,
+          "err_harris1_kcal": -18.153899407043134,
+          "err_mid1_kcal": 3.183095655635555,
+          "bracket_width_kcal": 42.67399012528604,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6386041252778197
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -515.0746927771024,
+          "e_harris1_eh": -515.1344192936224,
+          "e_mid1_eh": -515.1045560353624,
+          "err_var1_kcal": 24.317005087406425,
+          "err_harris1_kcal": -13.161949881653943,
+          "err_mid1_kcal": 5.577527602876241,
+          "bracket_width_kcal": 37.47895496906037,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5877541058620399
+        }
+      }
+    },
+    {
+      "idx": 417,
+      "name": "aspirin",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2212166027891,
+      "ref_cycles": 23,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.862096487357,
+          "e_harris1_eh": -648.8531687322841,
+          "e_mid1_eh": -648.3576326098205,
+          "err_var1_kcal": 225.35127476028924,
+          "err_harris1_kcal": -396.555948412431,
+          "err_mid1_kcal": -85.60233682603521,
+          "bracket_width_kcal": 621.9072231727203,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.9161665867056887
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1453714728653,
+          "e_harris1_eh": -648.3299736584943,
+          "e_mid1_eh": -648.2376725656798,
+          "err_var1_kcal": 47.59353758871722,
+          "err_harris1_kcal": -68.24608282619303,
+          "err_mid1_kcal": -10.326272618702241,
+          "bracket_width_kcal": 115.83962041491026,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9249149339989449
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1687495147147,
+          "e_harris1_eh": -648.2795394710766,
+          "e_mid1_eh": -648.2241444928957,
+          "err_var1_kcal": 32.92359484320318,
+          "err_harris1_kcal": -36.59815240495235,
+          "err_mid1_kcal": -1.837278780874582,
+          "bracket_width_kcal": 69.52174724815553,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7662977505188022
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1653490608159,
+          "e_harris1_eh": -648.2892243362242,
+          "e_mid1_eh": -648.22728669852,
+          "err_var1_kcal": 35.057411880845336,
+          "err_harris1_kcal": -42.67549704003567,
+          "err_mid1_kcal": -3.8090425795595,
+          "bracket_width_kcal": 77.73290892088102,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7255646145840705
+        }
+      }
+    },
+    {
+      "idx": 418,
+      "name": "alanine_dipeptide",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4935318375693,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.190949485921,
+          "e_harris1_eh": -496.0901687111157,
+          "e_mid1_eh": -495.64055909851834,
+          "err_var1_kcal": 189.87329234360791,
+          "err_harris1_kcal": -374.39529072575476,
+          "err_mid1_kcal": -92.26099919105559,
+          "bracket_width_kcal": 564.2685830693626,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.714242672744143
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.431941675763,
+          "e_harris1_eh": -495.59614862953373,
+          "e_mid1_eh": -495.51404515264835,
+          "err_var1_kcal": 38.64841004252847,
+          "err_harris1_kcal": -64.39300915562828,
+          "err_mid1_kcal": -12.872299556532067,
+          "bracket_width_kcal": 103.04141919815675,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8249999474614632
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.46267583046074,
+          "e_harris1_eh": -495.51199198315754,
+          "e_mid1_eh": -495.4873339068091,
+          "err_var1_kcal": 19.36243679239367,
+          "err_harris1_kcal": -11.583916249193205,
+          "err_mid1_kcal": 3.889260271618066,
+          "bracket_width_kcal": 30.946353041586875,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5786637967836628
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4594270190196,
+          "e_harris1_eh": -495.5059740439428,
+          "e_mid1_eh": -495.4827005314812,
+          "err_var1_kcal": 21.401096751162097,
+          "err_harris1_kcal": -7.807602377597046,
+          "err_mid1_kcal": 6.79674718676469,
+          "bracket_width_kcal": 29.208699128759143,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5535032358070159
+        }
+      }
+    },
+    {
+      "idx": 419,
+      "name": "caffeine",
+      "geom_idx": 0,
+      "tag": "",
+      "n_atoms": 24,
+      "n_ao": 246,
+      "e_ref_eh": -679.8812428648454,
+      "ref_cycles": 25,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -679.5385532349717,
+          "e_harris1_eh": -680.6567468581397,
+          "e_mid1_eh": -680.0976500465557,
+          "err_var1_kcal": 215.04098940891714,
+          "err_harris1_kcal": -486.63610296598057,
+          "err_mid1_kcal": -135.7975567785317,
+          "bracket_width_kcal": 701.6770923748977,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.8381796714302727
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -679.8146171395981,
+          "e_harris1_eh": -679.9965434291424,
+          "e_mid1_eh": -679.9055802843702,
+          "err_var1_kcal": 41.80827380898279,
+          "err_harris1_kcal": -72.35219646122574,
+          "err_mid1_kcal": -15.271961326085808,
+          "bracket_width_kcal": 114.16047027020853,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8547936271396979
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -679.8280882723861,
+          "e_harris1_eh": -679.9369533212664,
+          "e_mid1_eh": -679.8825207968263,
+          "err_var1_kcal": 33.35501035813391,
+          "err_harris1_kcal": -34.95883920857259,
+          "err_mid1_kcal": -0.8019144252193408,
+          "bracket_width_kcal": 68.3138495667065,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7433585292452888
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -679.8001122658497,
+          "e_harris1_eh": -679.9774458324761,
+          "e_mid1_eh": -679.8887790491628,
+          "err_var1_kcal": 50.91021950617088,
+          "err_harris1_kcal": -60.36827362124269,
+          "err_mid1_kcal": -4.729027057500235,
+          "bracket_width_kcal": 111.27849312741357,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8804267337466021
+        }
+      }
+    },
+    {
+      "idx": 516,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 100,
+      "tag": "C5",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4885440970032,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.1874964859593,
+          "e_harris1_eh": -496.0836598703251,
+          "e_mid1_eh": -495.63557817814217,
+          "err_var1_kcal": 188.91022807413628,
+          "err_harris1_kcal": -373.4407859238675,
+          "err_mid1_kcal": -92.26527892484776,
+          "bracket_width_kcal": 562.3510139980039,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.7114650460017893
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4290705183349,
+          "e_harris1_eh": -495.58701295745436,
+          "e_mid1_eh": -495.50804173789464,
+          "err_var1_kcal": 37.32023407079732,
+          "err_harris1_kcal": -61.79014283328438,
+          "err_mid1_kcal": -12.23495438124353,
+          "bracket_width_kcal": 99.1103769040817,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8096335331130161
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.45615457743145,
+          "e_harris1_eh": -495.5075808387218,
+          "e_mid1_eh": -495.4818677080766,
+          "err_var1_kcal": 20.324730391643904,
+          "err_harris1_kcal": -11.945735783709951,
+          "err_mid1_kcal": 4.18949730398481,
+          "bracket_width_kcal": 32.27046617535385,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5815981520669761
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.45060531827414,
+          "e_harris1_eh": -495.5075608711411,
+          "e_mid1_eh": -495.4790830947076,
+          "err_var1_kcal": 23.80694308688461,
+          "err_harris1_kcal": -11.933205937629864,
+          "err_mid1_kcal": 5.936868574627372,
+          "bracket_width_kcal": 35.74014902451447,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5820955894488419
+        }
+      }
+    },
+    {
+      "idx": 517,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 101,
+      "tag": "C7eq",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4906286284695,
+      "ref_cycles": 19,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.19549247158443,
+          "e_harris1_eh": -496.0719344342172,
+          "e_mid1_eh": -495.6337134529008,
+          "err_var1_kcal": 185.2007345839513,
+          "err_harris1_kcal": -364.774900434577,
+          "err_mid1_kcal": -89.78708292529502,
+          "bracket_width_kcal": 549.9756350185284,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.6985952911900672
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4307025771816,
+          "e_harris1_eh": -495.59053277888455,
+          "e_mid1_eh": -495.5106176780331,
+          "err_var1_kcal": 37.6041649263502,
+          "err_harris1_kcal": -62.690800883673155,
+          "err_mid1_kcal": -12.543317978679312,
+          "bracket_width_kcal": 100.29496581002336,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8143202466754167
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.45581787155834,
+          "e_harris1_eh": -495.5145260869916,
+          "e_mid1_eh": -495.485171979275,
+          "err_var1_kcal": 21.844079761058055,
+          "err_harris1_kcal": -14.99588162866563,
+          "err_mid1_kcal": 3.4240990661962116,
+          "bracket_width_kcal": 36.83996138972368,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6138587000932214
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.45233043138273,
+          "e_harris1_eh": -495.5093443114099,
+          "e_mid1_eh": -495.4808373713963,
+          "err_var1_kcal": 24.032481511477975,
+          "err_harris1_kcal": -11.744268358668576,
+          "err_mid1_kcal": 6.144106576404699,
+          "bracket_width_kcal": 35.77674987014655,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5942224800778131
+        }
+      }
+    },
+    {
+      "idx": 518,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 102,
+      "tag": "alphaR",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4866565605182,
+      "ref_cycles": 19,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.16778950538685,
+          "e_harris1_eh": -496.1428833658024,
+          "e_mid1_eh": -495.6553364355946,
+          "err_var1_kcal": 200.09209806153143,
+          "err_harris1_kcal": -411.78853744998247,
+          "err_mid1_kcal": -105.84821969422552,
+          "bracket_width_kcal": 611.8806355115139,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.74624200212524
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4308808288773,
+          "e_harris1_eh": -495.5778323891768,
+          "e_mid1_eh": -495.50435660902707,
+          "err_var1_kcal": 34.99980002746103,
+          "err_harris1_kcal": -57.213696288829425,
+          "err_mid1_kcal": -11.106948130684202,
+          "bracket_width_kcal": 92.21349631629045,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7887365380042519
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.44907325661745,
+          "e_harris1_eh": -495.5110818544591,
+          "e_mid1_eh": -495.4800775555383,
+          "err_var1_kcal": 23.583879264319723,
+          "err_harris1_kcal": -15.327103354695788,
+          "err_mid1_kcal": 4.128387954811968,
+          "bracket_width_kcal": 38.91098261901551,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6279319479595032
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4453358293289,
+          "e_harris1_eh": -495.5061981730898,
+          "e_mid1_eh": -495.4757670012093,
+          "err_var1_kcal": 25.92915029651934,
+          "err_harris1_kcal": -12.262547027132252,
+          "err_mid1_kcal": 6.833301634711378,
+          "bracket_width_kcal": 38.19169732365159,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.606941358697183
+        }
+      }
+    },
+    {
+      "idx": 519,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 103,
+      "tag": "PII",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.48547788547376,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.1794983273029,
+          "e_harris1_eh": -496.0876691995048,
+          "e_mid1_eh": -495.63358376340386,
+          "err_var1_kcal": 192.0050716218569,
+          "err_harris1_kcal": -377.8807547529709,
+          "err_mid1_kcal": -92.93784156557484,
+          "bracket_width_kcal": 569.8858263748278,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.719922005684049
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.42591507451596,
+          "e_harris1_eh": -495.5831238225089,
+          "e_mid1_eh": -495.50451944851244,
+          "err_var1_kcal": 37.376228177849015,
+          "err_harris1_kcal": -61.273750593336636,
+          "err_mid1_kcal": -11.948761207743813,
+          "bracket_width_kcal": 98.64997877118566,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8135793586824082
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4527118731063,
+          "e_harris1_eh": -495.5071100017583,
+          "e_mid1_eh": -495.4799109374323,
+          "err_var1_kcal": 20.560983187850145,
+          "err_harris1_kcal": -13.574357912581068,
+          "err_mid1_kcal": 3.4933126376345394,
+          "bracket_width_kcal": 34.13534110043121,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6007832264522621
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4497607566565,
+          "e_harris1_eh": -495.5003030294829,
+          "e_mid1_eh": -495.4750318930697,
+          "err_var1_kcal": 22.41283671917673,
+          "err_harris1_kcal": -9.30291832008337,
+          "err_mid1_kcal": 6.55495919954668,
+          "bracket_width_kcal": 31.7157550392601,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5656703095555755
+        }
+      }
+    },
+    {
+      "idx": 520,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 104,
+      "tag": "beta2",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.48150231937996,
+      "ref_cycles": 21,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.1621844684396,
+          "e_harris1_eh": -496.1398343976615,
+          "e_mid1_eh": -495.65100943305055,
+          "err_var1_kcal": 200.37497670254788,
+          "err_harris1_kcal": -413.1096162013207,
+          "err_mid1_kcal": -106.3673197493864,
+          "bracket_width_kcal": 613.4845929038686,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.7517915258704149
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.42443691152016,
+          "e_harris1_eh": -495.57550918151424,
+          "e_mid1_eh": -495.4999730465172,
+          "err_var1_kcal": 35.80908407329651,
+          "err_harris1_kcal": -58.9901966162037,
+          "err_mid1_kcal": -11.590556271453591,
+          "bracket_width_kcal": 94.79928068950021,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.796258082331179
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4502944322737,
+          "e_harris1_eh": -495.4977085948917,
+          "e_mid1_eh": -495.4740015135827,
+          "err_var1_kcal": 19.583244824653505,
+          "err_harris1_kcal": -10.169591422908175,
+          "err_mid1_kcal": 4.706826700872665,
+          "bracket_width_kcal": 29.752836247561678,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5648550395231436
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4439045921647,
+          "e_harris1_eh": -495.50092892909396,
+          "e_mid1_eh": -495.47241676062936,
+          "err_var1_kcal": 23.592930030813687,
+          "err_harris1_kcal": -12.190381644463137,
+          "err_mid1_kcal": 5.701274193157439,
+          "bracket_width_kcal": 35.78331167527682,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.569977324422375
+        }
+      }
+    },
+    {
+      "idx": 521,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 105,
+      "tag": "alphaL",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4862799055303,
+      "ref_cycles": 20,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.16955318993143,
+          "e_harris1_eh": -496.13590104477964,
+          "e_mid1_eh": -495.65272711735554,
+          "err_var1_kcal": 198.7490147271744,
+          "err_harris1_kcal": -407.6434194306301,
+          "err_mid1_kcal": -104.44720235172787,
+          "bracket_width_kcal": 606.3924341578045,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.7402293044172497
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.42970165652207,
+          "e_harris1_eh": -495.5791098382856,
+          "e_mid1_eh": -495.50440574740384,
+          "err_var1_kcal": 35.50338727856276,
+          "err_harris1_kcal": -58.25166228059608,
+          "err_mid1_kcal": -11.374137501016659,
+          "bracket_width_kcal": 93.75504955915885,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7951408208387255
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.45228397839435,
+          "e_harris1_eh": -495.5068167556667,
+          "e_mid1_eh": -495.4795503670305,
+          "err_var1_kcal": 21.33276635736593,
+          "err_harris1_kcal": -12.887068028010814,
+          "err_mid1_kcal": 4.222849164677557,
+          "bracket_width_kcal": 34.21983438537674,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6015055936299657
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4465515180317,
+          "e_harris1_eh": -495.5056778422958,
+          "e_mid1_eh": -495.47611468016373,
+          "err_var1_kcal": 24.92993954462074,
+          "err_harris1_kcal": -12.172389097646256,
+          "err_mid1_kcal": 6.378775223505077,
+          "bracket_width_kcal": 37.102328642267,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5950807918550124
+        }
+      }
+    },
+    {
+      "idx": 522,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 106,
+      "tag": "C7ax",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4958549138481,
+      "ref_cycles": 18,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.1996063299374,
+          "e_harris1_eh": -496.0840329482792,
+          "e_mid1_eh": -495.6418196391083,
+          "err_var1_kcal": 185.89879308174798,
+          "err_harris1_kcal": -369.0872890412979,
+          "err_mid1_kcal": -91.59424797977493,
+          "bracket_width_kcal": 554.9860821230458,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.702741616168614
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4342808752091,
+          "e_harris1_eh": -495.59878320991805,
+          "e_mid1_eh": -495.51653204256354,
+          "err_var1_kcal": 38.63829260232317,
+          "err_harris1_kcal": -64.58848093305492,
+          "err_mid1_kcal": -12.975094165348047,
+          "bracket_width_kcal": 103.2267735353781,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8246373369304658
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4616749642631,
+          "e_harris1_eh": -495.519051304065,
+          "e_mid1_eh": -495.49036313416406,
+          "err_var1_kcal": 21.44824218758379,
+          "err_harris1_kcal": -14.55595462514881,
+          "err_mid1_kcal": 3.446143781217489,
+          "bracket_width_kcal": 36.0041968127326,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6095406955596286
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.45856193553925,
+          "e_harris1_eh": -495.51268490588456,
+          "e_mid1_eh": -495.48562342071193,
+          "err_var1_kcal": 23.401697204845203,
+          "err_harris1_kcal": -10.560979451269338,
+          "err_mid1_kcal": 6.420358876770098,
+          "bracket_width_kcal": 33.96267665611454,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.589193369664094
+        }
+      }
+    },
+    {
+      "idx": 523,
+      "name": "alanine_dipeptide_conf",
+      "geom_idx": 107,
+      "tag": "ext_tw",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "e_ref_eh": -495.4767232735546,
+      "ref_cycles": 19,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.15859991746447,
+          "e_harris1_eh": -496.1232924544392,
+          "e_mid1_eh": -495.64094618595186,
+          "err_var1_kcal": 199.62541986732123,
+          "err_harris1_kcal": -405.7282866422853,
+          "err_mid1_kcal": -103.05143338749988,
+          "bracket_width_kcal": 605.3537065096065,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.744477398240495
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4197460945152,
+          "e_harris1_eh": -495.5705496900356,
+          "e_mid1_eh": -495.4951478922754,
+          "err_var1_kcal": 35.75371965264421,
+          "err_harris1_kcal": -58.87696525919588,
+          "err_mid1_kcal": -11.561622803275833,
+          "bracket_width_kcal": 94.63068491184008,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7954039126676182
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -495.4400004093691,
+          "e_harris1_eh": -495.501110506481,
+          "e_mid1_eh": -495.470555457925,
+          "err_var1_kcal": 23.043945191164532,
+          "err_harris1_kcal": -15.30321970747331,
+          "err_mid1_kcal": 3.8703627418634454,
+          "bracket_width_kcal": 38.34716489863784,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6230014241612408
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -495.4369040837055,
+          "e_harris1_eh": -495.49391877627204,
+          "e_mid1_eh": -495.46541142998876,
+          "err_var1_kcal": 24.98691887985286,
+          "err_harris1_kcal": -10.790340866454782,
+          "err_mid1_kcal": 7.098289006699039,
+          "bracket_width_kcal": 35.77725974630764,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.5997511201177601
+        }
+      }
+    },
+    {
+      "idx": 524,
+      "name": "aspirin_conf",
+      "geom_idx": 100,
+      "tag": "rot0_eq",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2230081152853,
+      "ref_cycles": 23,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.8654797267185,
+          "e_harris1_eh": -648.8533276863527,
+          "e_mid1_eh": -648.3594037065357,
+          "err_var1_kcal": 224.35245107220175,
+          "err_harris1_kcal": -395.5315025321761,
+          "err_mid1_kcal": -85.58952573002284,
+          "bracket_width_kcal": 619.8839536043778,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.912066405017972
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1460658696495,
+          "e_harris1_eh": -648.3338557014754,
+          "e_mid1_eh": -648.2399607855625,
+          "err_var1_kcal": 48.28198809214941,
+          "err_harris1_kcal": -69.55791051128965,
+          "err_mid1_kcal": -10.637961209605791,
+          "bracket_width_kcal": 117.83989860343907,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9321815089428609
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1652202975368,
+          "e_harris1_eh": -648.2871696146462,
+          "e_mid1_eh": -648.2261949560916,
+          "err_var1_kcal": 36.26240312260064,
+          "err_harris1_kcal": -40.26194871907145,
+          "err_mid1_kcal": -1.999772798271073,
+          "bracket_width_kcal": 76.52435184167209,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8068151690392188
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.164585523865,
+          "e_harris1_eh": -648.2954532609814,
+          "e_mid1_eh": -648.2300193924232,
+          "err_var1_kcal": 36.66072961559794,
+          "err_harris1_kcal": -45.46001527416245,
+          "err_mid1_kcal": -4.399642829282258,
+          "bracket_width_kcal": 82.12074488976039,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.749906538871521
+        }
+      }
+    },
+    {
+      "idx": 525,
+      "name": "aspirin_conf",
+      "geom_idx": 101,
+      "tag": "rot1_cooh60",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2199630095362,
+      "ref_cycles": 26,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.8611346465694,
+          "e_harris1_eh": -648.8536680146871,
+          "e_mid1_eh": -648.3574013306282,
+          "err_var1_kcal": 225.1681973241778,
+          "err_harris1_kcal": -397.65589449338705,
+          "err_mid1_kcal": -86.24384858460462,
+          "bracket_width_kcal": 622.8240918175649,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.914216878758364
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1431034135086,
+          "e_harris1_eh": -648.3302326737344,
+          "e_mid1_eh": -648.2366680436214,
+          "err_var1_kcal": 48.23012467997461,
+          "err_harris1_kcal": -69.19525898612667,
+          "err_mid1_kcal": -10.482567153040364,
+          "bracket_width_kcal": 117.4253836661013,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.933487340421744
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1671201374182,
+          "e_harris1_eh": -648.2742984461428,
+          "e_mid1_eh": -648.2207092917805,
+          "err_var1_kcal": 33.1594028907092,
+          "err_harris1_kcal": -34.0960012480008,
+          "err_mid1_kcal": -0.468299178645798,
+          "bracket_width_kcal": 67.25540413871,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.771269921022011
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1662198031958,
+          "e_harris1_eh": -648.2796266607514,
+          "e_mid1_eh": -648.2229232319736,
+          "err_var1_kcal": 33.72437114513783,
+          "err_harris1_kcal": -37.43950639477202,
+          "err_mid1_kcal": -1.857567624817094,
+          "bracket_width_kcal": 71.16387753990985,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7135935983038764
+        }
+      }
+    },
+    {
+      "idx": 526,
+      "name": "aspirin_conf",
+      "geom_idx": 102,
+      "tag": "rot2_flip",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2245197433722,
+      "ref_cycles": 22,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.872634208157,
+          "e_harris1_eh": -648.8270384719614,
+          "e_mid1_eh": -648.3498363400593,
+          "err_var1_kcal": 220.8115071332778,
+          "err_harris1_kcal": -378.0862104901696,
+          "err_mid1_kcal": -78.6373516784816,
+          "bracket_width_kcal": 598.8977176234474,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.9008168790752202
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1481304074989,
+          "e_harris1_eh": -648.3321151125022,
+          "e_mid1_eh": -648.2401227600005,
+          "err_var1_kcal": 47.93503197786705,
+          "err_harris1_kcal": -67.51711349437093,
+          "err_mid1_kcal": -9.791040758251942,
+          "bracket_width_kcal": 115.45214547223797,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.930304214743988
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1860477988625,
+          "e_harris1_eh": -648.2466439270179,
+          "e_mid1_eh": -648.2163458629402,
+          "err_var1_kcal": 24.141509665427698,
+          "err_harris1_kcal": -13.883134843589351,
+          "err_mid1_kcal": 5.129187410919172,
+          "bracket_width_kcal": 38.024644509017044,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6775490850019944
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1794859742581,
+          "e_harris1_eh": -648.2600978355962,
+          "e_mid1_eh": -648.2197919049272,
+          "err_var1_kcal": 28.25911677184934,
+          "err_harris1_kcal": -22.325589939650772,
+          "err_mid1_kcal": 2.966763416063613,
+          "bracket_width_kcal": 50.58470671150011,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6591840756099919
+        }
+      }
+    },
+    {
+      "idx": 527,
+      "name": "aspirin_conf",
+      "geom_idx": 103,
+      "tag": "rot3_estp",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2225791735043,
+      "ref_cycles": 22,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.8642570926527,
+          "e_harris1_eh": -648.8539850473993,
+          "e_mid1_eh": -648.359121070026,
+          "err_var1_kcal": 224.8505005003967,
+          "err_harris1_kcal": -396.2131678482068,
+          "err_mid1_kcal": -85.68133367394071,
+          "bracket_width_kcal": 621.0636683486035,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.914154425663457
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1454089467309,
+          "e_harris1_eh": -648.3336920178808,
+          "e_mid1_eh": -648.2395504823058,
+          "err_var1_kcal": 48.42504841592689,
+          "err_harris1_kcal": -69.72436253636579,
+          "err_mid1_kcal": -10.64965706021945,
+          "bracket_width_kcal": 118.14941095229268,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9339490259744245
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1698799980945,
+          "e_harris1_eh": -648.2782024424921,
+          "e_mid1_eh": -648.2240412202933,
+          "err_var1_kcal": 33.069231844944305,
+          "err_harris1_kcal": -34.9041282682057,
+          "err_mid1_kcal": -0.9174482116306998,
+          "bracket_width_kcal": 67.97336011315001,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7753789969121797
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1661339575312,
+          "e_harris1_eh": -648.2907777203154,
+          "e_mid1_eh": -648.2284558389233,
+          "err_var1_kcal": 35.41990778865747,
+          "err_harris1_kcal": -42.795234241312315,
+          "err_mid1_kcal": -3.687663226327422,
+          "bracket_width_kcal": 78.21514202996978,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7363917412234363
+        }
+      }
+    },
+    {
+      "idx": 528,
+      "name": "aspirin_conf",
+      "geom_idx": 104,
+      "tag": "rot4_ohsyn",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2190816303191,
+      "ref_cycles": 22,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.8426658986068,
+          "e_harris1_eh": -648.9235061207622,
+          "e_mid1_eh": -648.3830860096846,
+          "err_var1_kcal": 236.20443783587083,
+          "err_harris1_kcal": -442.0330415151185,
+          "err_mid1_kcal": -102.91430183965949,
+          "bracket_width_kcal": 678.2374793509894,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.952151727416393
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1453700510049,
+          "e_harris1_eh": -648.3252851071339,
+          "e_mid1_eh": -648.2353275790695,
+          "err_var1_kcal": 46.254714367845075,
+          "err_harris1_kcal": -66.64368787973554,
+          "err_mid1_kcal": -10.194486755980899,
+          "bracket_width_kcal": 112.8984022475806,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9170921479620526
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1592734293654,
+          "e_harris1_eh": -648.2848315485611,
+          "e_mid1_eh": -648.2220524889633,
+          "err_var1_kcal": 37.53021272514114,
+          "err_harris1_kcal": -41.25869661571478,
+          "err_mid1_kcal": -1.864241945322494,
+          "bracket_width_kcal": 78.78890934085592,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7860941276332754
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1482821293396,
+          "e_harris1_eh": -648.3123916808925,
+          "e_mid1_eh": -648.230336905116,
+          "err_var1_kcal": 44.42735762360534,
+          "err_harris1_kcal": -58.55294076007559,
+          "err_mid1_kcal": -7.062791568235127,
+          "bracket_width_kcal": 102.98029838368093,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.8021874448134488
+        }
+      }
+    },
+    {
+      "idx": 529,
+      "name": "aspirin_conf",
+      "geom_idx": 105,
+      "tag": "rot5_twist",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "e_ref_eh": -648.2197441410278,
+      "ref_cycles": 26,
+      "methods": {
+        "baseline_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -647.8610138832935,
+          "e_harris1_eh": -648.8530266910769,
+          "e_mid1_eh": -648.3570202871852,
+          "err_var1_kcal": 225.10663536140274,
+          "err_harris1_kcal": -397.3907999146512,
+          "err_mid1_kcal": -86.14208227658855,
+          "bracket_width_kcal": 622.4974352760539,
+          "bracket_contains_ref": true,
+          "comm1_frob": 1.9134684942167943
+        },
+        "baseline_sto3g": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1432174675726,
+          "e_harris1_eh": -648.3290257090923,
+          "e_mid1_eh": -648.2361215883325,
+          "err_var1_kcal": 48.0212126116658,
+          "err_harris1_kcal": -68.57521930093834,
+          "err_mid1_kcal": -10.277003344636265,
+          "bracket_width_kcal": 116.59643191260415,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.9307644976217956
+        },
+        "delta_b3lyp_motifs_minao": {
+          "total_fock_builds": 2,
+          "e_var1_eh": -648.1741245409316,
+          "e_harris1_eh": -648.2626166122906,
+          "e_mid1_eh": -648.218370576611,
+          "err_var1_kcal": 28.626731263327972,
+          "err_harris1_kcal": -26.902881893867324,
+          "err_mid1_kcal": 0.8619246847659944,
+          "bracket_width_kcal": 55.5296131571953,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.7132976580170957
+        },
+        "delta_b3lyp_motifs_dfjxc0": {
+          "total_fock_builds": 1,
+          "e_var1_eh": -648.1681789648737,
+          "e_harris1_eh": -648.2753973596245,
+          "e_mid1_eh": -648.2217881622491,
+          "err_var1_kcal": 32.35763656843002,
+          "err_harris1_kcal": -34.9229219315447,
+          "err_mid1_kcal": -1.2826426815573426,
+          "bracket_width_kcal": 67.28055849997472,
+          "bracket_contains_ref": true,
+          "comm1_frob": 0.6954900823005488
+        }
+      }
+    }
+  ]
+}

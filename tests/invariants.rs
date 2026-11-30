@@ -3,7 +3,7 @@
 mod common;
 
 use chem_rs::linalg::max_abs;
-use chem_rs::scf::mulliken_charges;
+use chem_rs::scf::{build_jk, mulliken_charges};
 use chem_rs::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
 
 fn energy(mol: &Molecule, basis: &str, form: AngularForm) -> f64 {
@@ -147,4 +147,36 @@ fn rejects_open_shell_molecules() {
     let mol = Molecule::from_angstrom(&[("H", [0.0; 3])], 0).unwrap();
     let basis = BasisSet::new(&mol, "sto-3g", AngularForm::Spherical).unwrap();
     assert!(Rhf::new(&mol, &basis).is_err());
+}
+
+/// Unique-quartet `build_jk` must match the explicit O(N⁴) definition element-by-element.
+#[test]
+fn build_jk_matches_explicit_n4_contraction() {
+    let mol = common::molecule("h2o");
+    let basis = BasisSet::new(&mol, "6-31g*", AngularForm::Spherical).unwrap();
+    let rhf = Rhf::new(&mol, &basis).unwrap();
+    let res = rhf.run(&ScfOptions::default()).unwrap();
+    let eri = &rhf.integrals.eri;
+    let p = &res.density;
+    let (j_fast, k_fast) = build_jk(eri, p);
+
+    let n = eri.n;
+    let mut j_ref = faer::Mat::<f64>::zeros(n, n);
+    let mut k_ref = faer::Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        for j in 0..n {
+            let (mut js, mut ks) = (0.0, 0.0);
+            for k in 0..n {
+                for l in 0..n {
+                    let pkl = p[(k, l)];
+                    js += pkl * eri.get(i, j, k, l);
+                    ks += pkl * eri.get(i, k, j, l);
+                }
+            }
+            j_ref[(i, j)] = js;
+            k_ref[(i, j)] = ks;
+        }
+    }
+    assert!(max_abs(&(j_fast - j_ref)) < 1e-13);
+    assert!(max_abs(&(k_fast - k_ref)) < 1e-13);
 }

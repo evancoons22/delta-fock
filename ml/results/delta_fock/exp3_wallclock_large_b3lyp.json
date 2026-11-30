@@ -1,0 +1,166 @@
+{
+  "method": "b3lyp",
+  "basis": "def2-svp",
+  "molecules": [
+    {
+      "name": "paracetamol",
+      "n_atoms": 20,
+      "n_ao": 199,
+      "ref_cycles": 20,
+      "full_scf_s": 30.575713307000115,
+      "dfjxc0": {
+        "anchor_s": 1.005526502000066,
+        "infer_s": 0.5173002789997554,
+        "eval_1fock_s": 5.804883295999389,
+        "total_s": 7.32771007699921,
+        "speedup": 4.172615044224192,
+        "err_var1_kcal": 34.64625378527691,
+        "err_harris1_kcal": -19.920723224247947,
+        "err_mid1_kcal": 7.362765280478813,
+        "bracket_width_kcal": 54.566977009524855,
+        "bracket_contains_ref": true
+      },
+      "minao": {
+        "anchor_s": 5.333097194000402,
+        "infer_s": 0.5351812660001087,
+        "eval_1fock_s": 4.095975438999631,
+        "total_s": 9.964253899000141,
+        "speedup": 3.068540165367346,
+        "err_var1_kcal": 23.98126835546817,
+        "err_harris1_kcal": -14.441823241448377,
+        "err_mid1_kcal": 4.769722557045567,
+        "bracket_width_kcal": 38.42309159691655,
+        "bracket_contains_ref": true
+      },
+      "sto3g_proj": {
+        "total_s": 20.55951904199992,
+        "speedup": 1.4871803783220152,
+        "err_var1_kcal": 27.313538138119956,
+        "err_harris1_kcal": -40.34284693817173,
+        "err_mid1_kcal": -6.514654400025889,
+        "bracket_width_kcal": 67.65638507629168,
+        "bracket_contains_ref": true
+      }
+    },
+    {
+      "name": "aspirin",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "ref_cycles": 23,
+      "full_scf_s": 114.40414753599998,
+      "dfjxc0": {
+        "anchor_s": 1.3149865240002327,
+        "infer_s": 0.5824014230001922,
+        "eval_1fock_s": 7.170349844000157,
+        "total_s": 9.067737791000582,
+        "speedup": 12.616613997103244,
+        "err_var1_kcal": 54.24213909936404,
+        "err_harris1_kcal": -58.30526618475099,
+        "err_mid1_kcal": -2.0315635426578065,
+        "bracket_width_kcal": 112.54740528411503,
+        "bracket_contains_ref": true
+      },
+      "minao": {
+        "anchor_s": 7.172483406000538,
+        "infer_s": 0.6453104960000928,
+        "eval_1fock_s": 5.678548357000182,
+        "total_s": 13.496342259000812,
+        "speedup": 8.476678002123352,
+        "err_var1_kcal": 41.20628707853175,
+        "err_harris1_kcal": -49.732779649210464,
+        "err_mid1_kcal": -4.263246285303686,
+        "bracket_width_kcal": 90.93906672774222,
+        "bracket_contains_ref": true
+      },
+      "sto3g_proj": {
+        "total_s": 26.102718373000243,
+        "speedup": 4.382844188915424,
+        "err_var1_kcal": 47.57745541586321,
+        "err_harris1_kcal": -68.20714878867973,
+        "err_mid1_kcal": -10.314846686408261,
+        "bracket_width_kcal": 115.78460420454296,
+        "bracket_contains_ref": true
+      }
+    },
+    {
+      "name": "alanine_dipeptide",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "ref_cycles": 20,
+      "full_scf_s": 78.77682604799975,
+      "dfjxc0": {
+        "anchor_s": 0.9831113579994053,
+        "infer_s": 0.5970555240000976,
+        "eval_1fock_s": 5.542723902000034,
+        "total_s": 7.122890783999537,
+        "speedup": 11.059670636107407,
+        "err_var1_kcal": 29.912112457015084,
+        "err_harris1_kcal": -12.509241690001645,
+        "err_mid1_kcal": 8.701435383524554,
+        "bracket_width_kcal": 42.42135414701673,
+        "bracket_contains_ref": true
+      },
+      "minao": {
+        "anchor_s": 5.437789864000479,
+        "infer_s": 0.639350538999679,
+        "eval_1fock_s": 1.335554544999468,
+        "total_s": 7.412694947999626,
+        "speedup": 10.627285568962783,
+        "err_var1_kcal": 19.117228531365942,
+        "err_harris1_kcal": -5.797104145871062,
+        "err_mid1_kcal": 6.660062192729605,
+        "bracket_width_kcal": 24.914332677237002,
+        "bracket_contains_ref": true
+      },
+      "sto3g_proj": {
+        "total_s": 19.420370069000455,
+        "speedup": 4.056401900072252,
+        "err_var1_kcal": 38.65298515822894,
+        "err_harris1_kcal": -64.40242572470896,
+        "err_mid1_kcal": -12.874720283240016,
+        "bracket_width_kcal": 103.0554108829379,
+        "bracket_contains_ref": true
+      }
+    },
+    {
+      "name": "caffeine",
+      "n_atoms": 24,
+      "n_ao": 246,
+      "ref_cycles": 25,
+      "full_scf_s": 163.57316635500047,
+      "dfjxc0": {
+        "anchor_s": 1.5302355880003233,
+        "infer_s": 0.7540650349997122,
+        "eval_1fock_s": 9.842507493000085,
+        "total_s": 12.12680811600012,
+        "speedup": 13.488558967069158,
+        "err_var1_kcal": 83.52091112064582,
+        "err_harris1_kcal": -77.53497491177825,
+        "err_mid1_kcal": 2.9929681044337855,
+        "bracket_width_kcal": 161.05588603242407,
+        "bracket_contains_ref": true
+      },
+      "minao": {
+        "anchor_s": 10.194260215000213,
+        "infer_s": 0.7533639700000094,
+        "eval_1fock_s": 9.277297044000079,
+        "total_s": 20.2249212290003,
+        "speedup": 8.087703507119455,
+        "err_var1_kcal": 54.99546602564486,
+        "err_harris1_kcal": -57.96217262152625,
+        "err_mid1_kcal": -1.4833532979050261,
+        "bracket_width_kcal": 112.95763864717111,
+        "bracket_contains_ref": true
+      },
+      "sto3g_proj": {
+        "total_s": 36.604956861000574,
+        "speedup": 4.468606997028688,
+        "err_var1_kcal": 41.82659008170297,
+        "err_harris1_kcal": -72.39260113760385,
+        "err_mid1_kcal": -15.283005527914769,
+        "bracket_width_kcal": 114.21919121930681,
+        "bracket_contains_ref": true
+      }
+    }
+  ]
+}

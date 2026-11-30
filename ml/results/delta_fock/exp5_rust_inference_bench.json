@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "max_abs_diff_eh": 4.470348358154297e-8,
+      "n_ao": 72,
+      "n_atoms": 9,
+      "name": "dimethyl_ether",
+      "pytorch_ms": 140.029,
+      "rms_diff_eh": 2.6675522928028118e-9,
+      "rust_1t_ms": 2.8238999999999996,
+      "rust_mt_ms": 2.945874,
+      "speedup_1t": 49.587095860335005,
+      "speedup_mt": 47.53394069128551
+    },
+    {
+      "max_abs_diff_eh": 7.450580599699386e-8,
+      "n_ao": 114,
+      "n_atoms": 12,
+      "name": "benzene",
+      "pytorch_ms": 227.612,
+      "rms_diff_eh": 2.3681220091756206e-9,
+      "rust_1t_ms": 5.681728,
+      "rust_mt_ms": 4.117684,
+      "speedup_1t": 40.06034783784089,
+      "speedup_mt": 55.276704088997604
+    },
+    {
+      "max_abs_diff_eh": 7.450580596923828e-8,
+      "n_ao": 132,
+      "n_atoms": 12,
+      "name": "uracil",
+      "pytorch_ms": 250.611,
+      "rms_diff_eh": 1.857805793516367e-9,
+      "rust_1t_ms": 5.233645999999999,
+      "rust_mt_ms": 4.913973,
+      "speedup_1t": 47.88459135371403,
+      "speedup_mt": 50.999669717354976
+    },
+    {
+      "max_abs_diff_eh": 8.940696716308594e-8,
+      "n_ao": 199,
+      "n_atoms": 20,
+      "name": "paracetamol",
+      "pytorch_ms": 507.645,
+      "rms_diff_eh": 1.9031886993997948e-9,
+      "rust_1t_ms": 8.802823,
+      "rust_mt_ms": 5.947369999999999,
+      "speedup_1t": 57.668432047310276,
+      "speedup_mt": 85.35621627711073
+    },
+    {
+      "max_abs_diff_eh": 8.940696716308594e-8,
+      "n_ao": 222,
+      "n_atoms": 21,
+      "name": "aspirin",
+      "pytorch_ms": 590.158,
+      "rms_diff_eh": 1.7503576650762021e-9,
+      "rust_1t_ms": 9.104957,
+      "rust_mt_ms": 8.020964000000001,
+      "speedup_1t": 64.81721989461344,
+      "speedup_mt": 73.57694162447306
+    },
+    {
+      "max_abs_diff_eh": 8.940696716308594e-8,
+      "n_ao": 200,
+      "n_atoms": 22,
+      "name": "alanine_dipeptide",
+      "pytorch_ms": 570.961,
+      "rms_diff_eh": 1.5612595621600522e-9,
+      "rust_1t_ms": 8.908278000000001,
+      "rust_mt_ms": 8.926886999999999,
+      "speedup_1t": 64.0933073709644,
+      "speedup_mt": 63.959698380857745
+    },
+    {
+      "max_abs_diff_eh": 8.940696719084151e-8,
+      "n_ao": 246,
+      "n_atoms": 24,
+      "name": "caffeine",
+      "pytorch_ms": 694.247,
+      "rms_diff_eh": 1.6578988917675243e-9,
+      "rust_1t_ms": 10.688935,
+      "rust_mt_ms": 9.744334,
+      "speedup_1t": 64.95006284536298,
+      "speedup_mt": 71.24622370292315
+    }
+  ],
+  "load_ms": 2.7639129999999996,
+  "model": "ml/runs/delta_fock_b3lyp_rings_dfjxc0.dfnet",
+  "rayon_threads": 8
+}

@@ -18,6 +18,7 @@
 
 pub mod basis;
 pub mod boys;
+pub mod delta_fock;
 mod error;
 pub mod gradient;
 pub mod hessian;
@@ -32,6 +33,7 @@ pub mod scf;
 pub mod units;
 
 pub use basis::{AngularForm, BasisSet};
+pub use delta_fock::{DeltaFockConfig, DeltaFockModel};
 pub use error::{Error, Result};
 pub use molecule::Molecule;
-pub use scf::{InitialGuess, Rhf, RhfResult, ScfOptions};
+pub use scf::{BracketGatedResult, HarrisBracketResult, InitialGuess, Rhf, RhfResult, ScfOptions};

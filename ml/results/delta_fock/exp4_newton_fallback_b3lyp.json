@@ -1,0 +1,321 @@
+{
+  "method": "b3lyp",
+  "basis": "def2-svp",
+  "molecules": [
+    {
+      "name": "glycine",
+      "n_atoms": 10,
+      "n_ao": 95,
+      "bracket_width_kcal": 18.51470835894038,
+      "cold_diis": {
+        "converged": true,
+        "energy": -284.2203775516161,
+        "cycles": 14,
+        "veff_calls": 16,
+        "resp_calls": 0,
+        "seconds": 8.596942058000423
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -284.22037755161404,
+        "cycles": 13,
+        "veff_calls": 15,
+        "resp_calls": 0,
+        "seconds": 6.908687600996927,
+        "err_eh": 2.0463630789890885e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -284.2203775516175,
+        "cycles": 13,
+        "veff_calls": 15,
+        "resp_calls": 0,
+        "seconds": 6.968568757998582,
+        "err_eh": 1.4210854715202004e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -284.220377551615,
+        "macro_iters": 4,
+        "veff_calls": 9,
+        "resp_calls": 15,
+        "total_fock_like": 24,
+        "seconds": 9.773019671003567,
+        "err_eh": 1.0800249583553523e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.7069143246989383,
+      "newton_p1_vs_cold_diis_speedup": 0.8796607750117855,
+      "warm_diis_p1_vs_cold_speedup": 1.2443668833368409
+    },
+    {
+      "name": "pyridine",
+      "n_atoms": 11,
+      "n_ao": 109,
+      "bracket_width_kcal": 9.524753034626668,
+      "cold_diis": {
+        "converged": true,
+        "energy": -248.10491269829365,
+        "cycles": 12,
+        "veff_calls": 14,
+        "resp_calls": 0,
+        "seconds": 9.73744015700504
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -248.10491269829535,
+        "cycles": 11,
+        "veff_calls": 13,
+        "resp_calls": 0,
+        "seconds": 7.888168257995858,
+        "err_eh": 1.7053025658242404e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -248.10491269829416,
+        "cycles": 11,
+        "veff_calls": 13,
+        "resp_calls": 0,
+        "seconds": 7.939614395996614,
+        "err_eh": 5.115907697472721e-13
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -248.1049126982925,
+        "macro_iters": 3,
+        "veff_calls": 6,
+        "resp_calls": 10,
+        "total_fock_like": 16,
+        "seconds": 7.899191834003432,
+        "err_eh": 1.1368683772161603e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.9986044678697229,
+      "newton_p1_vs_cold_diis_speedup": 1.2327134676092497,
+      "warm_diis_p1_vs_cold_speedup": 1.2344361629374048
+    },
+    {
+      "name": "uracil",
+      "n_atoms": 12,
+      "n_ao": 132,
+      "bracket_width_kcal": 165.5771106813401,
+      "cold_diis": {
+        "converged": true,
+        "energy": -414.51976306377685,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 17.799759597997763
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -414.51976306377526,
+        "cycles": 16,
+        "veff_calls": 18,
+        "resp_calls": 0,
+        "seconds": 14.589953005001007,
+        "err_eh": 1.5916157281026244e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -414.5197630637756,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 16.338971044999198,
+        "err_eh": 1.2505552149377763e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -414.51976306377287,
+        "macro_iters": 5,
+        "veff_calls": 13,
+        "resp_calls": 27,
+        "total_fock_like": 40,
+        "seconds": 27.412248227999953,
+        "err_eh": 3.979039320256561e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.5322421161391007,
+      "newton_p1_vs_cold_diis_speedup": 0.6493359993660202,
+      "warm_diis_p1_vs_cold_speedup": 1.2200011605175514
+    },
+    {
+      "name": "paracetamol",
+      "n_atoms": 20,
+      "n_ao": 199,
+      "bracket_width_kcal": 54.56697700902548,
+      "cold_diis": {
+        "converged": true,
+        "energy": -515.1134443913545,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 49.47790431100293
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -515.1134443913559,
+        "cycles": 16,
+        "veff_calls": 18,
+        "resp_calls": 0,
+        "seconds": 28.336249307998514,
+        "err_eh": 1.3642420526593924e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -515.113444391357,
+        "cycles": 16,
+        "veff_calls": 18,
+        "resp_calls": 0,
+        "seconds": 23.748153429995,
+        "err_eh": 2.5011104298755527e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -515.1134443913513,
+        "macro_iters": 4,
+        "veff_calls": 10,
+        "resp_calls": 18,
+        "total_fock_like": 28,
+        "seconds": 33.920193727004516,
+        "err_eh": 3.183231456205249e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.8353799372743406,
+      "newton_p1_vs_cold_diis_speedup": 1.4586563009990305,
+      "warm_diis_p1_vs_cold_speedup": 1.7460992728150768
+    },
+    {
+      "name": "aspirin",
+      "n_atoms": 21,
+      "n_ao": 222,
+      "bracket_width_kcal": 112.54740528340163,
+      "cold_diis": {
+        "converged": true,
+        "energy": -648.2212166027767,
+        "cycles": 19,
+        "veff_calls": 21,
+        "resp_calls": 0,
+        "seconds": 82.30392117999872
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -648.2212166027792,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 92.89824419700017,
+        "err_eh": 2.5011104298755527e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -648.2212166027783,
+        "cycles": 19,
+        "veff_calls": 21,
+        "resp_calls": 0,
+        "seconds": 112.15627921699343,
+        "err_eh": 1.5916157281026244e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -648.2212166027738,
+        "macro_iters": 5,
+        "veff_calls": 12,
+        "resp_calls": 21,
+        "total_fock_like": 33,
+        "seconds": 134.95279861400195,
+        "err_eh": 2.9558577807620168e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.6883758258523552,
+      "newton_p1_vs_cold_diis_speedup": 0.6098719109590909,
+      "warm_diis_p1_vs_cold_speedup": 0.8859577690775823
+    },
+    {
+      "name": "alanine_dipeptide",
+      "n_atoms": 22,
+      "n_ao": 200,
+      "bracket_width_kcal": 42.42135414623199,
+      "cold_diis": {
+        "converged": true,
+        "energy": -495.49353183755784,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 27.893455785000697
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -495.4935318375567,
+        "cycles": 15,
+        "veff_calls": 17,
+        "resp_calls": 0,
+        "seconds": 22.12776175700128,
+        "err_eh": 1.1368683772161603e-12
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -495.49353183755557,
+        "cycles": 16,
+        "veff_calls": 18,
+        "resp_calls": 0,
+        "seconds": 22.215102267000475,
+        "err_eh": 2.2737367544323206e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -495.4935318375549,
+        "macro_iters": 3,
+        "veff_calls": 8,
+        "resp_calls": 18,
+        "total_fock_like": 26,
+        "seconds": 29.692332112004806,
+        "err_eh": 2.9558577807620168e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.7452348866883003,
+      "newton_p1_vs_cold_diis_speedup": 0.9394161320768465,
+      "warm_diis_p1_vs_cold_speedup": 1.2605638153246628
+    },
+    {
+      "name": "caffeine",
+      "n_atoms": 24,
+      "n_ao": 246,
+      "bracket_width_kcal": 161.05588603092593,
+      "cold_diis": {
+        "converged": true,
+        "energy": -679.8812428648239,
+        "cycles": 18,
+        "veff_calls": 20,
+        "resp_calls": 0,
+        "seconds": 115.61365121199924
+      },
+      "warm_diis_p1": {
+        "converged": true,
+        "energy": -679.8812428648232,
+        "cycles": 19,
+        "veff_calls": 21,
+        "resp_calls": 0,
+        "seconds": 117.5372938569999,
+        "err_eh": 6.821210263296962e-13
+      },
+      "warm_diis_p2": {
+        "converged": true,
+        "energy": -679.8812428648262,
+        "cycles": 19,
+        "veff_calls": 21,
+        "resp_calls": 0,
+        "seconds": 120.57061674400029,
+        "err_eh": 2.2737367544323206e-12
+      },
+      "warm_newton_p1": {
+        "converged": true,
+        "energy": -679.8812428648198,
+        "macro_iters": 4,
+        "veff_calls": 10,
+        "resp_calls": 20,
+        "total_fock_like": 30,
+        "seconds": 183.6538740670003,
+        "err_eh": 4.092726157978177e-12
+      },
+      "newton_p1_vs_warm_diis_speedup": 0.6399935446726277,
+      "newton_p1_vs_cold_diis_speedup": 0.6295192617054256,
+      "warm_diis_p1_vs_cold_speedup": 0.98363376778658
+    }
+  ]
+}
