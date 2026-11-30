@@ -162,8 +162,8 @@ fn embedded_gradient_matches_finite_differences() {
     let res = rhf.run(&tight()).unwrap();
     let g = rhf_gradient(&rhf, &res);
     let h = 1e-4;
-    for atom in 0..mol.atoms.len() {
-        for k in 0..3 {
+    for (atom, ga) in g.iter().enumerate() {
+        for (k, &gak) in ga.iter().enumerate() {
             let mut e = [0.0; 2];
             for (ei, s) in e.iter_mut().zip([1.0, -1.0]) {
                 let mut m = mol.clone();
@@ -178,11 +178,7 @@ fn embedded_gradient_matches_finite_differences() {
                     .energy;
             }
             let fd = (e[0] - e[1]) / (2.0 * h);
-            assert!(
-                (fd - g[atom][k]).abs() < 1e-6,
-                "atom {atom} {k}: {fd} vs {}",
-                g[atom][k]
-            );
+            assert!((fd - gak).abs() < 1e-6, "atom {atom} {k}: {fd} vs {gak}");
         }
     }
 }

@@ -205,10 +205,10 @@ pub fn add_restraint(
     g: &mut Gradient,
 ) {
     for ((a, b), gi) in mol.atoms.iter().zip(&reference.atoms).zip(g.iter_mut()) {
-        for k in 0..3 {
+        for (k, gik) in gi.iter_mut().enumerate() {
             let d = a.position[k] - b.position[k];
             *energy += 0.5 * kappa * d * d;
-            gi[k] += kappa * d;
+            *gik += kappa * d;
         }
     }
 }

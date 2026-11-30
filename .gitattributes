@@ -1,0 +1,9 @@
+# Collapse generated data/result files in GitHub PR diffs while keeping them tracked.
+ml/results/**/*.json linguist-generated=true
+ml/results/**/*.html linguist-generated=true
+ml/results/**/*.csv linguist-generated=true
+ml/results/**/*.log linguist-generated=true
+ml/results/**/*.jsonl linguist-generated=true
+ml/results/**/*.dfnet binary linguist-generated=true
+ml/results/**/*.pt binary linguist-generated=true
+data/molecules/*.json linguist-generated=true

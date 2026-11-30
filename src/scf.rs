@@ -73,44 +73,102 @@ impl Integrals {
 
 /// Coulomb and exchange matrices for a (symmetric) density P.
 ///
-/// This is the O(N⁴) heart of Hartree–Fock. This version loops over every
-/// index with the packed ERI lookup. It is simple and correct, but it is the
-/// first thing to optimise (loop over unique quartets only, screen on P, use
-/// density fitting, ...).
+/// Streams once over the unique 8-fold-symmetric ERIs in packed storage,
+/// accumulating into thread-local buffers before reducing. Each unique quartet
+/// `(ij|kl)` with `i ≥ j`, `k ≥ l`, `ij ≥ kl` represents `8 / (2^[i=j] · 2^[k=l] · 2^[ij=kl])`
+/// ordered quartets; weighting by the inverse stabilizer size `s_ij · s_kl · s_ijkl`
+/// makes the 2 J and 4 K updates exact across all diagonal coincidences once
+/// symmetrised (`M + Mᵀ`) at the end.
 pub fn build_jk(eri: &EriTensor, p: &Mat<f64>) -> (Mat<f64>, Mat<f64>) {
     let n = eri.n;
     let pv: Vec<f64> = (0..n * n).map(|x| p[(x / n, x % n)]).collect();
+    let n_pair = n * (n + 1) / 2;
 
-    // Rows of the lower triangle, computed in parallel.
-    let rows: Vec<(Vec<f64>, Vec<f64>)> = (0..n)
+    // Precompute pair indices (i ≥ j) and their diagonal weights s_ij ∈ {0.5, 1.0}.
+    let mut pairs = Vec::with_capacity(n_pair);
+    for i in 0..n {
+        for j in 0..=i {
+            let s_ij = if i == j { 0.5 } else { 1.0 };
+            pairs.push((i, j, s_ij, s_ij * pv[i * n + j]));
+        }
+    }
+
+    let packed = eri.packed();
+    let n_threads = if n_pair <= 128 {
+        1
+    } else {
+        rayon::current_num_threads().min(n_pair)
+    };
+    let partials: Vec<(Vec<f64>, Vec<f64>)> = (0..n_threads)
         .into_par_iter()
-        .map(|i| {
-            let mut jrow = vec![0.0; i + 1];
-            let mut krow = vec![0.0; i + 1];
-            for j in 0..=i {
-                let (mut jsum, mut ksum) = (0.0, 0.0);
-                for k in 0..n {
-                    for l in 0..n {
-                        let pkl = pv[k * n + l];
-                        jsum += pkl * eri.get(i, j, k, l);
-                        ksum += pkl * eri.get(i, k, j, l);
+        .map(|tid| {
+            let mut j_acc = vec![0.0f64; n * n];
+            let mut k_acc = vec![0.0f64; n * n];
+            // Striding by n_threads balances the triangular row lengths (kl = 0..=ij)
+            // and allocates exactly one accumulator per worker thread.
+            for ij in (tid..n_pair).step_by(n_threads) {
+                let (i, j, s_ij, sp_ij) = pairs[ij];
+                let row_off = ij * (ij + 1) / 2;
+                let row = &packed[row_off..row_off + ij + 1];
+                let row_i = i * n;
+                let row_j = j * n;
+                let mut j_ij = 0.0;
+
+                // Strictly lower triangle kl < ij (s_ijkl = 1).
+                for (kl, &v) in row[..ij].iter().enumerate() {
+                    if v == 0.0 {
+                        continue;
                     }
+                    let (k, l, s_kl, sp_kl) = pairs[kl];
+                    let vp = v * s_ij * s_kl;
+                    j_ij += 2.0 * v * s_ij * sp_kl;
+                    j_acc[k * n + l] += 2.0 * v * s_kl * sp_ij;
+
+                    k_acc[row_i + k] += vp * pv[row_j + l];
+                    k_acc[row_i + l] += vp * pv[row_j + k];
+                    k_acc[row_j + k] += vp * pv[row_i + l];
+                    k_acc[row_j + l] += vp * pv[row_i + k];
                 }
-                jrow[j] = jsum;
-                krow[j] = ksum;
+
+                // Diagonal entry kl == ij (s_ijkl = 0.5).
+                let v_diag = row[ij];
+                if v_diag != 0.0 {
+                    let vp = 0.5 * v_diag * s_ij * s_ij;
+                    j_ij += 2.0 * v_diag * s_ij * sp_ij;
+
+                    k_acc[row_i + i] += vp * pv[row_j + j];
+                    k_acc[row_i + j] += vp * pv[row_j + i];
+                    k_acc[row_j + i] += vp * pv[row_i + j];
+                    k_acc[row_j + j] += vp * pv[row_i + i];
+                }
+
+                j_acc[row_i + j] += j_ij;
             }
-            (jrow, krow)
+            (j_acc, k_acc)
         })
         .collect();
 
+    let mut j_raw = vec![0.0f64; n * n];
+    let mut k_raw = vec![0.0f64; n * n];
+    for (jb, kb) in partials {
+        for (a, b) in j_raw.iter_mut().zip(&jb) {
+            *a += *b;
+        }
+        for (a, b) in k_raw.iter_mut().zip(&kb) {
+            *a += *b;
+        }
+    }
+
     let mut jm = Mat::<f64>::zeros(n, n);
     let mut km = Mat::<f64>::zeros(n, n);
-    for (i, (jrow, krow)) in rows.iter().enumerate() {
+    for i in 0..n {
         for j in 0..=i {
-            jm[(i, j)] = jrow[j];
-            jm[(j, i)] = jrow[j];
-            km[(i, j)] = krow[j];
-            km[(j, i)] = krow[j];
+            let jv = j_raw[i * n + j] + j_raw[j * n + i];
+            let kv = k_raw[i * n + j] + k_raw[j * n + i];
+            jm[(i, j)] = jv;
+            jm[(j, i)] = jv;
+            km[(i, j)] = kv;
+            km[(j, i)] = kv;
         }
     }
     (jm, km)
@@ -192,6 +250,49 @@ pub struct RhfResult {
     pub n_occupied: usize,
     pub iterations: Vec<ScfIteration>,
     pub scf_seconds: f64,
+}
+
+/// Single-pass variational + Harris–Foulkes energy bracket and orbital-gradient
+/// diagnostics evaluated from a predicted Fock matrix `F_pred` using exactly **1**
+/// Fock build `F(P₁)`.
+#[derive(Debug, Clone)]
+pub struct HarrisBracketResult {
+    /// Strict variational energy `E[P₁] = ½ Tr[P₁(H + F₁)] + E_nn` (upper bound in RHF/DFT).
+    pub energy_var: f64,
+    /// Harris–Foulkes energy `E_H[P₁] = E[P₁] + Tr[(P₂ − P₁) F₁]`.
+    pub energy_harris: f64,
+    /// Midpoint estimate `½ (E_var + E_H)`.
+    pub energy_mid: f64,
+    /// Bracket width `W = E_var − E_H` (exact zero-ensemble error indicator).
+    pub bracket_width: f64,
+    /// Orthonormal commutator Frobenius norm `‖Xᵀ (F₁ P₁ S − S P₁ F₁) X‖_F`.
+    pub commutator_frob: f64,
+    /// Orthonormal commutator max abs `max |Xᵀ (F₁ P₁ S − S P₁ F₁) X|`.
+    pub commutator_max: f64,
+    /// Analytic leading-order orbital-rotation energy estimate `2 Σ_{a,i} |F_{ai}|² / (ε_a − ε_i)`.
+    pub pt2_estimate_eh: f64,
+    /// Orbitals and density obtained by diagonalising `F_pred`.
+    pub orbital_energies: Vec<f64>,
+    pub coefficients: Mat<f64>,
+    pub density: Mat<f64>,
+    /// Density `P₂` from diagonalising `F₁ = F(P₁)` (used in `E_H`).
+    pub density_next: Mat<f64>,
+    /// Exact Fock matrix `F₁ = F(P₁)`.
+    pub fock: Mat<f64>,
+    /// Wall-clock seconds for diagonalisation + 1 Fock build + diagnostics.
+    pub elapsed_seconds: f64,
+}
+
+/// Output of [`Rhf::run_bracket_gated`]: either accepted after 1 Fock build
+/// (`fell_back == false`) or refined to full SCF convergence from `P₁`.
+#[derive(Debug, Clone)]
+pub struct BracketGatedResult {
+    pub energy: f64,
+    pub fell_back: bool,
+    pub fock_builds: usize,
+    pub bracket: HarrisBracketResult,
+    pub scf: Option<RhfResult>,
+    pub total_seconds: f64,
 }
 
 impl RhfResult {
@@ -408,6 +509,107 @@ impl Rhf {
         let p1 = self.density(&self.diagonalize(&f0, x).1);
         let e = dot(&p1, &f0) - 0.5 * dot(p0, &g0) + self.nuclear_energy();
         (e, p1)
+    }
+
+    /// Single-pass variational + Harris–Foulkes evaluation from a predicted Fock matrix
+    /// `f_pred` using **1 exact Fock build** `F₁ = F(P₁)`.
+    ///
+    /// Diagonalises `f_pred` in the orthonormal basis `x` to obtain idempotent density `P₁`,
+    /// builds `F₁ = H + J(P₁) − ½ K(P₁)`, and returns the variational upper bound `E_var`,
+    /// Harris–Foulkes energy `E_H`, midpoint `½(E_var + E_H)`, bracket width `W = E_var − E_H`,
+    /// orthonormal commutator norm `‖Xᵀ(F₁P₁S − SP₁F₁)X‖_F`, and analytic PT2 estimate.
+    pub fn harris_bracket(&self, f_pred: &Mat<f64>, x: &Mat<f64>) -> HarrisBracketResult {
+        let t0 = Instant::now();
+        let h = &self.integrals.core_hamiltonian;
+        let s = &self.integrals.overlap;
+        let e_nuc = self.nuclear_energy();
+
+        let (eps1, c1) = self.diagonalize(f_pred, x);
+        let p1 = self.density(&c1);
+        let f1 = self.fock(&p1);
+        let energy_var = 0.5 * dot(&p1, &(h + &f1)) + e_nuc;
+
+        let (_, c2) = self.diagonalize(&f1, x);
+        let p2 = self.density(&c2);
+        let energy_harris = energy_var + dot(&(&p2 - &p1), &f1);
+        let energy_mid = 0.5 * (energy_var + energy_harris);
+        let bracket_width = energy_var - energy_harris;
+
+        let fps = &f1 * &p1 * s;
+        let comm = x.transpose() * (&fps - fps.transpose()) * x;
+        let commutator_frob = dot(&comm, &comm).sqrt();
+        let commutator_max = max_abs(&comm);
+
+        let n_occ = self.n_occupied;
+        let n_mo = eps1.len();
+        let mut pt2_estimate_eh = 0.0;
+        if n_mo > n_occ {
+            let c_occ = c1.subcols(0, n_occ);
+            let c_vir = c1.subcols(n_occ, n_mo - n_occ);
+            let f_vo = c_vir.transpose() * &f1 * c_occ;
+            for a in 0..(n_mo - n_occ) {
+                for i in 0..n_occ {
+                    let denom = (eps1[n_occ + a] - eps1[i]).max(0.02);
+                    let v = f_vo[(a, i)];
+                    pt2_estimate_eh += 2.0 * v * v / denom;
+                }
+            }
+        }
+
+        HarrisBracketResult {
+            energy_var,
+            energy_harris,
+            energy_mid,
+            bracket_width,
+            commutator_frob,
+            commutator_max,
+            pt2_estimate_eh,
+            orbital_energies: eps1,
+            coefficients: c1,
+            density: p1,
+            density_next: p2,
+            fock: f1,
+            elapsed_seconds: t0.elapsed().as_secs_f64(),
+        }
+    }
+
+    /// Zero-ensemble self-verifying SCF: evaluate [`Rhf::harris_bracket`] on `f_pred` (1 Fock
+    /// build) and accept `energy_mid` immediately if `|bracket_width| <= max_bracket_eh` and
+    /// `commutator_frob <= max_comm_frob`; otherwise fall back to full SCF warm-started from `P₁`.
+    pub fn run_bracket_gated(
+        &self,
+        f_pred: &Mat<f64>,
+        max_bracket_eh: f64,
+        max_comm_frob: f64,
+        opts: &ScfOptions,
+    ) -> Result<BracketGatedResult> {
+        let t0 = Instant::now();
+        let x = self.orthogonalizer(opts.lindep_threshold);
+        let bracket = self.harris_bracket(f_pred, &x);
+        if bracket.bracket_width.abs() <= max_bracket_eh && bracket.commutator_frob <= max_comm_frob
+        {
+            return Ok(BracketGatedResult {
+                energy: bracket.energy_mid,
+                fell_back: false,
+                fock_builds: 1,
+                bracket,
+                scf: None,
+                total_seconds: t0.elapsed().as_secs_f64(),
+            });
+        }
+        let mut warm_opts = opts.clone();
+        warm_opts.guess = InitialGuess::Density(bracket.density.clone());
+        let scf = self.run(&warm_opts)?;
+        let fock_builds = 1 + scf.iterations.len();
+        let energy = scf.energy;
+        Ok(BracketGatedResult {
+            energy,
+            fell_back: true,
+            fock_builds,
+            bracket,
+            scf: Some(scf),
+            total_seconds: t0.elapsed().as_secs_f64(),
+        })
     }
 
     /// F = H + J(P) − ½ K(P).
