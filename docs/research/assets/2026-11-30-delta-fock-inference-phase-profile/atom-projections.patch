@@ -1,0 +1,75 @@
+--- a/src/delta_fock.rs
++++ b/src/delta_fock.rs
+@@ -113,6 +113,36 @@
+         }
+     }
+ 
++    fn partial(
++        &self,
++        offset: usize,
++        x: &[f32],
++        left: &[f32],
++        right: &[f32],
++        bias: bool,
++    ) -> Vec<f32> {
++        let mut out = vec![0.0; self.out_dim];
++        for (tile, dst) in out.chunks_mut(OUTPUT_TILE).enumerate() {
++            let mut acc = if bias {
++                self.bias[tile]
++            } else {
++                [0.0; OUTPUT_TILE]
++            };
++            if !left.is_empty() {
++                for (lane, _) in dst.iter().enumerate() {
++                    acc[lane] += left[tile * OUTPUT_TILE + lane] + right[tile * OUTPUT_TILE + lane];
++                }
++            }
++            let start = tile * self.in_dim + offset;
++            for (&v, w) in x.iter().zip(&self.weight[start..start + x.len()]) {
++                for k in 0..OUTPUT_TILE {
++                    acc[k] += v * w[k];
++                }
++            }
++            dst.copy_from_slice(&acc[..dst.len()]);
++        }
++        out
++    }
+     fn forward_vec(&self, x: &[f32]) -> Vec<f32> {
+         let mut out = vec![0.0f32; self.out_dim];
+         self.forward(x, &mut out);
+@@ -1343,15 +1373,20 @@
+             .map(|e| (e.src, e.dst, z[e.src], z[e.dst]))
+             .collect();
+ 
++        let left: Vec<_> = s
++            .iter()
++            .map(|si| self.edge_mlp_0.partial(0, si, &[], &[], true))
++            .collect();
++        let right: Vec<_> = s
++            .iter()
++            .map(|si| self.edge_mlp_0.partial(h_dim, si, &[], &[], false))
++            .collect();
+         let eval_dir =
+             |i1: usize, i2: usize, u_dir: [f32; 3], rbf_ab: &[f32], head: &BlockHead| -> Vec<f32> {
+                 let v1 = &va_all[i1];
+                 let v2 = &vb_all[i2];
+                 let q_pair = [q_node[i1][0], q_node[i1][1], q_node[i2][0], q_node[i2][1]];
+-                let mut feats =
+-                    Vec::with_capacity(2 * h_dim + self.config.n_rbf + 3 * vh + N_EDGE_PHYS);
+-                feats.extend_from_slice(&s[i1]);
+-                feats.extend_from_slice(&s[i2]);
++                let mut feats = Vec::with_capacity(self.config.n_rbf + 3 * vh + N_EDGE_PHYS);
+                 feats.extend_from_slice(rbf_ab);
+                 for k in 0..vh {
+                     feats.push(v1[k][0] * u_dir[0] + v1[k][1] * u_dir[1] + v1[k][2] * u_dir[2]);
+@@ -1367,7 +1402,9 @@
+                         self.extract_pair_phys(z, &ao_off, i1, i2, f_base.unwrap(), s_mat.unwrap());
+                     feats.extend_from_slice(&ep);
+                 }
+-                let mut e0 = self.edge_mlp_0.forward_vec(&feats);
++                let mut e0 =
++                    self.edge_mlp_0
++                        .partial(2 * h_dim, &feats, &left[i1], &right[i2], false);
+                 for x in &mut e0 {
+                     *x = silu(*x);
+                 }

@@ -1,0 +1,134 @@
+--- a/src/delta_fock.rs
++++ b/src/delta_fock.rs
+@@ -1083,6 +1083,13 @@
+         f_base: Option<&Mat<f64>>,
+         s_mat: Option<&Mat<f64>>,
+     ) -> Result<Mat<f64>> {
++        let mut tick = std::time::Instant::now();
++        let mut times = std::collections::BTreeMap::new();
++        let mut mark = |phase| {
++            let now = std::time::Instant::now();
++            *times.entry(phase).or_insert(0u64) += (now - tick).as_nanos() as u64;
++            tick = now;
++        };
+         let n = z.len();
+         if pos_bohr.len() != n {
+             bail!("z and pos_bohr length mismatch ({n} vs {})", pos_bohr.len());
+@@ -1143,6 +1150,7 @@
+             }
+         }
+ 
++        mark("graph");
+         // Initial scalar and vector states
+         let mut s = vec![vec![0.0f32; h_dim]; n];
+         let mut v = vec![vec![[0.0f32; 3]; h_dim]; n];
+@@ -1179,6 +1187,7 @@
+             node_q_phys = Some(nq);
+         }
+ 
++        mark("initial_state");
+         // PaiNN message-passing layers
+         for layer in &self.layers {
+             // Precompute msg_node(s[i]) once per atom
+@@ -1193,6 +1202,7 @@
+                 })
+                 .collect();
+ 
++            mark("message_nodes");
+             let mut ds = vec![vec![0.0f32; h_dim]; n];
+             let mut dv = vec![vec![[0.0f32; 3]; h_dim]; n];
+             let mut rbf_proj = vec![0.0f32; 3 * h_dim];
+@@ -1214,6 +1224,7 @@
+                 }
+             }
+ 
++            mark("message_edges");
+             let mut u_buf = vec![[0.0f32; 3]; h_dim];
+             let mut w_buf = vec![[0.0f32; 3]; h_dim];
+             let mut upd_in = vec![0.0f32; 2 * h_dim];
+@@ -1256,6 +1267,7 @@
+                     ln.apply_in_place(&mut s[i]);
+                 }
+             }
++            mark("atom_updates");
+         }
+ 
+         // Learned quadrupole tensors per atom
+@@ -1305,6 +1317,7 @@
+             }
+         }
+ 
++        mark("quadrupoles");
+         // Vector projections for heads
+         let vh = self.config.v_head;
+         let mut v_node_in: Vec<Vec<[f32; 3]>> = Vec::with_capacity(n);
+@@ -1326,6 +1339,7 @@
+             vb_all.push(vb);
+         }
+ 
++        mark("vector_heads");
+         // 1. On-site blocks (parallel across atoms)
+         let onsite_blks: Vec<(usize, usize, Vec<f32>)> = (0..n)
+             .into_par_iter()
+@@ -1336,6 +1350,7 @@
+             })
+             .collect();
+ 
++        mark("onsite");
+         // 2. Off-site blocks within cutoff (parallel across unordered pairs i < j)
+         let pair_jobs: Vec<_> = edges
+             .iter()
+@@ -1412,6 +1427,7 @@
+             })
+             .collect();
+ 
++        mark("offsite");
+         // Assemble full symmetric AO matrix
+         let mut out = Mat::<f64>::zeros(n_ao, n_ao);
+         for (o0, sz, blk) in onsite_blks {
+@@ -1430,6 +1446,11 @@
+                 }
+             }
+         }
++        mark("assembly");
++        eprintln!("{}", serde_json::json!({
++            "ao": n_ao, "atoms": n, "edges": edges.len(), "threads": rayon::current_num_threads(),
++            "phase_ns": times
++        }));
+         Ok(out)
+     }
+ }
+--- a/examples/07_delta_fock.rs
++++ b/examples/07_delta_fock.rs
+@@ -120,7 +120,7 @@
+ 
+             // Benchmark 1-thread Rust (median of 5 runs)
+             let mut t1s = Vec::new();
+-            for _ in 0..5 {
++            for _ in 0..32 {
+                 let dt = pool_1t.install(|| {
+                     let t0 = Instant::now();
+                     let _ = model
+@@ -131,11 +131,11 @@
+                 t1s.push(dt);
+             }
+             t1s.sort_by(|a, b| a.partial_cmp(b).unwrap());
+-            let rust_1t_ms = t1s[2];
++            let rust_1t_ms = t1s[16];
+ 
+             // Benchmark multi-thread Rust (median of 5 runs)
+             let mut tmts = Vec::new();
+-            for _ in 0..5 {
++            for _ in 0..32 {
+                 let t0 = Instant::now();
+                 let _ = model
+                     .predict(&case.z, &case.pos_bohr, Some(&fb), Some(&sm))
+@@ -143,7 +143,7 @@
+                 tmts.push(t0.elapsed().as_secs_f64() * 1e3);
+             }
+             tmts.sort_by(|a, b| a.partial_cmp(b).unwrap());
+-            let rust_mt_ms = tmts[2];
++            let rust_mt_ms = tmts[16];
+ 
+             let sp_1t = case.pytorch_ms / rust_1t_ms;
+             let sp_mt = case.pytorch_ms / rust_mt_ms;
