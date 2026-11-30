@@ -1,0 +1,450 @@
+{
+  "before": [
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 280043.0,
+        "phase_4t_ns": 287509.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 432071.5,
+        "phase_4t_ns": 419769.5
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 410904.5,
+        "phase_4t_ns": 394277.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 743433.5,
+        "phase_4t_ns": 742886.0
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 757424.0,
+        "phase_4t_ns": 637117.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 877846.5,
+        "phase_4t_ns": 715199.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 924476.5,
+        "phase_4t_ns": 849090.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 286559.0,
+        "phase_4t_ns": 292630.0
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 432684.5,
+        "phase_4t_ns": 422198.5
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 407543.0,
+        "phase_4t_ns": 396623.0
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 758075.5,
+        "phase_4t_ns": 749975.0
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 785202.5,
+        "phase_4t_ns": 779716.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 872173.5,
+        "phase_4t_ns": 777570.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 903404.0,
+        "phase_4t_ns": 825291.5
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 281680.5,
+        "phase_4t_ns": 286489.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 450319.0,
+        "phase_4t_ns": 431559.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 449992.0,
+        "phase_4t_ns": 420232.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 787962.0,
+        "phase_4t_ns": 677795.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 725532.0,
+        "phase_4t_ns": 696514.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 814106.0,
+        "phase_4t_ns": 857864.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 857596.5,
+        "phase_4t_ns": 876013.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 273097.5,
+        "phase_4t_ns": 280230.0
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 450676.0,
+        "phase_4t_ns": 451368.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 410694.0,
+        "phase_4t_ns": 401200.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 746524.5,
+        "phase_4t_ns": 731791.0
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 806108.0,
+        "phase_4t_ns": 811287.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 890507.0,
+        "phase_4t_ns": 910194.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 925353.5,
+        "phase_4t_ns": 925890.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 249311.5,
+        "phase_4t_ns": 246691.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 411352.0,
+        "phase_4t_ns": 395739.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 410747.0,
+        "phase_4t_ns": 361141.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 763851.0,
+        "phase_4t_ns": 681099.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 791020.5,
+        "phase_4t_ns": 707061.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 903213.0,
+        "phase_4t_ns": 788667.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 928481.0,
+        "phase_4t_ns": 827228.5
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 285481.5,
+        "phase_4t_ns": 280138.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 380752.5,
+        "phase_4t_ns": 378204.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 361218.0,
+        "phase_4t_ns": 359460.0
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 684582.5,
+        "phase_4t_ns": 733587.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 693895.5,
+        "phase_4t_ns": 700199.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 803735.0,
+        "phase_4t_ns": 831376.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 839764.0,
+        "phase_4t_ns": 887576.5
+      }
+    ]
+  ],
+  "batched": [
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 171708.5,
+        "phase_4t_ns": 174917.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 261757.0,
+        "phase_4t_ns": 265179.5
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 250832.5,
+        "phase_4t_ns": 247806.0
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 459466.5,
+        "phase_4t_ns": 460931.0
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 488717.0,
+        "phase_4t_ns": 479031.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 543913.0,
+        "phase_4t_ns": 547299.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 566767.0,
+        "phase_4t_ns": 569008.5
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 189107.0,
+        "phase_4t_ns": 194720.0
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 291000.0,
+        "phase_4t_ns": 265071.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 277150.0,
+        "phase_4t_ns": 266718.0
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 496147.5,
+        "phase_4t_ns": 488415.0
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 521601.0,
+        "phase_4t_ns": 502673.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 596239.0,
+        "phase_4t_ns": 565840.0
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 620191.5,
+        "phase_4t_ns": 609465.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 182364.0,
+        "phase_4t_ns": 183990.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 306391.0,
+        "phase_4t_ns": 277305.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 288164.0,
+        "phase_4t_ns": 266275.0
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 524908.0,
+        "phase_4t_ns": 447222.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 539066.0,
+        "phase_4t_ns": 457909.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 612179.5,
+        "phase_4t_ns": 523205.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 637611.0,
+        "phase_4t_ns": 531209.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 176451.0,
+        "phase_4t_ns": 174645.0
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 259817.0,
+        "phase_4t_ns": 271461.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 246189.0,
+        "phase_4t_ns": 249122.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 469698.5,
+        "phase_4t_ns": 478902.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 497124.5,
+        "phase_4t_ns": 488462.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 557727.5,
+        "phase_4t_ns": 557967.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 569705.5,
+        "phase_4t_ns": 580700.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 175666.5,
+        "phase_4t_ns": 189799.5
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 282859.5,
+        "phase_4t_ns": 259780.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 259932.0,
+        "phase_4t_ns": 244626.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 494046.0,
+        "phase_4t_ns": 429421.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 509757.5,
+        "phase_4t_ns": 442440.5
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 582038.5,
+        "phase_4t_ns": 520043.0
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 598552.5,
+        "phase_4t_ns": 522553.0
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "phase_1t_ns": 279445.0,
+        "phase_4t_ns": 175294.0
+      },
+      {
+        "name": "benzene",
+        "phase_1t_ns": 283363.5,
+        "phase_4t_ns": 270791.0
+      },
+      {
+        "name": "uracil",
+        "phase_1t_ns": 252932.5,
+        "phase_4t_ns": 245075.5
+      },
+      {
+        "name": "paracetamol",
+        "phase_1t_ns": 476435.0,
+        "phase_4t_ns": 465781.5
+      },
+      {
+        "name": "aspirin",
+        "phase_1t_ns": 494919.0,
+        "phase_4t_ns": 484742.0
+      },
+      {
+        "name": "alanine_dipeptide",
+        "phase_1t_ns": 561578.0,
+        "phase_4t_ns": 523673.5
+      },
+      {
+        "name": "caffeine",
+        "phase_1t_ns": 573808.5,
+        "phase_4t_ns": 576574.0
+      }
+    ]
+  ]
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "dimethyl_ether",
+    "trial": 0,
+    "mode": "pyscf",
+    "seconds": 2.3781647270006943,
+    "energy_eh": -154.9090735815157,
+    "nao": 72,
+    "cycles": 11
+  },
+  {
+    "name": "dimethyl_ether",
+    "trial": 0,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.009740578003402334,
+    "seconds": 2.59738013799506,
+    "energy_eh": -154.90907358150503,
+    "nao": 72,
+    "cycles": 12
+  },
+  {
+    "name": "dimethyl_ether",
+    "trial": 0,
+    "mode": "one_fock",
+    "rust_bridge_s": 0.014519488002406433,
+    "seconds": 0.638303610998264,
+    "energy_eh": -154.90750113227574,
+    "nao": 72
+  },
+  {
+    "name": "benzene",
+    "trial": 0,
+    "mode": "pyscf",
+    "seconds": 4.016223864004132,
+    "energy_eh": -232.0843775444056,
+    "nao": 114,
+    "cycles": 9
+  },
+  {
+    "name": "benzene",
+    "trial": 0,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.036327071000414435,
+    "seconds": 4.894209227997635,
+    "energy_eh": -232.08437754439777,
+    "nao": 114,
+    "cycles": 11
+  },
+  {
+    "name": "benzene",
+    "trial": 0,
+    "mode": "one_fock",
+    "rust_bridge_s": 0.02202323600067757,
+    "seconds": 1.2835148949961876,
+    "energy_eh": -232.08070837494085,
+    "nao": 114
+  },
+  {
+    "name": "paracetamol",
+    "trial": 0,
+    "mode": "pyscf",
+    "seconds": 25.556763676999253,
+    "energy_eh": -515.1134443913677,
+    "nao": 199,
+    "cycles": 20
+  },
+  {
+    "name": "paracetamol",
+    "trial": 0,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.07537688199954573,
+    "seconds": 26.70094068999606,
+    "energy_eh": -515.1134443913595,
+    "nao": 199,
+    "cycles": 19
+  },
+  {
+    "name": "paracetamol",
+    "trial": 0,
+    "mode": "one_fock",
+    "rust_bridge_s": 0.07553739699505968,
+    "seconds": 5.313104025000939,
+    "energy_eh": -515.1045560352665,
+    "nao": 199
+  },
+  {
+    "name": "dimethyl_ether",
+    "trial": 1,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.019731626998691354,
+    "seconds": 3.0211403940047603,
+    "energy_eh": -154.90907358150463,
+    "nao": 72,
+    "cycles": 12
+  },
+  {
+    "name": "dimethyl_ether",
+    "trial": 1,
+    "mode": "one_fock",
+    "rust_bridge_s": 0.02067198499571532,
+    "seconds": 0.655991162006103,
+    "energy_eh": -154.90750113227605,
+    "nao": 72
+  },
+  {
+    "name": "dimethyl_ether",
+    "trial": 1,
+    "mode": "pyscf",
+    "seconds": 2.6785997730039526,
+    "energy_eh": -154.90907358151537,
+    "nao": 72,
+    "cycles": 11
+  },
+  {
+    "name": "benzene",
+    "trial": 1,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.04008120200160192,
+    "seconds": 5.725750670004345,
+    "energy_eh": -232.08437754439788,
+    "nao": 114,
+    "cycles": 11
+  },
+  {
+    "name": "benzene",
+    "trial": 1,
+    "mode": "one_fock",
+    "rust_bridge_s": 0.03903499800071586,
+    "seconds": 1.5209457029995974,
+    "energy_eh": -232.08070837493995,
+    "nao": 114
+  },
+  {
+    "name": "benzene",
+    "trial": 1,
+    "mode": "pyscf",
+    "seconds": 4.569028184996569,
+    "energy_eh": -232.08437754440573,
+    "nao": 114,
+    "cycles": 9
+  },
+  {
+    "name": "paracetamol",
+    "trial": 1,
+    "mode": "warm_scf",
+    "rust_bridge_s": 0.09722602400142932,
+    "seconds": 27.088152147000073,
+    "energy_eh": -515.1134443913604,
+    "nao": 199,
+    "cycles": 19
+  }
+]

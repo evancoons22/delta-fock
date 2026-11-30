@@ -123,3 +123,72 @@ fn rust_delta_fock_matches_pytorch_checkpoint() {
         check_parity(extra_model, extra_fix);
     }
 }
+
+#[test]
+fn disconnected_molecules_cross_an_edge_batch() {
+    let dir = Path::new("ml/results/delta_fock");
+    let model = DeltaFockModel::load(dir.join("delta_fock_b3lyp_motifs_dfjxc0.dfnet")).unwrap();
+    let fixture: ParityFile =
+        serde_json::from_slice(&std::fs::read(dir.join("parity_b3lyp_motifs_dme.json")).unwrap())
+            .unwrap();
+    let case = &fixture.cases[0];
+    // Three copies exceed one radial batch. Their separation makes each
+    // diagonal block an independent PyTorch reference.
+    let z = case.z.repeat(3);
+    let mut positions = Vec::new();
+    for copy in 0..3 {
+        positions.extend(
+            case.pos_bohr
+                .iter()
+                .map(|&[x, y, z]| [x + 32.0 * copy as f64, y, z]),
+        );
+    }
+    let block = case.df_ref.len();
+    let repeat_blocks = |values: &[Vec<f64>]| {
+        Mat::from_fn(3 * block, 3 * block, |i, j| {
+            if i / block == j / block {
+                values[i % block][j % block]
+            } else {
+                0.0
+            }
+        })
+    };
+    let result = model
+        .predict(
+            &z,
+            &positions,
+            Some(&repeat_blocks(&case.f_base)),
+            Some(&repeat_blocks(&case.s_mat)),
+        )
+        .unwrap();
+    let reference = repeat_blocks(&case.df_ref);
+    for j in 0..result.ncols() {
+        for i in 0..result.nrows() {
+            assert!((result[(i, j)] - reference[(i, j)]).abs() < 5e-5);
+        }
+    }
+}
+
+#[test]
+fn message_passing_without_neighbors_matches_isolated_atoms() {
+    let model =
+        DeltaFockModel::load("ml/results/delta_fock/delta_fock_b3lyp_motifs_dfjxc0.dfnet").unwrap();
+    let predict = |z: &[u8], pos: &[[f64; 3]]| {
+        let n = 5 * z.len(); // def2-SVP hydrogen
+        model
+            .predict(z, pos, Some(&Mat::zeros(n, n)), Some(&Mat::identity(n, n)))
+            .unwrap()
+    };
+    let atom = predict(&[1], &[[0.; 3]]);
+    let pair = predict(&[1, 1], &[[0.; 3], [20., 0., 0.]]);
+    for j in 0..pair.ncols() {
+        for i in 0..pair.nrows() {
+            let expected = if i / 5 == j / 5 {
+                atom[(i % 5, j % 5)]
+            } else {
+                0.
+            };
+            assert!((pair[(i, j)] - expected).abs() < 1e-6);
+        }
+    }
+}

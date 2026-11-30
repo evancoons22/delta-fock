@@ -1,0 +1,59 @@
+--- a/src/delta_fock.rs
++++ b/src/delta_fock.rs
+@@ -1143,6 +1143,11 @@
+             }
+         }
+ 
++        let mut incoming = vec![Vec::new(); n];
++        for (idx, e) in edges.iter().enumerate() {
++            incoming[e.dst].push(idx);
++        }
++
+         // Initial scalar and vector states
+         let mut s = vec![vec![0.0f32; h_dim]; n];
+         let mut v = vec![vec![[0.0f32; 3]; h_dim]; n];
+@@ -1195,24 +1200,26 @@
+ 
+             let mut ds = vec![vec![0.0f32; h_dim]; n];
+             let mut dv = vec![vec![[0.0f32; 3]; h_dim]; n];
+-            let mut rbf_proj = vec![0.0f32; 3 * h_dim];
+-
+-            for e in &edges {
+-                layer.msg_rbf.forward(&e.rbf, &mut rbf_proj);
+-                let ms = &msg_s[e.src];
+-                let vs = &v[e.src];
+-                let dsi = &mut ds[e.dst];
+-                let dvi = &mut dv[e.dst];
+-                for k in 0..h_dim {
+-                    let phi_s = ms[k] * rbf_proj[k];
+-                    let phi_vv = ms[h_dim + k] * rbf_proj[h_dim + k];
+-                    let phi_vs = ms[2 * h_dim + k] * rbf_proj[2 * h_dim + k];
+-                    dsi[k] += phi_s;
+-                    dvi[k][0] += phi_vv * vs[k][0] + phi_vs * e.u[0];
+-                    dvi[k][1] += phi_vv * vs[k][1] + phi_vs * e.u[1];
+-                    dvi[k][2] += phi_vv * vs[k][2] + phi_vs * e.u[2];
+-                }
+-            }
++            ds.par_iter_mut().zip(&mut dv).zip(&incoming).for_each_init(
++                || vec![0.0f32; 3 * h_dim],
++                |rbf_proj, ((dsi, dvi), neighbors)| {
++                    for &edge_idx in neighbors {
++                        let e = &edges[edge_idx];
++                        layer.msg_rbf.forward(&e.rbf, rbf_proj);
++                        let ms = &msg_s[e.src];
++                        let vs = &v[e.src];
++                        for k in 0..h_dim {
++                            let phi_s = ms[k] * rbf_proj[k];
++                            let phi_vv = ms[h_dim + k] * rbf_proj[h_dim + k];
++                            let phi_vs = ms[2 * h_dim + k] * rbf_proj[2 * h_dim + k];
++                            dsi[k] += phi_s;
++                            dvi[k][0] += phi_vv * vs[k][0] + phi_vs * e.u[0];
++                            dvi[k][1] += phi_vv * vs[k][1] + phi_vs * e.u[1];
++                            dvi[k][2] += phi_vv * vs[k][2] + phi_vs * e.u[2];
++                        }
++                    }
++                },
++            );
+ 
+             let mut u_buf = vec![[0.0f32; 3]; h_dim];
+             let mut w_buf = vec![[0.0f32; 3]; h_dim];

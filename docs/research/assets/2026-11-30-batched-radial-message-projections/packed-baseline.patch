@@ -1,0 +1,251 @@
+--- a/src/delta_fock.rs
++++ b/src/delta_fock.rs
+@@ -60,42 +60,56 @@
+     tensors: Vec<TensorDesc>,
+ }
+ 
++// One input value feeds a contiguous tile of independent output channels. Fixed
++// tile widths let LLVM vectorize without reassociating a dot product.
++const OUTPUT_TILE: usize = 16;
++
+ #[derive(Debug, Clone)]
+ struct Linear {
+     in_dim: usize,
+     out_dim: usize,
+-    weight: Vec<f32>, // [out_dim, in_dim] row-major
+-    bias: Option<Vec<f32>>,
++    weight: Vec<[f32; OUTPUT_TILE]>, // [output tile][input][output lane]
++    bias: Vec<[f32; OUTPUT_TILE]>,
+ }
+ 
+ impl Linear {
+-    #[inline]
++    fn from_rows(in_dim: usize, out_dim: usize, rows: &[f32], bias: Option<&[f32]>) -> Self {
++        let n_tiles = out_dim.div_ceil(OUTPUT_TILE);
++        let mut weight = vec![[0.0; OUTPUT_TILE]; n_tiles * in_dim];
++        let mut packed_bias = vec![[0.0; OUTPUT_TILE]; n_tiles];
++        for o in 0..out_dim {
++            let tile = o / OUTPUT_TILE;
++            let lane = o % OUTPUT_TILE;
++            for i in 0..in_dim {
++                weight[tile * in_dim + i][lane] = rows[o * in_dim + i];
++            }
++            if let Some(b) = bias {
++                packed_bias[tile][lane] = b[o];
++            }
++        }
++        Self {
++            in_dim,
++            out_dim,
++            weight,
++            bias: packed_bias,
++        }
++    }
++
+     fn forward(&self, x: &[f32], out: &mut [f32]) {
+         debug_assert_eq!(x.len(), self.in_dim);
+         debug_assert_eq!(out.len(), self.out_dim);
+-        match &self.bias {
+-            Some(b) => {
+-                for (o, (&bo, w_row)) in b
+-                    .iter()
+-                    .zip(self.weight.chunks_exact(self.in_dim))
+-                    .enumerate()
+-                {
+-                    let mut acc = bo;
+-                    for (&wi, &xi) in w_row.iter().zip(x) {
+-                        acc += wi * xi;
+-                    }
+-                    out[o] = acc;
+-                }
+-            }
+-            None => {
+-                for (o, w_row) in self.weight.chunks_exact(self.in_dim).enumerate() {
+-                    let mut acc = 0.0f32;
+-                    for (&wi, &xi) in w_row.iter().zip(x) {
+-                        acc += wi * xi;
+-                    }
+-                    out[o] = acc;
++        for ((dst, weights), &bias) in out
++            .chunks_mut(OUTPUT_TILE)
++            .zip(self.weight.chunks_exact(self.in_dim))
++            .zip(&self.bias)
++        {
++            let mut acc = bias;
++            for (&xi, w) in x.iter().zip(weights) {
++                for k in 0..OUTPUT_TILE {
++                    acc[k] += xi * w[k];
+                 }
+             }
++            dst.copy_from_slice(&acc[..dst.len()]);
+         }
+     }
+ 
+@@ -109,14 +123,21 @@
+     fn mix_vecs(&self, vecs: &[[f32; 3]], out: &mut [[f32; 3]]) {
+         debug_assert_eq!(vecs.len(), self.in_dim);
+         debug_assert_eq!(out.len(), self.out_dim);
+-        for (o, w_row) in self.weight.chunks_exact(self.in_dim).enumerate() {
+-            let mut acc = [0.0f32; 3];
+-            for (&w, v) in w_row.iter().zip(vecs) {
+-                acc[0] += w * v[0];
+-                acc[1] += w * v[1];
+-                acc[2] += w * v[2];
++        for (dst, weights) in out
++            .chunks_mut(OUTPUT_TILE)
++            .zip(self.weight.chunks_exact(self.in_dim))
++        {
++            let mut xyz = [[0.0; OUTPUT_TILE]; 3];
++            for (v, w) in vecs.iter().zip(weights) {
++                for axis in 0..3 {
++                    for k in 0..OUTPUT_TILE {
++                        xyz[axis][k] += v[axis] * w[k];
++                    }
++                }
++            }
++            for (k, v) in dst.iter_mut().enumerate() {
++                *v = [xyz[0][k], xyz[1][k], xyz[2][k]];
+             }
+-            out[o] = acc;
+         }
+     }
+ }
+@@ -674,16 +695,16 @@
+                 let (_, bd) = *tmap
+                     .get(&b_name)
+                     .ok_or_else(|| Error(format!("missing tensor {b_name}")))?;
+-                Some(bd.to_vec())
++                Some(bd)
+             } else {
+                 None
+             };
+-            Ok(Linear {
+-                out_dim: shape[0],
+-                in_dim: shape[1],
+-                weight: data.to_vec(),
+-                bias,
+-            })
++            if shape[0].checked_mul(shape[1]) != Some(data.len())
++                || bias.is_some_and(|b| b.len() != shape[0])
++            {
++                bail!("tensor dimensions disagree with payload for {prefix}");
++            }
++            Ok(Linear::from_rows(shape[1], shape[0], data, bias))
+         };
+ 
+         let get_ln = |prefix: &str| -> Result<LayerNorm> {
+@@ -1092,6 +1113,7 @@
+             rbf: Vec<f32>,
+         }
+         let mut edges: Vec<Edge> = Vec::new();
++        let mut phys_projection = vec![0.0; self.config.n_rbf];
+         for i in 0..n {
+             for j in 0..n {
+                 if i == j {
+@@ -1106,8 +1128,8 @@
+                     if let (Some(e_rbf), Some(fb), Some(sm)) = (&self.edge_phys_rbf, f_base, s_mat)
+                     {
+                         let ep = self.extract_pair_phys(z, &ao_off, i, j, fb, sm);
+-                        let add = e_rbf.forward_vec(&ep);
+-                        for (r, a) in rbf.iter_mut().zip(&add) {
++                        e_rbf.forward(&ep, &mut phys_projection);
++                        for (r, a) in rbf.iter_mut().zip(&phys_projection) {
+                             *r += *a;
+                         }
+                     }
+@@ -1195,6 +1217,9 @@
+             let mut u_buf = vec![[0.0f32; 3]; h_dim];
+             let mut w_buf = vec![[0.0f32; 3]; h_dim];
+             let mut upd_in = vec![0.0f32; 2 * h_dim];
++            let mut uw = vec![0.0f32; h_dim];
++            let mut h0 = vec![0.0; layer.upd_mlp_0.out_dim];
++            let mut a = vec![0.0; layer.upd_mlp_2.out_dim];
+             for i in 0..n {
+                 for k in 0..h_dim {
+                     s[i][k] += ds[i][k];
+@@ -1209,18 +1234,17 @@
+                 layer.vec_u.mix_vecs(&v[i], &mut u_buf);
+                 layer.vec_w.mix_vecs(&v[i], &mut w_buf);
+                 upd_in[..h_dim].copy_from_slice(&s[i]);
+-                let mut uw = vec![0.0f32; h_dim];
+                 for k in 0..h_dim {
+                     let w = w_buf[k];
+                     let u = u_buf[k];
+                     upd_in[h_dim + k] = (w[0] * w[0] + w[1] * w[1] + w[2] * w[2] + 1e-12f32).sqrt();
+                     uw[k] = u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
+                 }
+-                let mut h0 = layer.upd_mlp_0.forward_vec(&upd_in);
++                layer.upd_mlp_0.forward(&upd_in, &mut h0);
+                 for x in &mut h0 {
+                     *x = silu(*x);
+                 }
+-                let a = layer.upd_mlp_2.forward_vec(&h0);
++                layer.upd_mlp_2.forward(&h0, &mut a);
+                 for k in 0..h_dim {
+                     s[i][k] += a[k] + a[h_dim + k] * uw[k];
+                     let avv = a[2 * h_dim + k];
+@@ -1313,21 +1337,11 @@
+             .collect();
+ 
+         // 2. Off-site blocks within cutoff (parallel across unordered pairs i < j)
+-        let mut pair_jobs: Vec<(usize, usize, u8, u8)> = Vec::new();
+-        for i in 0..n {
+-            for j in (i + 1)..n {
+-                let dx = (pos_bohr[j][0] - pos_bohr[i][0]) as f32;
+-                let dy = (pos_bohr[j][1] - pos_bohr[i][1]) as f32;
+-                let dz = (pos_bohr[j][2] - pos_bohr[i][2]) as f32;
+-                if (dx * dx + dy * dy + dz * dz).sqrt() < cutoff {
+-                    if z[i] <= z[j] {
+-                        pair_jobs.push((i, j, z[i], z[j]));
+-                    } else {
+-                        pair_jobs.push((j, i, z[j], z[i]));
+-                    }
+-                }
+-            }
+-        }
++        let pair_jobs: Vec<_> = edges
++            .iter()
++            .filter(|e| (z[e.src], e.src) < (z[e.dst], e.dst))
++            .map(|e| (e.src, e.dst, z[e.src], z[e.dst]))
++            .collect();
+ 
+         let eval_dir =
+             |i1: usize, i2: usize, u_dir: [f32; 3], rbf_ab: &[f32], head: &BlockHead| -> Vec<f32> {
+@@ -1419,3 +1433,37 @@
+         Ok(out)
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn packed_projections_match_row_major_dot_products() {
++        let in_dim = 7;
++        for out_dim in [1, OUTPUT_TILE - 1, OUTPUT_TILE, OUTPUT_TILE + 3] {
++            let rows: Vec<_> = (0..out_dim * in_dim)
++                .map(|i| ((i * 19 % 31) as f32 - 15.0) / 7.0)
++                .collect();
++            let bias: Vec<_> = (0..out_dim).map(|i| i as f32 / 9.0).collect();
++            let x: Vec<_> = (0..in_dim).map(|i| i as f32 / 3.0 - 1.0).collect();
++            let vecs: Vec<_> = x.iter().map(|&v| [v, 3.0 - v, v * v]).collect();
++            let layer = Linear::from_rows(in_dim, out_dim, &rows, Some(&bias));
++            let scalar = layer.forward_vec(&x);
++            let mut vectors = vec![[0.0; 3]; out_dim];
++            layer.mix_vecs(&vecs, &mut vectors);
++            for (o, row) in rows.chunks_exact(in_dim).enumerate() {
++                let mut expected_scalar = bias[o];
++                let mut expected_vec = [0.0; 3];
++                for i in 0..in_dim {
++                    expected_scalar += row[i] * x[i];
++                    for (axis, val) in expected_vec.iter_mut().enumerate() {
++                        *val += row[i] * vecs[i][axis];
++                    }
++                }
++                assert_eq!(scalar[o], expected_scalar);
++                assert_eq!(vectors[o], expected_vec);
++            }
++        }
++    }
++}

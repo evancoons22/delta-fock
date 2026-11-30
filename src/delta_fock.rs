@@ -14,7 +14,7 @@ use std::f32::consts::PI;
 use std::fs;
 use std::path::Path;
 
-use faer::Mat;
+use faer::{Accum, Mat, MatRef, Par, linalg::matmul::matmul};
 use rayon::prelude::*;
 use serde::Deserialize;
 
@@ -60,42 +60,56 @@ struct FileHeader {
     tensors: Vec<TensorDesc>,
 }
 
+// One input value feeds a contiguous tile of independent output channels. Fixed
+// tile widths let LLVM vectorize without reassociating a dot product.
+const OUTPUT_TILE: usize = 16;
+
 #[derive(Debug, Clone)]
 struct Linear {
     in_dim: usize,
     out_dim: usize,
-    weight: Vec<f32>, // [out_dim, in_dim] row-major
-    bias: Option<Vec<f32>>,
+    weight: Vec<[f32; OUTPUT_TILE]>, // [output tile][input][output lane]
+    bias: Vec<[f32; OUTPUT_TILE]>,
 }
 
 impl Linear {
-    #[inline]
+    fn from_rows(in_dim: usize, out_dim: usize, rows: &[f32], bias: Option<&[f32]>) -> Self {
+        let n_tiles = out_dim.div_ceil(OUTPUT_TILE);
+        let mut weight = vec![[0.0; OUTPUT_TILE]; n_tiles * in_dim];
+        let mut packed_bias = vec![[0.0; OUTPUT_TILE]; n_tiles];
+        for o in 0..out_dim {
+            let tile = o / OUTPUT_TILE;
+            let lane = o % OUTPUT_TILE;
+            for i in 0..in_dim {
+                weight[tile * in_dim + i][lane] = rows[o * in_dim + i];
+            }
+            if let Some(b) = bias {
+                packed_bias[tile][lane] = b[o];
+            }
+        }
+        Self {
+            in_dim,
+            out_dim,
+            weight,
+            bias: packed_bias,
+        }
+    }
+
     fn forward(&self, x: &[f32], out: &mut [f32]) {
         debug_assert_eq!(x.len(), self.in_dim);
         debug_assert_eq!(out.len(), self.out_dim);
-        match &self.bias {
-            Some(b) => {
-                for (o, (&bo, w_row)) in b
-                    .iter()
-                    .zip(self.weight.chunks_exact(self.in_dim))
-                    .enumerate()
-                {
-                    let mut acc = bo;
-                    for (&wi, &xi) in w_row.iter().zip(x) {
-                        acc += wi * xi;
-                    }
-                    out[o] = acc;
+        for ((dst, weights), &bias) in out
+            .chunks_mut(OUTPUT_TILE)
+            .zip(self.weight.chunks_exact(self.in_dim))
+            .zip(&self.bias)
+        {
+            let mut acc = bias;
+            for (&xi, w) in x.iter().zip(weights) {
+                for k in 0..OUTPUT_TILE {
+                    acc[k] += xi * w[k];
                 }
             }
-            None => {
-                for (o, w_row) in self.weight.chunks_exact(self.in_dim).enumerate() {
-                    let mut acc = 0.0f32;
-                    for (&wi, &xi) in w_row.iter().zip(x) {
-                        acc += wi * xi;
-                    }
-                    out[o] = acc;
-                }
-            }
+            dst.copy_from_slice(&acc[..dst.len()]);
         }
     }
 
@@ -109,14 +123,21 @@ impl Linear {
     fn mix_vecs(&self, vecs: &[[f32; 3]], out: &mut [[f32; 3]]) {
         debug_assert_eq!(vecs.len(), self.in_dim);
         debug_assert_eq!(out.len(), self.out_dim);
-        for (o, w_row) in self.weight.chunks_exact(self.in_dim).enumerate() {
-            let mut acc = [0.0f32; 3];
-            for (&w, v) in w_row.iter().zip(vecs) {
-                acc[0] += w * v[0];
-                acc[1] += w * v[1];
-                acc[2] += w * v[2];
+        for (dst, weights) in out
+            .chunks_mut(OUTPUT_TILE)
+            .zip(self.weight.chunks_exact(self.in_dim))
+        {
+            let mut xyz = [[0.0; OUTPUT_TILE]; 3];
+            for (v, w) in vecs.iter().zip(weights) {
+                for axis in 0..3 {
+                    for k in 0..OUTPUT_TILE {
+                        xyz[axis][k] += v[axis] * w[k];
+                    }
+                }
             }
-            out[o] = acc;
+            for (k, v) in dst.iter_mut().enumerate() {
+                *v = [xyz[0][k], xyz[1][k], xyz[2][k]];
+            }
         }
     }
 }
@@ -145,15 +166,51 @@ fn silu(x: f32) -> f32 {
     x / (1.0f32 + (-x).exp())
 }
 
+/// Column-major affine projection shared across a batch of atoms or edges.
+#[derive(Debug, Clone)]
+struct BatchedLinear {
+    weight: Mat<f32>,
+    bias: Vec<f32>,
+}
+
+impl BatchedLinear {
+    fn forward(&self, input: MatRef<'_, f32>) -> Mat<f32> {
+        let mut output = Mat::from_fn(self.bias.len(), input.ncols(), |i, _| self.bias[i]);
+        matmul(&mut output, Accum::Add, &self.weight, input, 1.0, Par::Seq);
+        output
+    }
+}
+
+#[derive(Debug, Clone)]
+struct BatchedMlp {
+    hidden: BatchedLinear,
+    output: BatchedLinear,
+}
+
+impl BatchedMlp {
+    fn forward(&self, input: MatRef<'_, f32>) -> Mat<f32> {
+        let mut hidden = self.hidden.forward(input);
+        for i in 0..hidden.ncols() {
+            for x in hidden.col_as_slice_mut(i) {
+                *x = silu(*x);
+            }
+        }
+        self.output.forward(hidden.as_ref())
+    }
+}
+
+struct Edge {
+    src: usize,
+    dst: usize,
+    u: [f32; 3],
+}
+
 #[derive(Debug, Clone)]
 struct PaiNNLayer {
-    msg_node_0: Linear,
-    msg_node_2: Linear,
-    msg_rbf: Linear,
-    vec_u: Linear,
-    vec_w: Linear,
-    upd_mlp_0: Linear,
-    upd_mlp_2: Linear,
+    msg_node: BatchedMlp,
+    msg_rbf: BatchedLinear,
+    vector_weight: Mat<f32>,
+    update: BatchedMlp,
     norm: Option<LayerNorm>,
 }
 
@@ -661,7 +718,7 @@ impl DeltaFockModel {
             );
         }
 
-        let get_linear = |prefix: &str, has_bias: bool| -> Result<Linear> {
+        let linear_params = |prefix: &str, has_bias: bool| {
             let w_name = format!("{prefix}.weight");
             let (shape, data) = *tmap
                 .get(&w_name)
@@ -674,15 +731,34 @@ impl DeltaFockModel {
                 let (_, bd) = *tmap
                     .get(&b_name)
                     .ok_or_else(|| Error(format!("missing tensor {b_name}")))?;
-                Some(bd.to_vec())
+                Some(bd)
             } else {
                 None
             };
-            Ok(Linear {
-                out_dim: shape[0],
-                in_dim: shape[1],
-                weight: data.to_vec(),
-                bias,
+            if shape[0].checked_mul(shape[1]) != Some(data.len())
+                || bias.is_some_and(|b| b.len() != shape[0])
+            {
+                bail!("tensor dimensions disagree with payload for {prefix}");
+            }
+            Ok((shape, data, bias))
+        };
+        let get_linear = |prefix: &str, has_bias: bool| -> Result<Linear> {
+            let (shape, data, bias) = linear_params(prefix, has_bias)?;
+            Ok(Linear::from_rows(shape[1], shape[0], data, bias))
+        };
+
+        let get_batched_linear = |prefix: &str| -> Result<BatchedLinear> {
+            let (shape, data, bias) = linear_params(prefix, true)?;
+            Ok(BatchedLinear {
+                weight: Mat::from_fn(shape[0], shape[1], |i, j| data[i * shape[1] + j]),
+                bias: bias.unwrap().to_vec(),
+            })
+        };
+
+        let get_batched_mlp = |prefix: &str| -> Result<BatchedMlp> {
+            Ok(BatchedMlp {
+                hidden: get_batched_linear(&format!("{prefix}.0"))?,
+                output: get_batched_linear(&format!("{prefix}.2"))?,
             })
         };
 
@@ -752,14 +828,26 @@ impl DeltaFockModel {
         let mut layers = Vec::with_capacity(cfg.n_layers);
         for l in 0..cfg.n_layers {
             let p = format!("layers.{l}");
+            let vector_weights = |name| -> Result<&[f32]> {
+                let (shape, weights, _) = linear_params(&format!("{p}.{name}"), false)?;
+                if shape != [cfg.hidden, cfg.hidden] {
+                    bail!("unexpected vector projection shape in {p}.{name}: {shape:?}");
+                }
+                Ok(weights)
+            };
+            let u = vector_weights("vec_u")?;
+            let w = vector_weights("vec_w")?;
             layers.push(PaiNNLayer {
-                msg_node_0: get_linear(&format!("{p}.msg_node.0"), true)?,
-                msg_node_2: get_linear(&format!("{p}.msg_node.2"), true)?,
-                msg_rbf: get_linear(&format!("{p}.msg_rbf"), true)?,
-                vec_u: get_linear(&format!("{p}.vec_u"), false)?,
-                vec_w: get_linear(&format!("{p}.vec_w"), false)?,
-                upd_mlp_0: get_linear(&format!("{p}.upd_mlp.0"), true)?,
-                upd_mlp_2: get_linear(&format!("{p}.upd_mlp.2"), true)?,
+                msg_node: get_batched_mlp(&format!("{p}.msg_node"))?,
+                msg_rbf: get_batched_linear(&format!("{p}.msg_rbf"))?,
+                vector_weight: Mat::from_fn(2 * cfg.hidden, cfg.hidden, |i, j| {
+                    if i < cfg.hidden {
+                        u[i * cfg.hidden + j]
+                    } else {
+                        w[(i - cfg.hidden) * cfg.hidden + j]
+                    }
+                }),
+                update: get_batched_mlp(&format!("{p}.upd_mlp"))?,
                 norm: if cfg.use_ln {
                     Some(get_ln(&format!("{p}.norm"))?)
                 } else {
@@ -835,18 +923,18 @@ impl DeltaFockModel {
     }
 
     #[inline]
-    fn eval_rbf(&self, d: f32) -> (Vec<f32>, f32) {
+    fn append_rbf(&self, d: f32, values: &mut Vec<f32>) -> f32 {
         let env = if d < self.config.cutoff {
             0.5 * ((PI * d.min(self.config.cutoff) / self.config.cutoff).cos() + 1.0)
         } else {
             0.0
         };
-        let rbf = self
-            .rbf_centers
-            .iter()
-            .map(|&c| (-self.rbf_gamma * (d - c) * (d - c)).exp() * env)
-            .collect();
-        (rbf, env)
+        values.extend(
+            self.rbf_centers
+                .iter()
+                .map(|&c| (-self.rbf_gamma * (d - c) * (d - c)).exp() * env),
+        );
+        env
     }
 
     #[allow(clippy::type_complexity)]
@@ -1050,6 +1138,114 @@ impl DeltaFockModel {
         ]
     }
 
+    #[allow(clippy::needless_range_loop)]
+    fn pass_messages(
+        &self,
+        edges: &[Edge],
+        radial_features: &[f32],
+        s: &mut [Vec<f32>],
+        v: &mut [Vec<[f32; 3]>],
+    ) {
+        let n = s.len();
+        let h_dim = self.config.hidden;
+        let radial =
+            MatRef::from_column_major_slice(radial_features, self.config.n_rbf, edges.len());
+        const EDGE_BATCH: usize = 128;
+        let mut vector_input = Mat::<f32>::zeros(h_dim, 3 * n);
+        let mut vector_output = Mat::<f32>::zeros(2 * h_dim, 3 * n);
+        for layer in &self.layers {
+            // Precompute msg_node(s[i]) once per atom
+            let node_input = Mat::from_fn(h_dim, n, |k, i| s[i][k]);
+            let msg_s = layer.msg_node.forward(node_input.as_ref());
+
+            let mut ds = vec![vec![0.0f32; h_dim]; n];
+            let mut dv = vec![vec![[0.0f32; 3]; h_dim]; n];
+            // Limit the filter scratch space while preserving edge reduction order.
+            for (batch, edges) in edges.chunks(EDGE_BATCH).enumerate() {
+                let filters = layer
+                    .msg_rbf
+                    .forward(radial.subcols(batch * EDGE_BATCH, edges.len()));
+                for (j, e) in edges.iter().enumerate() {
+                    let rbf_proj = filters.col_as_slice(j);
+                    let ms = msg_s.col_as_slice(e.src);
+                    let vs = &v[e.src];
+                    let dsi = &mut ds[e.dst];
+                    let dvi = &mut dv[e.dst];
+                    for k in 0..h_dim {
+                        let phi_s = ms[k] * rbf_proj[k];
+                        let phi_vv = ms[h_dim + k] * rbf_proj[h_dim + k];
+                        let phi_vs = ms[2 * h_dim + k] * rbf_proj[2 * h_dim + k];
+                        dsi[k] += phi_s;
+                        dvi[k][0] += phi_vv * vs[k][0] + phi_vs * e.u[0];
+                        dvi[k][1] += phi_vv * vs[k][1] + phi_vs * e.u[1];
+                        dvi[k][2] += phi_vv * vs[k][2] + phi_vs * e.u[2];
+                    }
+                }
+            }
+            for i in 0..n {
+                for k in 0..h_dim {
+                    s[i][k] += ds[i][k];
+                    v[i][k][0] += dv[i][k][0];
+                    v[i][k][1] += dv[i][k][1];
+                    v[i][k][2] += dv[i][k][2];
+                }
+                if let Some(ln) = &layer.norm {
+                    ln.apply_in_place(&mut s[i]);
+                }
+
+                for axis in 0..3 {
+                    let col = vector_input.col_as_slice_mut(3 * i + axis);
+                    for (dst, vec) in col.iter_mut().zip(&v[i]) {
+                        *dst = vec[axis];
+                    }
+                }
+            }
+            // U and W act on each Cartesian component independently. Stack
+            // the two weights and project all atoms in one multiplication.
+            matmul(
+                &mut vector_output,
+                Accum::Replace,
+                &layer.vector_weight,
+                &vector_input,
+                1.0,
+                Par::Seq,
+            );
+            let mut update = Mat::<f32>::zeros(2 * h_dim, n);
+            let mut dot_uw = Mat::<f32>::zeros(h_dim, n);
+            for i in 0..n {
+                let (ux, wx) = vector_output.col_as_slice(3 * i).split_at(h_dim);
+                let (uy, wy) = vector_output.col_as_slice(3 * i + 1).split_at(h_dim);
+                let (uz, wz) = vector_output.col_as_slice(3 * i + 2).split_at(h_dim);
+                let upd_in = update.col_as_slice_mut(i);
+                let uw = dot_uw.col_as_slice_mut(i);
+                upd_in[..h_dim].copy_from_slice(&s[i]);
+                for k in 0..h_dim {
+                    upd_in[h_dim + k] =
+                        (wx[k] * wx[k] + wy[k] * wy[k] + wz[k] * wz[k] + 1e-12f32).sqrt();
+                    uw[k] = ux[k] * wx[k] + uy[k] * wy[k] + uz[k] * wz[k];
+                }
+            }
+            let gates = layer.update.forward(update.as_ref());
+            for i in 0..n {
+                let a = gates.col_as_slice(i);
+                let uw = dot_uw.col_as_slice(i);
+                let ux = vector_output.col_as_slice(3 * i);
+                let uy = vector_output.col_as_slice(3 * i + 1);
+                let uz = vector_output.col_as_slice(3 * i + 2);
+                for k in 0..h_dim {
+                    s[i][k] += a[k] + a[h_dim + k] * uw[k];
+                    let avv = a[2 * h_dim + k];
+                    v[i][k][0] += avv * ux[k];
+                    v[i][k][1] += avv * uy[k];
+                    v[i][k][2] += avv * uz[k];
+                }
+                if let Some(ln) = &layer.norm {
+                    ln.apply_in_place(&mut s[i]);
+                }
+            }
+        }
+    }
+
     /// Predict the symmetric AO-basis correction $\Delta F$ (`n_ao × n_ao`).
     ///
     /// Coordinates `pos_bohr` are in atomic units (bohr). When `config.use_phys_in`
@@ -1085,13 +1281,9 @@ impl DeltaFockModel {
         let cutoff = self.config.cutoff;
 
         // Directed neighbor graph within cutoff
-        struct Edge {
-            src: usize,
-            dst: usize,
-            u: [f32; 3],
-            rbf: Vec<f32>,
-        }
+        let mut radial_features = Vec::new();
         let mut edges: Vec<Edge> = Vec::new();
+        let mut phys_projection = vec![0.0; self.config.n_rbf];
         for i in 0..n {
             for j in 0..n {
                 if i == j {
@@ -1102,12 +1294,13 @@ impl DeltaFockModel {
                 let dz = (pos_bohr[j][2] - pos_bohr[i][2]) as f32;
                 let d = (dx * dx + dy * dy + dz * dz).sqrt();
                 if d < cutoff {
-                    let (mut rbf, _) = self.eval_rbf(d);
+                    let offset = radial_features.len();
+                    self.append_rbf(d, &mut radial_features);
                     if let (Some(e_rbf), Some(fb), Some(sm)) = (&self.edge_phys_rbf, f_base, s_mat)
                     {
                         let ep = self.extract_pair_phys(z, &ao_off, i, j, fb, sm);
-                        let add = e_rbf.forward_vec(&ep);
-                        for (r, a) in rbf.iter_mut().zip(&add) {
+                        e_rbf.forward(&ep, &mut phys_projection);
+                        for (r, a) in radial_features[offset..].iter_mut().zip(&phys_projection) {
                             *r += *a;
                         }
                     }
@@ -1115,7 +1308,6 @@ impl DeltaFockModel {
                         src: i,
                         dst: j,
                         u: [dx / d, dy / d, dz / d],
-                        rbf,
                     });
                 }
             }
@@ -1157,82 +1349,7 @@ impl DeltaFockModel {
             node_q_phys = Some(nq);
         }
 
-        // PaiNN message-passing layers
-        for layer in &self.layers {
-            // Precompute msg_node(s[i]) once per atom
-            let msg_s: Vec<Vec<f32>> = s
-                .iter()
-                .map(|si| {
-                    let mut h0 = layer.msg_node_0.forward_vec(si);
-                    for x in &mut h0 {
-                        *x = silu(*x);
-                    }
-                    layer.msg_node_2.forward_vec(&h0)
-                })
-                .collect();
-
-            let mut ds = vec![vec![0.0f32; h_dim]; n];
-            let mut dv = vec![vec![[0.0f32; 3]; h_dim]; n];
-            let mut rbf_proj = vec![0.0f32; 3 * h_dim];
-
-            for e in &edges {
-                layer.msg_rbf.forward(&e.rbf, &mut rbf_proj);
-                let ms = &msg_s[e.src];
-                let vs = &v[e.src];
-                let dsi = &mut ds[e.dst];
-                let dvi = &mut dv[e.dst];
-                for k in 0..h_dim {
-                    let phi_s = ms[k] * rbf_proj[k];
-                    let phi_vv = ms[h_dim + k] * rbf_proj[h_dim + k];
-                    let phi_vs = ms[2 * h_dim + k] * rbf_proj[2 * h_dim + k];
-                    dsi[k] += phi_s;
-                    dvi[k][0] += phi_vv * vs[k][0] + phi_vs * e.u[0];
-                    dvi[k][1] += phi_vv * vs[k][1] + phi_vs * e.u[1];
-                    dvi[k][2] += phi_vv * vs[k][2] + phi_vs * e.u[2];
-                }
-            }
-
-            let mut u_buf = vec![[0.0f32; 3]; h_dim];
-            let mut w_buf = vec![[0.0f32; 3]; h_dim];
-            let mut upd_in = vec![0.0f32; 2 * h_dim];
-            for i in 0..n {
-                for k in 0..h_dim {
-                    s[i][k] += ds[i][k];
-                    v[i][k][0] += dv[i][k][0];
-                    v[i][k][1] += dv[i][k][1];
-                    v[i][k][2] += dv[i][k][2];
-                }
-                if let Some(ln) = &layer.norm {
-                    ln.apply_in_place(&mut s[i]);
-                }
-
-                layer.vec_u.mix_vecs(&v[i], &mut u_buf);
-                layer.vec_w.mix_vecs(&v[i], &mut w_buf);
-                upd_in[..h_dim].copy_from_slice(&s[i]);
-                let mut uw = vec![0.0f32; h_dim];
-                for k in 0..h_dim {
-                    let w = w_buf[k];
-                    let u = u_buf[k];
-                    upd_in[h_dim + k] = (w[0] * w[0] + w[1] * w[1] + w[2] * w[2] + 1e-12f32).sqrt();
-                    uw[k] = u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
-                }
-                let mut h0 = layer.upd_mlp_0.forward_vec(&upd_in);
-                for x in &mut h0 {
-                    *x = silu(*x);
-                }
-                let a = layer.upd_mlp_2.forward_vec(&h0);
-                for k in 0..h_dim {
-                    s[i][k] += a[k] + a[h_dim + k] * uw[k];
-                    let avv = a[2 * h_dim + k];
-                    v[i][k][0] += avv * u_buf[k][0];
-                    v[i][k][1] += avv * u_buf[k][1];
-                    v[i][k][2] += avv * u_buf[k][2];
-                }
-                if let Some(ln) = &layer.norm {
-                    ln.apply_in_place(&mut s[i]);
-                }
-            }
-        }
+        self.pass_messages(&edges, &radial_features, &mut s, &mut v);
 
         // Learned quadrupole tensors per atom
         let q_node_s: Vec<[f32; 4]> = s
@@ -1248,8 +1365,11 @@ impl DeltaFockModel {
             .collect();
         let mut q_node = vec![[[[0.0f32; 3]; 3]; 4]; n];
         let mut qr = [0.0f32; 4];
-        for e in &edges {
-            self.quad_rbf.forward(&e.rbf, &mut qr);
+        for (e, rbf) in edges
+            .iter()
+            .zip(radial_features.chunks_exact(self.config.n_rbf))
+        {
+            self.quad_rbf.forward(rbf, &mut qr);
             let qn = &q_node_s[e.src];
             for k in 0..4 {
                 let w = qn[k] * qr[k];
@@ -1313,21 +1433,11 @@ impl DeltaFockModel {
             .collect();
 
         // 2. Off-site blocks within cutoff (parallel across unordered pairs i < j)
-        let mut pair_jobs: Vec<(usize, usize, u8, u8)> = Vec::new();
-        for i in 0..n {
-            for j in (i + 1)..n {
-                let dx = (pos_bohr[j][0] - pos_bohr[i][0]) as f32;
-                let dy = (pos_bohr[j][1] - pos_bohr[i][1]) as f32;
-                let dz = (pos_bohr[j][2] - pos_bohr[i][2]) as f32;
-                if (dx * dx + dy * dy + dz * dz).sqrt() < cutoff {
-                    if z[i] <= z[j] {
-                        pair_jobs.push((i, j, z[i], z[j]));
-                    } else {
-                        pair_jobs.push((j, i, z[j], z[i]));
-                    }
-                }
-            }
-        }
+        let pair_jobs: Vec<_> = edges
+            .iter()
+            .filter(|e| (z[e.src], e.src) < (z[e.dst], e.dst))
+            .map(|e| (e.src, e.dst, z[e.src], z[e.dst]))
+            .collect();
 
         let eval_dir =
             |i1: usize, i2: usize, u_dir: [f32; 3], rbf_ab: &[f32], head: &BlockHead| -> Vec<f32> {
@@ -1376,7 +1486,8 @@ impl DeltaFockModel {
                 let dz = (pos_bohr[b][2] - pos_bohr[a][2]) as f32;
                 let d = (dx * dx + dy * dy + dz * dz).sqrt().max(1e-12f32);
                 let u_ab = [dx / d, dy / d, dz / d];
-                let (rbf_ab, env_ab) = self.eval_rbf(d);
+                let mut rbf_ab = Vec::with_capacity(self.config.n_rbf);
+                let env_ab = self.append_rbf(d, &mut rbf_ab);
                 let head = &self.offsite_heads[&(za, zb)];
                 let mut blk = eval_dir(a, b, u_ab, &rbf_ab, head);
                 if za == zb {
@@ -1417,5 +1528,39 @@ impl DeltaFockModel {
             }
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn packed_projections_match_row_major_dot_products() {
+        let in_dim = 7;
+        for out_dim in [1, OUTPUT_TILE - 1, OUTPUT_TILE, OUTPUT_TILE + 3] {
+            let rows: Vec<_> = (0..out_dim * in_dim)
+                .map(|i| ((i * 19 % 31) as f32 - 15.0) / 7.0)
+                .collect();
+            let bias: Vec<_> = (0..out_dim).map(|i| i as f32 / 9.0).collect();
+            let x: Vec<_> = (0..in_dim).map(|i| i as f32 / 3.0 - 1.0).collect();
+            let vecs: Vec<_> = x.iter().map(|&v| [v, 3.0 - v, v * v]).collect();
+            let layer = Linear::from_rows(in_dim, out_dim, &rows, Some(&bias));
+            let scalar = layer.forward_vec(&x);
+            let mut vectors = vec![[0.0; 3]; out_dim];
+            layer.mix_vecs(&vecs, &mut vectors);
+            for (o, row) in rows.chunks_exact(in_dim).enumerate() {
+                let mut expected_scalar = bias[o];
+                let mut expected_vec = [0.0; 3];
+                for i in 0..in_dim {
+                    expected_scalar += row[i] * x[i];
+                    for (axis, val) in expected_vec.iter_mut().enumerate() {
+                        *val += row[i] * vecs[i][axis];
+                    }
+                }
+                assert_eq!(scalar[o], expected_scalar);
+                assert_eq!(vectors[o], expected_vec);
+            }
+        }
     }
 }

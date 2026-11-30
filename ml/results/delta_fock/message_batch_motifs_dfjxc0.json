@@ -1,0 +1,618 @@
+{
+  "before": [
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.563997,
+        "rust_mt_ms": 0.508548,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.519831,
+        "rust_mt_ms": 1.023854,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.50549,
+        "rust_mt_ms": 1.022607,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 2.181626,
+        "rust_mt_ms": 1.475011,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 2.045671,
+        "rust_mt_ms": 1.404489,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.983229,
+        "rust_mt_ms": 1.6976120000000001,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.671212,
+        "rust_mt_ms": 1.836875,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.5632290000000001,
+        "rust_mt_ms": 0.533403,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.576921,
+        "rust_mt_ms": 1.03172,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.352347,
+        "rust_mt_ms": 0.959524,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 2.0582830000000003,
+        "rust_mt_ms": 1.492804,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.94538,
+        "rust_mt_ms": 1.5153619999999999,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 2.117056,
+        "rust_mt_ms": 1.593456,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.623756,
+        "rust_mt_ms": 1.859114,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.539797,
+        "rust_mt_ms": 0.468302,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.439813,
+        "rust_mt_ms": 1.01238,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.411648,
+        "rust_mt_ms": 0.97019,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 2.0701449999999997,
+        "rust_mt_ms": 1.393537,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.9595569999999998,
+        "rust_mt_ms": 1.3465440000000002,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.9961229999999999,
+        "rust_mt_ms": 1.398796,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.469875,
+        "rust_mt_ms": 1.632641,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.551636,
+        "rust_mt_ms": 0.49633,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.472548,
+        "rust_mt_ms": 1.080944,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.3917140000000001,
+        "rust_mt_ms": 1.037898,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.98963,
+        "rust_mt_ms": 1.496841,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.902611,
+        "rust_mt_ms": 1.388353,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.9413040000000001,
+        "rust_mt_ms": 1.477377,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.395108,
+        "rust_mt_ms": 1.717447,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.5392939999999999,
+        "rust_mt_ms": 0.513847,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.587691,
+        "rust_mt_ms": 1.157055,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.471883,
+        "rust_mt_ms": 1.050563,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 2.1607369999999997,
+        "rust_mt_ms": 1.45119,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 2.0458,
+        "rust_mt_ms": 1.3846450000000001,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 2.112952,
+        "rust_mt_ms": 1.404952,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.59961,
+        "rust_mt_ms": 1.621141,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.550126,
+        "rust_mt_ms": 0.50145,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.426565561721812e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.534174,
+        "rust_mt_ms": 1.068128,
+        "max_abs_diff_eh": 7.450580596923828e-08,
+        "rms_diff_eh": 2.3150378470365577e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.48074,
+        "rust_mt_ms": 0.9875299999999999,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.8854710568412666e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.891364,
+        "rust_mt_ms": 1.515221,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8660444260262797e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.8113380000000001,
+        "rust_mt_ms": 1.418288,
+        "max_abs_diff_eh": 8.940696717696373e-08,
+        "rms_diff_eh": 1.7233420104820451e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 2.0547959999999996,
+        "rust_mt_ms": 1.4406759999999998,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 1.7736691833912761e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.57299,
+        "rust_mt_ms": 1.684264,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.8753712090724254e-09
+      }
+    ]
+  ],
+  "batched": [
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.47432799999999997,
+        "rust_mt_ms": 0.434872,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.482631,
+        "rust_mt_ms": 0.938753,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.3269600000000001,
+        "rust_mt_ms": 0.886322,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.878896,
+        "rust_mt_ms": 1.2172960000000002,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.78614,
+        "rust_mt_ms": 1.225503,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.793219,
+        "rust_mt_ms": 1.2611020000000002,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.364306,
+        "rust_mt_ms": 1.465183,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.493163,
+        "rust_mt_ms": 0.43433099999999997,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.479403,
+        "rust_mt_ms": 1.048113,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.458733,
+        "rust_mt_ms": 0.987812,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.9704089999999999,
+        "rust_mt_ms": 1.351416,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.823439,
+        "rust_mt_ms": 1.32435,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.820475,
+        "rust_mt_ms": 1.373106,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.172743,
+        "rust_mt_ms": 1.519178,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.486757,
+        "rust_mt_ms": 0.421218,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.415794,
+        "rust_mt_ms": 0.9450959999999999,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.3273689999999998,
+        "rust_mt_ms": 0.86652,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.8338029999999998,
+        "rust_mt_ms": 1.19531,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.7724959999999998,
+        "rust_mt_ms": 1.186,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.728437,
+        "rust_mt_ms": 1.240107,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.204235,
+        "rust_mt_ms": 1.4505169999999998,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.456825,
+        "rust_mt_ms": 0.395948,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.2905760000000002,
+        "rust_mt_ms": 0.9060910000000001,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.16269,
+        "rust_mt_ms": 0.8336749999999999,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.701171,
+        "rust_mt_ms": 1.155453,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.637877,
+        "rust_mt_ms": 1.10509,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.641675,
+        "rust_mt_ms": 1.1558840000000001,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.216888,
+        "rust_mt_ms": 1.3830019999999998,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.448535,
+        "rust_mt_ms": 0.420801,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.364361,
+        "rust_mt_ms": 0.936189,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.24232,
+        "rust_mt_ms": 0.838947,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.804603,
+        "rust_mt_ms": 1.106258,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.705904,
+        "rust_mt_ms": 1.06582,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.5734569999999999,
+        "rust_mt_ms": 1.078444,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.148279,
+        "rust_mt_ms": 1.488781,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ],
+    [
+      {
+        "name": "dimethyl_ether",
+        "rust_1t_ms": 0.450223,
+        "rust_mt_ms": 0.421391,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 3.2268294030793386e-09
+      },
+      {
+        "name": "benzene",
+        "rust_1t_ms": 1.318163,
+        "rust_mt_ms": 0.9482130000000001,
+        "max_abs_diff_eh": 5.960464477539063e-08,
+        "rms_diff_eh": 2.34321899154369e-09
+      },
+      {
+        "name": "uracil",
+        "rust_1t_ms": 1.223819,
+        "rust_mt_ms": 0.845927,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 2.4230190499644162e-09
+      },
+      {
+        "name": "paracetamol",
+        "rust_1t_ms": 1.686063,
+        "rust_mt_ms": 1.132104,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.7076190040423304e-09
+      },
+      {
+        "name": "aspirin",
+        "rust_1t_ms": 1.5986150000000001,
+        "rust_mt_ms": 1.0664069999999999,
+        "max_abs_diff_eh": 1.4901161193847656e-07,
+        "rms_diff_eh": 2.0696978712890926e-09
+      },
+      {
+        "name": "alanine_dipeptide",
+        "rust_1t_ms": 1.594058,
+        "rust_mt_ms": 1.120287,
+        "max_abs_diff_eh": 1.1920928955078125e-07,
+        "rms_diff_eh": 1.8198858890600154e-09
+      },
+      {
+        "name": "caffeine",
+        "rust_1t_ms": 2.060761,
+        "rust_mt_ms": 1.334192,
+        "max_abs_diff_eh": 8.940696716308594e-08,
+        "rms_diff_eh": 1.6582092463858113e-09
+      }
+    ]
+  ]
+}
