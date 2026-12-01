@@ -2,7 +2,7 @@
 
 **Quantum chemistry from scratch in Rust** — a validated electronic-structure engine paired with an open research program on physics-anchored acceleration of quantum chemistry.
 
-- **Paper:** [Physics-Anchored Acceleration of Quantum Chemistry (PDF)](docs/paper/delta_fock_paper.pdf) ([LaTeX source](docs/paper/delta_fock_paper.tex))
+- **Paper:** [Physics-Anchored Acceleration of Quantum Chemistry (PDF)](https://evancoons22.github.io/delta-fock/docs/paper/delta_fock_paper.pdf) ([LaTeX source](docs/paper/delta_fock_paper.tex))
 - **Research summary:** [docs/RESEARCH_SUMMARY.md](docs/RESEARCH_SUMMARY.md) (full log in [docs/research/](docs/research/README.md))
 - **Code & theory walkthrough:** [docs/GUIDE.md](docs/GUIDE.md)
 
