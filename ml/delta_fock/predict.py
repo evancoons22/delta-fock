@@ -20,7 +20,7 @@ import torch
 from .equiv import DeltaFockNet
 
 
-@torch.no_grad()
+@torch.inference_mode()
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--ckpt", type=Path, required=True)
@@ -51,36 +51,50 @@ def main():
         "meta_json": np.array(json.dumps({**meta, "ckpt_config": cfg})),
     }
     test_entries = [e for e in meta["entries"] if e["split"] == "test"]
-    # Warm-up inference
-    i0 = test_entries[0]["idx"]
-    fb0 = torch.from_numpy(raw[f"{base_key}_{i0}"]).float() if base_key else torch.zeros_like(torch.from_numpy(raw[f"f_scf_{i0}"]).float())
-    sm0 = torch.from_numpy(raw[f"s_{i0}"]).float()
-    if net.use_phys_in:
-        _ = net(torch.from_numpy(raw[f"z_{i0}"]).long(), torch.from_numpy(raw[f"pos_{i0}"]).float(), fb0, sm0)
-    else:
-        _ = net(torch.from_numpy(raw[f"z_{i0}"]).long(), torch.from_numpy(raw[f"pos_{i0}"]).float())
-
     times = {}
-    for e in test_entries:
-        i = e["idx"]
-        z = torch.from_numpy(raw[f"z_{i}"]).long()
-        pos = torch.from_numpy(raw[f"pos_{i}"]).float()
-        f_base = raw[f"{base_key}_{i}"] if base_key else np.zeros_like(raw[f"f_scf_{i}"])
-        t0 = time.perf_counter()
+    if test_entries:
+        # Warm-up inference
+        i0 = test_entries[0]["idx"]
+        fb0 = torch.from_numpy(raw[f"{base_key}_{i0}"]).float() if base_key else torch.zeros_like(torch.from_numpy(raw[f"f_scf_{i0}"]).float())
+        sm0 = torch.from_numpy(raw[f"s_{i0}"]).float()
         if net.use_phys_in:
-            df = net(z, pos, torch.from_numpy(f_base).float(), torch.from_numpy(raw[f"s_{i}"]).float()).double().numpy()
+            _ = net(torch.from_numpy(raw[f"z_{i0}"]).long(), torch.from_numpy(raw[f"pos_{i0}"]).float(), fb0, sm0)
         else:
-            df = net(z, pos).double().numpy()
-        dt = time.perf_counter() - t0
-        f_pred = f_base + df
-        f_pred = 0.5 * (f_pred + f_pred.T)
-        save_dict[f"f_pred_{i}"] = f_pred
-        times[str(i)] = dt
+            _ = net(torch.from_numpy(raw[f"z_{i0}"]).long(), torch.from_numpy(raw[f"pos_{i0}"]).float())
+
+        # Group test entries by molecule (name + atomic numbers) so identical-topology
+        # geometries share one batched forward pass.
+        groups: dict[tuple[str, tuple[int, ...]], list[int]] = {}
+        for e in test_entries:
+            i = e["idx"]
+            key = (e.get("name", ""), tuple(int(x) for x in raw[f"z_{i}"].tolist()))
+            groups.setdefault(key, []).append(i)
+
+        for idxs in groups.values():
+            z = torch.from_numpy(raw[f"z_{idxs[0]}"]).long()
+            pos = torch.from_numpy(np.stack([raw[f"pos_{i}"] for i in idxs])).float()
+            f_bases = [
+                raw[f"{base_key}_{i}"] if base_key else np.zeros_like(raw[f"f_scf_{i}"])
+                for i in idxs
+            ]
+            t0 = time.perf_counter()
+            if net.use_phys_in:
+                fb = torch.from_numpy(np.stack(f_bases)).float()
+                sm = torch.from_numpy(np.stack([raw[f"s_{i}"] for i in idxs])).float()
+                df_batch = net(z, pos, fb, sm).double().numpy()
+            else:
+                df_batch = net(z, pos).double().numpy()
+            dt_per_geom = (time.perf_counter() - t0) / len(idxs)
+            for k, i in enumerate(idxs):
+                f_pred = f_bases[k] + df_batch[k]
+                f_pred = 0.5 * (f_pred + f_pred.T)
+                save_dict[f"f_pred_{i}"] = f_pred
+                times[str(i)] = dt_per_geom
 
     save_dict["infer_times_json"] = np.array(json.dumps(times))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(args.out, **save_dict)
-    mean_ms = 1e3 * float(np.mean(list(times.values())))
+    mean_ms = 1e3 * float(np.mean(list(times.values()))) if times else 0.0
     print(f"Predicted {len(test_entries)} test geometries -> {args.out} (mean inference {mean_ms:.2f} ms)")
 
 

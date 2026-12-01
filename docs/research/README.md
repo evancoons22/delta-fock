@@ -99,6 +99,7 @@ Copy [TEMPLATE.md](TEMPLATE.md). Every entry has these sections, in this order:
 
 | Date | Entry | Status | Finding in one line |
 |---|---|---|---|
+| 2026-12-01 | [Cross-stack performance audit and Tier 1 optimizations](2026-12-01-cross-stack-performance-audit-and-optimizations.md) | concluded | Tier 1 fixes gave 1091× faster `Rhf::clone` (`Arc<EriTensor>`), 2.3× faster `stability()`, 52–650× faster theozyme search, 11.7× faster `predict.py` inference, and 1.27× interleaved `x86-64-v3` `DeltaFockModel` speedup, with all 44 tests passing. |
 | 2026-11-30 | [Batched radial message projections](2026-11-30-batched-radial-message-projections.md) | concluded | Batched edge and atom projections reduced four-thread PaiNN time by 31.5–37.2% and full latency by 10.3–20.8% on seven molecules. |
 | 2026-11-30 | [DeltaFock inference phase profile](2026-11-30-delta-fock-inference-phase-profile.md) | concluded | Across seven molecules, PaiNN took 34–58% at four threads. Per-atom projection reuse cut single-thread latency by up to 8.4%. |
 | 2026-11-30 | [Rust inference matrix multiplication](2026-11-30-rust-inference-matrix-multiplication.md) | concluded | Packed projections cut dimethyl ether prediction from 1.725 to 0.558 ms on one thread and from 1.312 to 0.507 ms on four. |

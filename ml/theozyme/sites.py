@@ -28,6 +28,7 @@ measurements find in enzyme active sites.
 """
 
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 
@@ -71,7 +72,7 @@ class Sites:
         """All charge positions: inner points 0..S-1, outer points S..2S-1."""
         return np.concatenate([self.inner, self.outer])
 
-    @property
+    @cached_property
     def separation(self):
         d = self.inner[:, None] - self.inner[None]
         return np.linalg.norm(d, axis=-1)

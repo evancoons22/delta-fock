@@ -37,7 +37,7 @@ use faer::{Mat, MatRef, Side};
 use rayon::prelude::*;
 
 use crate::integrals::{EriTensor, nuclear_matrix};
-use crate::linalg::{dot, sym_eigen};
+use crate::linalg::{dot, sym_eigenvalues};
 use crate::molecule::distance;
 use crate::scf::{Rhf, RhfResult};
 use crate::{Result, bail};
@@ -118,23 +118,23 @@ impl OrbitalHessian {
         let c = &result.coefficients;
         let n_occ = result.n_occupied;
         let n_mo = c.ncols();
+        if n_mo <= n_occ {
+            bail!("no virtual orbitals: the orbital Hessian is empty");
+        }
+        let mo = MoEri::new(&rhf.integrals.eri, c)?;
+        Self::from_mo_eri(&mo, result, spin)
+    }
+
+    /// Build the orbital Hessian from a precomputed MO-basis ERI tensor.
+    pub fn from_mo_eri(mo: &MoEri, result: &RhfResult, spin: Spin) -> Result<Self> {
+        let c = &result.coefficients;
+        let n_occ = result.n_occupied;
+        let n_mo = c.ncols();
         let n_vir = n_mo - n_occ;
         if n_vir == 0 {
             bail!("no virtual orbitals: the orbital Hessian is empty");
         }
-        let mo = MoEri::new(&rhf.integrals.eri, c)?;
-        let eps = &result.orbital_energies;
-        let dim = n_occ * n_vir;
-        let coulomb = if spin == Spin::Singlet { 4.0 } else { 0.0 };
-        let matrix = Mat::from_fn(dim, dim, |x, y| {
-            let (a, i) = (x / n_occ + n_occ, x % n_occ);
-            let (b, j) = (y / n_occ + n_occ, y % n_occ);
-            let mut v = coulomb * mo.get(a, i, b, j) - mo.get(a, b, i, j) - mo.get(a, j, i, b);
-            if x == y {
-                v += eps[a] - eps[i];
-            }
-            v
-        });
+        let matrix = Self::build_matrix(mo, result, spin);
         Ok(Self {
             matrix,
             n_occ,
@@ -144,10 +144,40 @@ impl OrbitalHessian {
         })
     }
 
+    fn build_matrix(mo: &MoEri, result: &RhfResult, spin: Spin) -> Mat<f64> {
+        let n_occ = result.n_occupied;
+        let n_vir = result.coefficients.ncols() - n_occ;
+        let eps = &result.orbital_energies;
+        let dim = n_occ * n_vir;
+        let coulomb = if spin == Spin::Singlet { 4.0 } else { 0.0 };
+        let mut matrix = Mat::<f64>::zeros(dim, dim);
+        for va in 0..n_vir {
+            let a = va + n_occ;
+            for i in 0..n_occ {
+                let x = va * n_occ + i;
+                for vb in 0..=va {
+                    let b = vb + n_occ;
+                    let j_end = if vb == va { i + 1 } else { n_occ };
+                    for j in 0..j_end {
+                        let y = vb * n_occ + j;
+                        let mut v =
+                            coulomb * mo.get(a, i, b, j) - mo.get(a, b, i, j) - mo.get(a, j, i, b);
+                        if x == y {
+                            v += eps[a] - eps[i];
+                        }
+                        matrix[(x, y)] = v;
+                        matrix[(y, x)] = v;
+                    }
+                }
+            }
+        }
+        matrix
+    }
+
     /// Eigenvalues, ascending. A negative one means the SCF solution is a saddle point
     /// in orbital space: a lower-energy determinant exists nearby.
     pub fn eigenvalues(&self) -> Vec<f64> {
-        sym_eigen(&self.matrix).0
+        sym_eigenvalues(&self.matrix)
     }
 
     /// v_ai = (C_vᵀ V C_o)_ai for a one-electron operator V, as a column.
@@ -289,7 +319,38 @@ pub fn charge_response_with_densities(
 
 /// Lowest singlet (RHF → RHF) and triplet (RHF → UHF) orbital-Hessian eigenvalues.
 pub fn stability(rhf: &Rhf, result: &RhfResult) -> Result<(f64, f64)> {
-    let s = OrbitalHessian::new(rhf, result, Spin::Singlet)?.eigenvalues()[0];
-    let t = OrbitalHessian::new(rhf, result, Spin::Triplet)?.eigenvalues()[0];
+    let c = &result.coefficients;
+    let n_occ = result.n_occupied;
+    let n_vir = c.ncols().saturating_sub(n_occ);
+    if n_vir == 0 {
+        bail!("no virtual orbitals: the orbital Hessian is empty");
+    }
+    let mo = MoEri::new(&rhf.integrals.eri, c)?;
+    let eps = &result.orbital_energies;
+    let dim = n_occ * n_vir;
+    let mut singlet = Mat::<f64>::zeros(dim, dim);
+    let mut triplet = Mat::<f64>::zeros(dim, dim);
+    for va in 0..n_vir {
+        let a = va + n_occ;
+        for i in 0..n_occ {
+            let x = va * n_occ + i;
+            for vb in 0..=va {
+                let b = vb + n_occ;
+                let j_end = if vb == va { i + 1 } else { n_occ };
+                for j in 0..j_end {
+                    let y = vb * n_occ + j;
+                    let mut t_val = -mo.get(a, b, i, j) - mo.get(a, j, i, b);
+                    if x == y {
+                        t_val += eps[a] - eps[i];
+                    }
+                    let s_val = t_val + 4.0 * mo.get(a, i, b, j);
+                    triplet[(x, y)] = t_val;
+                    singlet[(x, y)] = s_val;
+                }
+            }
+        }
+    }
+    let s = sym_eigenvalues(&singlet)[0];
+    let t = sym_eigenvalues(&triplet)[0];
     Ok((s, t))
 }

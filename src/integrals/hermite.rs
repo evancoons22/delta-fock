@@ -142,51 +142,91 @@ impl HermiteR {
         let dim = l + 1;
         self.l = l;
         self.dim = dim;
-        self.work.clear();
-        self.work.resize(dim * dim * dim * dim, 0.0);
-        self.boys.resize(dim, 0.0);
+        let dim2 = dim * dim;
+        let dim3 = dim2 * dim;
+        let needed = dim3 * dim;
+        if self.work.len() < needed {
+            self.work.resize(needed, 0.0);
+        }
+        if self.boys.len() < dim {
+            self.boys.resize(dim, 0.0);
+        }
 
         let r2 = pc[0] * pc[0] + pc[1] * pc[1] + pc[2] * pc[2];
-        boys(l, p * r2, &mut self.boys);
+        boys(l, p * r2, &mut self.boys[..dim]);
         let mut factor = 1.0;
         for n in 0..=l {
-            let k = self.idx(n, 0, 0, 0);
-            self.work[k] = factor * self.boys[n];
+            self.work[n * dim3] = factor * self.boys[n];
             factor *= -2.0 * p;
         }
 
         // Fill R^n for decreasing n; R^n needs t+u+v ≤ L − n.
+        // Every entry read at (n + 1) was written in the prior n iteration (or the
+        // t = u = v = 0 base case), so unused entries outside the tetrahedron need
+        // never be zero-filled.
+        let [px, py, pz] = pc;
         for n in (0..l).rev() {
-            for t in 0..=l - n {
-                for u in 0..=l - n - t {
-                    for v in 0..=l - n - t - u {
-                        if t + u + v == 0 {
-                            continue;
-                        }
-                        let val = if t > 0 {
-                            let prev = if t > 1 {
-                                (t - 1) as f64 * self.work[self.idx(n + 1, t - 2, u, v)]
-                            } else {
-                                0.0
-                            };
-                            prev + pc[0] * self.work[self.idx(n + 1, t - 1, u, v)]
-                        } else if u > 0 {
-                            let prev = if u > 1 {
-                                (u - 1) as f64 * self.work[self.idx(n + 1, t, u - 2, v)]
-                            } else {
-                                0.0
-                            };
-                            prev + pc[1] * self.work[self.idx(n + 1, t, u - 1, v)]
-                        } else {
-                            let prev = if v > 1 {
-                                (v - 1) as f64 * self.work[self.idx(n + 1, t, u, v - 2)]
-                            } else {
-                                0.0
-                            };
-                            prev + pc[2] * self.work[self.idx(n + 1, t, u, v - 1)]
-                        };
-                        let k = self.idx(n, t, u, v);
-                        self.work[k] = val;
+            let max_s = l - n;
+            let cur_n = n * dim3;
+            let nxt_n = cur_n + dim3;
+            let (before_nxt, from_nxt) = self.work.split_at_mut(nxt_n);
+            let cur = &mut before_nxt[cur_n..nxt_n];
+            let nxt = &from_nxt[..dim3];
+
+            // t = 0, u = 0, v = 1..=max_s
+            cur[1] = pz * nxt[0];
+            for v in 2..=max_s {
+                cur[v] = (v - 1) as f64 * nxt[v - 2] + pz * nxt[v - 1];
+            }
+
+            // t = 0, u = 1..=max_s, v = 0..=max_s - u
+            for (dst, &n1) in cur[dim..dim + max_s].iter_mut().zip(&nxt[..max_s]) {
+                *dst = py * n1;
+            }
+            for u in 2..=max_s {
+                let f = (u - 1) as f64;
+                let len = max_s - u + 1;
+                let base_c = u * dim;
+                let base_n1 = (u - 1) * dim;
+                let base_n2 = (u - 2) * dim;
+                for ((dst, &n1), &n2) in cur[base_c..base_c + len]
+                    .iter_mut()
+                    .zip(&nxt[base_n1..base_n1 + len])
+                    .zip(&nxt[base_n2..base_n2 + len])
+                {
+                    *dst = f * n2 + py * n1;
+                }
+            }
+
+            // t = 1..=max_s, u = 0..=max_s - t, v = 0..=max_s - t - u
+            for u in 0..max_s {
+                let len = max_s - u;
+                let u_off = u * dim;
+                let base_c = dim2 + u_off;
+                for (dst, &n1) in cur[base_c..base_c + len]
+                    .iter_mut()
+                    .zip(&nxt[u_off..u_off + len])
+                {
+                    *dst = px * n1;
+                }
+            }
+            for t in 2..=max_s {
+                let f = (t - 1) as f64;
+                let cur_t = t * dim2;
+                let nxt_t1 = (t - 1) * dim2;
+                let nxt_t2 = (t - 2) * dim2;
+                for u in 0..=max_s - t {
+                    let len = max_s - t - u + 1;
+                    let u_off = u * dim;
+                    let base_c = cur_t + u_off;
+                    let base_n1 = nxt_t1 + u_off;
+                    let base_n2 = nxt_t2 + u_off;
+                    for ((dst, &n1), &n2) in cur[base_c..base_c + len]
+                        .iter_mut()
+                        .zip(&nxt[base_n1..base_n1 + len])
+                        .zip(&nxt[base_n2..base_n2 + len])
+                    {
+                        *dst = f * n2 + px * n1;
                     }
                 }
             }

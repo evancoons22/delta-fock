@@ -25,8 +25,8 @@ use faer::Mat;
 use crate::basis::BasisSet;
 use crate::gradient::{Gradient, max_component};
 use crate::hessian::{
-    add_restraint, align_to, harmonic_frequencies, internal_projector, numerical_hessian,
-    project_gradient,
+    add_restraint, align_to, harmonic_frequencies, internal_projector,
+    numerical_hessian_with_guess, project_gradient,
 };
 use crate::linalg::sym_eigen;
 use crate::molecule::Molecule;
@@ -208,7 +208,14 @@ pub fn optimize_saddle(
         Some(_) => bail!("initial Hessian must be 3N × 3N"),
         None => {
             evaluations += 2 * n;
-            numerical_hessian(&current.mol, basis, scf, charges, opts.hessian_step)?
+            numerical_hessian_with_guess(
+                &current.mol,
+                basis,
+                scf,
+                charges,
+                opts.hessian_step,
+                Some(&current.density),
+            )?
         }
     };
     let mut follow = opts.follow.clone();
@@ -274,11 +281,6 @@ pub fn optimize_saddle(
         if norm > trust {
             s.iter_mut().for_each(|x| *x *= trust / norm);
         }
-        let hs: Vec<f64> = (0..n)
-            .map(|i| (0..n).map(|j| hp[(i, j)] * s[j]).sum())
-            .collect();
-        let predicted = dotv(&g, &s) + 0.5 * dotv(&s, &hs);
-
         let mut geometry = displaced(&current.mol, &s);
         if !charges.is_empty() {
             // In a field, hold the frame exactly (see `align_to`).
@@ -289,6 +291,10 @@ pub fn optimize_saddle(
                 }
             }
         }
+        let hs: Vec<f64> = (0..n)
+            .map(|i| (0..n).map(|j| hp[(i, j)] * s[j]).sum())
+            .collect();
+        let predicted = dotv(&g, &s) + 0.5 * dotv(&s, &hs);
         let next = evaluate(&geometry, Some(&current.density))?;
         evaluations += 1;
         let actual = next.energy - current.energy;
@@ -322,7 +328,14 @@ pub fn optimize_saddle(
         current = next;
         if opts.recompute_hessian_every > 0 && step % opts.recompute_hessian_every == 0 {
             evaluations += 2 * n;
-            h = numerical_hessian(&current.mol, basis, scf, charges, opts.hessian_step)?;
+            h = numerical_hessian_with_guess(
+                &current.mol,
+                basis,
+                scf,
+                charges,
+                opts.hessian_step,
+                Some(&current.density),
+            )?;
         } else {
             bofill_update(&mut h, &s, &y);
         }
@@ -333,7 +346,14 @@ pub fn optimize_saddle(
 
     let (frequencies, reaction_mode) = if opts.final_hessian {
         evaluations += 2 * n;
-        h = numerical_hessian(&current.mol, basis, scf, charges, opts.hessian_step)?;
+        h = numerical_hessian_with_guess(
+            &current.mol,
+            basis,
+            scf,
+            charges,
+            opts.hessian_step,
+            Some(&current.density),
+        )?;
         let (f, modes) = harmonic_frequencies(&current.mol, &h);
         let rm = (f.first().copied().unwrap_or(0.0) < 0.0).then(|| modes[0].clone());
         (f, rm)
