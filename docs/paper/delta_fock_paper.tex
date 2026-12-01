@@ -1,7 +1,10 @@
 \documentclass[10pt,twocolumn]{article}
 
-\usepackage[margin=0.72in,top=0.8in,bottom=0.82in]{geometry}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=0.75in,top=0.75in,bottom=0.85in,footskip=0.4in]{geometry}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage[charter]{mathdesign}
+\usepackage[scaled=0.86]{beramono}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -10,38 +13,50 @@
 \usepackage{caption}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
-\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 
 % Colors & typography
-\definecolor{accent}{HTML}{0284C7}
-\definecolor{slate}{HTML}{334155}
+\definecolor{accent}{HTML}{0369A1}
+\definecolor{slate}{HTML}{1E293B}
 \definecolor{muted}{HTML}{64748B}
 
 \captionsetup{
   font=small,
   labelfont={bf,color=slate},
-  textfont={color=slate},
-  skip=5pt
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=false,
+  skip=6pt
 }
+\captionsetup[table]{skip=4pt}
 
-\titleformat{\section}{\large\bfseries\color{slate}}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\normalsize\bfseries\color{slate}}{\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{9pt plus 2pt minus 2pt}{4pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt plus 1pt}
+\titleformat{\section}{\raggedright\large\bfseries\color{slate}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\raggedright\normalsize\bfseries\color{slate}}{\thesubsection}{0.75em}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
 
-\setlength{\columnsep}{0.24in}
-\setlength{\parskip}{2.8pt}
-\setlength{\parindent}{1em}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\columnsep}{0.26in}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{2.5em}
+\raggedbottom
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\dbltextfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\setlist{leftmargin=1.3em,itemsep=2pt,topsep=3pt,parsep=0pt}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\footnotesize\color{muted}\textit{Physics-Anchored Acceleration of Quantum Chemistry in delta-fock}}
-\fancyhead[R]{\footnotesize\color{muted}\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{muted!35}\leaders\hrule height \headrulewidth\hfill}}
+% No header rule or running head: page number only, centered in the footer.
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\color{muted}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\pagestyle{plain}
 
 \newcommand{\Eh}{\,\mathrm{E_h}}
 \newcommand{\kcal}{\,\mathrm{kcal/mol}}
@@ -53,23 +68,29 @@
 % ---- Full-width Title & Abstract ----
 \twocolumn[{
 \begin{@twocolumnfalse}
-\vspace{-14pt}
-{\centering
-  {\LARGE\bfseries\color{slate} Physics-Anchored Acceleration of Quantum Chemistry:\\[3pt]
-  Equivariant $\Delta$-Hamiltonian Learning, Self-Verifying Harris--Foulkes Bracketing, and Native Rust Inference in \texttt{delta-fock}\par}
-  \vspace{7pt}
-  {\normalsize\color{slate} Evan Coons\par}
-  \vspace{2pt}
-  {\small\color{muted} \texttt{delta-fock} Research Report \quad$\cdot$\quad November 30, 2026 \quad$\cdot$\quad \href{https://github.com/evancoons22/delta-fock}{\texttt{github.com/evancoons22/delta-fock}}\par}
-}
-\vspace{9pt}
-
-\begin{quote}
-\small
-\noindent\textbf{Abstract.}
+\begin{center}
+  {\fontsize{19}{23}\selectfont\bfseries\color{slate}
+   Physics-Anchored Acceleration of Quantum Chemistry\par}
+  \vspace{6pt}
+  {\large\color{slate}
+   Equivariant $\Delta$-Hamiltonian Learning, Self-Verifying Harris--Foulkes\\
+   Bracketing, and Native Rust Inference in \texttt{delta-fock}\par}
+  \vspace{14pt}
+  {\normalsize Evan Coons\par}
+  \vspace{3pt}
+  {\small\color{muted} \texttt{delta-fock} Research Report \enspace$\cdot$\enspace November 30, 2026
+   \enspace$\cdot$\enspace \href{https://github.com/evancoons22/delta-fock}{\color{accent}github.com/evancoons22/delta-fock}\par}
+\end{center}
+\vspace{10pt}
+\begin{center}
+\begin{minipage}{0.84\textwidth}
+\small\linespread{1.08}\selectfont
+\setlength{\parindent}{0pt}
+{\bfseries\color{slate}Abstract}\par\vspace{3pt}
 Electronic structure calculations are bottlenecked by two coupled searches: finding the nuclear configuration (geometries and reaction pathways) and converging the self-consistent field (SCF) electronic state. Direct machine-learning (ML) surrogates promise order-of-magnitude speedups but routinely fail silently on unseen molecules, while warm-starting iterative SCF solvers saves only 1--2 cycles. We present a unified, physics-anchored framework implemented and validated in \texttt{delta-fock}, a from-scratch Rust quantum chemistry engine matching PySCF to $10^{-10}\Eh$. Across four investigations---nuclear geometry optimization, electrostatic active-site response, $\Delta$-Hamiltonian SCF acceleration, and pure-Rust ML inference---we demonstrate one governing principle: \emph{anchor on cheap physics, learn the local correction ($\Delta$), and verify with exact physical residuals}. On unseen 20--24 atom drug and peptide molecules in hybrid DFT (\texttt{B3LYP/def2-SVP}), an $O(3)$-equivariant \texttt{DeltaFockNet} (273k parameters) trained solely on $\le 12$-atom organics and anchored on a screened zero-exact-exchange Hamiltonian (\texttt{DF-JXC0}) reduces full 20--25 cycle SCF to a single exact Fock build. This achieves \textbf{11.7$\times$ aggregate cold-start wall-clock speedup} across four 20--24 atom molecules (\textbf{12.1$\times$--14.4$\times$} on direct-SCF targets, peaking at \textbf{14.4$\times$} on \texttt{caffeine}: $163.6\to 11.4\,\text{s}$; 4.5$\times$ on incore \texttt{paracetamol}) and \textbf{0.34$\kcal$ relative conformer MAE} ($\rho = 0.976$) on unseen alanine dipeptide conformers. Crucially, the variational upper bound $E_{\mathrm{SCF}} \le E_{\mathrm{var}}[P_1]$ paired with the Harris--Foulkes energy $E_H[P_1]$ brackets $E_{\mathrm{SCF}}$ ($E_H[P_1] \le E_{\mathrm{SCF}} \le E_{\mathrm{var}}[P_1]$) in \textbf{100\% of tested KS-DFT evaluations}, and its free bracket width $W = E_{\mathrm{var}} - E_H$ ($\rho = 0.981\text{--}0.993$ with true error) enables ensemble-free gating to \textbf{1.20--2.04$\kcal$ total-energy MAE} at \textbf{2.6$\times$--6.6$\times$ fewer Fock builds}. Finally, a zero-dependency pure-Rust inference engine (\texttt{src/delta\_fock.rs}) with tiled weight packing and batched PaiNN projections cuts neural latency to \textbf{0.42--1.46\,ms} (242$\times$--515$\times$ faster than PyTorch CPU, $\le 1.49\times 10^{-7}\Eh$ parity), reducing ML overhead to $<0.02\%$ of a single Fock build.
-\end{quote}
-\vspace{7pt}
+\end{minipage}
+\end{center}
+\vspace{16pt}
 \end{@twocolumnfalse}
 }]
 
@@ -78,7 +99,7 @@ Electronic structure calculations are bottlenecked by two coupled searches: find
 Every ab initio quantum chemistry workflow repeatedly solves two coupled optimization problems: locating stationary points on the nuclear potential energy surface (geometries, conformers, and transition states) and solving the nonlinear self-consistent field (SCF) equations for the electronic density at each geometry~\cite{szabo,pulay}. For hybrid density functional theory (DFT) and Hartree--Fock (HF), direct SCF scales as $N_{\mathrm{iter}} \times O(N_{\mathrm{AO}}^{3\text{--}4})$, where each cycle evaluates four-center electron repulsion integrals (ERIs) and exact exchange $K$.
 
 Two conventional acceleration strategies frequently disappoint in practice:
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+\begin{enumerate}
   \item \textbf{Black-box ML surrogates} struggle to compose known functional groups into larger unseen molecules and can fail silently---relaxing into unphysical or wrong stationary points without reliable uncertainty warnings.
   \item \textbf{Warm-starting iterative SCF} from a better guess density saves only 1--2 of 15--25 DIIS cycles~\cite{pulay}, because asymptotic convergence is governed by the fixed-point spectrum rather than the initial residual.
 \end{enumerate}
@@ -136,7 +157,7 @@ Consequently, the midpoint $E_{\mathrm{mid}} = \frac{1}{2}(E_{\mathrm{var}}[P_1]
 
 \subsection{Three Decisive Negative Findings}
 Systematic ablations (Figure~\ref{fig:scaling}b) established three physical requirements for Hamiltonian learning:
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+\begin{enumerate}
   \item \textbf{Unscreened anchors fail size transfer.} Predicting $F_{\mathrm{SCF}}$ directly ($15,662\kcal$ unseen V1 MAE) or subtracting $F_{\mathrm{GWH}}$ leaves an unscreened $-Z/r$ nuclear tail that grows with molecule size. Anchoring on a screened atomic density cancels $-Z/r$, making $\Delta F$ exponentially local ($\text{rms} < 6.5\times 10^{-4}\Eh$ beyond $6.5\bohr$).
   \item \textbf{AO-MSE and \texttt{oo+vo}-only losses suffer intruder states.} Optimizing AO matrix MSE reaches $0.0036\Eh$ RMSE yet explodes to $3,175\kcal$ V1 MAE because $S^{-1/2}$ ill-conditioning pushes a virtual eigenvalue below the HOMO; omitting the virtual--virtual block does the same on carbonyls ($1,349\kcal$). Pinning all three orthonormal MO blocks (\texttt{full\_mo}: \texttt{oo + vo + vv}) eliminates intruders completely (180$\times$ V1 reduction).
   \item \textbf{Pure density-fitted Coulomb (\texttt{DF-J0}) fails without local XC.} Dropping $V_{\mathrm{xc}}$ leaves a $-0.5\text{ to }-2.0\Eh$ on-site residual ($1,596.5\kcal$ base PT2 on caffeine; $1,583\kcal$ ML V1 MAE). Adding only a coarse level-0 local PBE XC grid completely resolves this failure.
@@ -161,11 +182,11 @@ We train exclusively on 32 small neutral H/C/N/O organics ($\le 12$ atoms: 21 ac
 
 \begin{table*}[t]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{5.5pt}
+\small
+\setlength{\tabcolsep}{4pt}
 \caption{Accuracy and Fock-build reduction on 36 unseen \texttt{B3LYP/def2-SVP} geometries (32-motif models; full SCF averages 17.1 cycles, 22.0 on the 4 large molecules) plus relative conformer MAE on 8 unseen \texttt{alanine\_dipeptide} conformers (12.01$\kcal$ span). All energies in $\kcal$; empirical bracket containment is 100\% across all entries.}
 \label{tab:accuracy}
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 Method & Fock\# & All-36 Mid & Large-4 Mid & $W>100$ (Red.) & $W>40$ (Red.) & Ala-dipep Rel ($\rho$) \\
 \midrule
@@ -174,8 +195,8 @@ Method & Fock\# & All-36 Mid & Large-4 Mid & $W>100$ (Red.) & $W>40$ (Red.) & Al
 \texttt{delta\_motifs\_minao} & 2.00 & \textbf{3.46} & \textbf{2.43} & 2.31 (\textbf{6.59$\times$}) & \textbf{1.20} (2.60$\times$) & 0.38 (\textbf{0.976}) \\
 \texttt{delta\_motifs\_dfjxc0} & \textbf{1.00} & 5.57 & 5.23 & \textbf{2.04} (4.35$\times$) & 1.86 (3.39$\times$) & \textbf{0.34} (\textbf{0.976}) \\
 \bottomrule
-\end{tabular}
-\par\vspace{2pt}{\footnotesize $^\dagger$Requires an additional converged \texttt{STO-3G} SCF.}
+\end{tabular*}
+\par\vspace{3pt}{\footnotesize\raggedright $^\dagger$Requires an additional converged \texttt{STO-3G} SCF.}
 \end{table*}
 
 Table~\ref{tab:accuracy} and Figure~\ref{fig:pareto} summarize the accuracy--speedup Pareto frontier. Adding the 8 small conjugated motifs cut \texttt{caffeine}'s bracket width by 40\% ($113.0 \to 68.3\kcal$) and its midpoint error to $0.80\kcal$ on \texttt{minao}, while halving $W > 40$ fallbacks on 1-Fock \texttt{DF-JXC0} ($12/36 \to 7/36$). Without gating, 1-Fock \texttt{DF-JXC0} achieves $5.57\kcal$ absolute total-energy MAE at 17.1$\times$ fewer exact Fock builds; enabling bracket gating dials total MAE smoothly down to \textbf{2.04$\kcal$} ($W > 100$, 4.35$\times$ fewer builds) or \textbf{1.20$\kcal$} ($W > 40$ on 2-Fock \texttt{minao}, 2.60$\times$ fewer builds).
@@ -205,7 +226,7 @@ When the bracket gate triggers fallback, we tested whether PySCF's second-order 
 \section{Pure-Rust Inference Engineering}
 
 To eliminate Python/PyTorch runtime overhead ($140\text{--}694\,\text{ms}$ on CPU), we implemented a zero-dependency pure-Rust \texttt{DeltaFockModel} in \texttt{src/delta\_fock.rs} loading compact $1.10\,\text{MB}$ binary checkpoints (\texttt{DFNET001}) using only \texttt{faer} and \texttt{rayon}. Four optimization stages delivered >2 orders of magnitude speedup (Figure~\ref{fig:rust}a):
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+\begin{enumerate}
   \item \textbf{Initial pure-Rust port:} $47.5\times\text{--}85.4\times$ faster than PyTorch CPU (\texttt{caffeine}: $694.25 \to 9.74\,\text{ms}$ on 8 threads; parity $\le 8.94\times 10^{-8}\Eh$).
   \item \textbf{16-output tiled weight packing \& buffer reuse:} Interleaving weights across 16 independent outputs at load time cut \texttt{dimethyl\_ether} from $1.725 \to 0.558\,\text{ms}$ (1T) and $1.312 \to 0.507\,\text{ms}$ (4T), and \texttt{caffeine} to $1.701\,\text{ms}$ (4T).
   \item \textbf{Phase profiling:} Instrumenting all stages across 7 molecules identified PaiNN message passing as 34--58\% of 4-thread time (51\% on caffeine, Figure~\ref{fig:rust}b), while naive destination-parallel loops gave inconsistent gains.
@@ -223,7 +244,7 @@ To eliminate Python/PyTorch runtime overhead ($140\text{--}694\,\text{ms}$ on CP
 
 \subsection{Why Speedup Grows with Molecule Size}
 Figure~\ref{fig:scaling}a illustrates the favorable asymptotic scaling of 1-Fock \texttt{DeltaFockNet}. Below $N_{\mathrm{AO}} = 200$, PySCF caches 4-center ERIs in RAM, moderating 1-Fock speedup to 3.1$\times$--4.8$\times$ (\texttt{dimethyl\_ether} 3.73$\times$, \texttt{benzene} 3.13$\times$, \texttt{paracetamol} 4.49$\times$). Above $N_{\mathrm{AO}} \ge 200$, direct SCF must recompute 4-center ERIs every cycle, and SCF iteration counts rise from $\sim 10$ to $20\text{--}25+$ (and $30+$ on larger conjugated systems). Meanwhile:
-\begin{itemize}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+\begin{itemize}
   \item \textbf{Rust ML inference} has a fixed $6.5\bohr$ cutoff and scales strictly as \textbf{$O(N_{\mathrm{atom}})$} ($0.42 \to 1.46\,\text{ms}$ from 9 to 24 atoms; tens of milliseconds even at 100--200 atoms).
   \item \textbf{\texttt{DF-JXC0} anchor} scales as $O(N_{\mathrm{AO}}^3)$ with a small prefactor (13.5\% of caffeine total time).
   \item \textbf{1 exact Fock build} is the sole remaining $O(N_{\mathrm{AO}}^{3\text{--}4})$ term.
@@ -232,7 +253,7 @@ Consequently, for 30--100+ atom molecules (or larger basis sets like \texttt{def
 
 \subsection{Physical Limits and Ranked Next Steps}
 Because $\Delta F$ decays exponentially beyond $6.5\bohr$, a model trained on $\le 12$-atom organics transfers cleanly to 24-atom drugs. Scaling reliably to 50--100+ atom biomolecules and broad chemical space requires addressing four concrete frontiers:
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=2pt]
+\begin{enumerate}
   \item \textbf{Size-normalized gating \& $W$-driven active learning:} Because local Fock errors accumulate roughly linearly with $N$, fixed thresholds ($W > 40\text{--}100\kcal$) should be normalized per electron ($W / N_{\mathrm{elec}}$) on large systems. Running 1-Fock \texttt{DF-JXC0} over fragment libraries and labeling only high-$W$ pockets directly closes motif gaps (ortho-aromatics, S/P/halogens, charged/open-shell species).
   \item \textbf{DF-approximate Hessian Newton fallback:} Using density-fitted \texttt{DF-JK} inside Newton's inner \texttt{gen\_response} micro-iterations while retaining exact B3LYP for 3--4 outer macro-builds could cut fallback wall clock 2$\times$--3$\times$.
   \item \textbf{1-Fock analytic forces and MD stability:} Evaluating Hellmann--Feynman + Pulay gradients on $P_1$, gated by the commutator norm, to test whether 1-Fock geometry optimization and Born--Oppenheimer MD remain stable.
@@ -242,7 +263,6 @@ Because $\Delta F$ decays exponentially beyond $6.5\bohr$, a model trained on $\
 \section{Conclusion}
 Across nuclear optimization, electrostatic response, and hybrid-DFT electronic structure, \texttt{delta-fock} demonstrates that the path to trustworthy, order-of-magnitude acceleration in quantum chemistry is neither black-box ML replacement nor warm-starting iterative solvers. Anchoring on cheap screened physics (\texttt{STO-3G}, CPHF, or \texttt{DF-JXC0}), learning local equivariant corrections with full MO-basis supervision, verifying every prediction with exact physical residuals ($E_H \le E_{\mathrm{SCF}} \le E_{\mathrm{var}}$), and compiling inference into pure Rust delivers \textbf{11.7$\times$--14.4$\times$ cold-start hybrid-DFT speedups}, \textbf{0.34$\kcal$ conformer accuracy}, \textbf{sub-2\,ms ML latency}, and \textbf{zero silent failures}. All code, checkpoints, and reproduction scripts are open-source at \href{https://github.com/evancoons22/delta-fock}{\texttt{github.com/evancoons22/delta-fock}}.
 
-\newpage
 \begin{thebibliography}{12}\footnotesize
 \setlength{\itemsep}{1pt}
 \bibitem{szabo} A.~Szabo and N.~S.~Ostlund, \textit{Modern Quantum Chemistry} (Dover, 1996).
