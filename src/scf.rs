@@ -19,6 +19,7 @@
 //! an error vector to extrapolate a better Fock matrix from previous iterations.
 
 use std::collections::VecDeque;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use faer::Mat;
@@ -43,7 +44,7 @@ pub struct Integrals {
     /// H = T + V (+ V_ext): the energy of one electron alone in the field of the
     /// nuclei and any external charges.
     pub core_hamiltonian: Mat<f64>,
-    pub eri: EriTensor,
+    pub eri: Arc<EriTensor>,
     /// Wall-clock seconds spent on (one-electron, two-electron) integrals.
     pub timings: (f64, f64),
 }
@@ -56,7 +57,7 @@ impl Integrals {
         let nuclear = nuclear_matrix(basis, &mol.point_charges());
         let core_hamiltonian = &kinetic + &nuclear;
         let t1 = Instant::now();
-        let eri = compute_eri(basis);
+        let eri = Arc::new(compute_eri(basis));
         let t2 = Instant::now();
         let n = basis.n_basis;
         Self {
@@ -404,6 +405,8 @@ pub struct Rhf {
     /// feel, as in QM/MM electrostatic embedding. They have no basis functions and
     /// do not interact with each other (that constant is left out of the energy).
     pub external_charges: Vec<(f64, [f64; 3])>,
+    /// Cached orthogonaliser `(lindep_threshold.to_bits(), X)`, shared across clones.
+    cached_x: OnceLock<(u64, Arc<Mat<f64>>)>,
 }
 
 impl Rhf {
@@ -426,6 +429,7 @@ impl Rhf {
             integrals: Integrals::compute(mol, basis),
             n_occupied: n_el / 2,
             external_charges: Vec::new(),
+            cached_x: OnceLock::new(),
         })
     }
 
@@ -485,7 +489,24 @@ impl Rhf {
 
     /// The orthogonaliser X (XᵀSX = 1) that `run` uses with default options.
     pub fn orthogonalizer(&self, lindep_threshold: f64) -> Mat<f64> {
-        orthogonalizer(&self.integrals.overlap, lindep_threshold)
+        (*self.orthogonalizer_cached(lindep_threshold)).clone()
+    }
+
+    /// Cached shared handle to X (XᵀSX = 1), avoiding repeated S eigensolves across
+    /// warm-started SCF calls and cloned workers.
+    fn orthogonalizer_cached(&self, lindep_threshold: f64) -> Arc<Mat<f64>> {
+        let bits = lindep_threshold.to_bits();
+        let (cached_bits, cached_x) = self.cached_x.get_or_init(|| {
+            (
+                bits,
+                Arc::new(orthogonalizer(&self.integrals.overlap, lindep_threshold)),
+            )
+        });
+        if *cached_bits == bits {
+            Arc::clone(cached_x)
+        } else {
+            Arc::new(orthogonalizer(&self.integrals.overlap, lindep_threshold))
+        }
     }
 
     /// RHF energy functional E[P] = ½ Tr[P(H + F(P))] + E_nn for any density P.
@@ -584,7 +605,7 @@ impl Rhf {
         opts: &ScfOptions,
     ) -> Result<BracketGatedResult> {
         let t0 = Instant::now();
-        let x = self.orthogonalizer(opts.lindep_threshold);
+        let x = self.orthogonalizer_cached(opts.lindep_threshold);
         let bracket = self.harris_bracket(f_pred, &x);
         if bracket.bracket_width.abs() <= max_bracket_eh && bracket.commutator_frob <= max_comm_frob
         {
@@ -614,8 +635,18 @@ impl Rhf {
 
     /// F = H + J(P) − ½ K(P).
     pub fn fock(&self, p: &Mat<f64>) -> Mat<f64> {
-        let (j, k) = build_jk(&self.integrals.eri, p);
-        &self.integrals.core_hamiltonian + j - 0.5 * k
+        let (j, mut k) = build_jk(&self.integrals.eri, p);
+        let h = &self.integrals.core_hamiltonian;
+        let n = h.nrows();
+        for col in 0..n {
+            let hc = h.col_as_slice(col);
+            let jc = j.col_as_slice(col);
+            let kc = k.col_as_slice_mut(col);
+            for i in 0..n {
+                kc[i] = hc[i] + jc[i] - 0.5 * kc[i];
+            }
+        }
+        k
     }
 
     pub fn run(&self, opts: &ScfOptions) -> Result<RhfResult> {
@@ -623,7 +654,7 @@ impl Rhf {
         let ints = &self.integrals;
         let s = &ints.overlap;
         let h = &ints.core_hamiltonian;
-        let x = orthogonalizer(s, opts.lindep_threshold);
+        let x = self.orthogonalizer_cached(opts.lindep_threshold);
         if x.ncols() < self.n_occupied {
             bail!("too few linearly independent basis functions after removing near-dependencies");
         }
@@ -664,13 +695,19 @@ impl Rhf {
 
             // Orbital gradient FPS − SPF, expressed in the orthonormal basis.
             let fps = &f * &p * s;
-            let error = x.transpose() * (&fps - fps.transpose()) * &x;
+            let error = x.transpose() * (&fps - fps.transpose()) * x.as_ref();
             let gradient = max_abs(&error);
 
-            let next_f = if opts.diis {
-                diis.extrapolate(f.clone(), error)
+            let is_converged = iteration > 1
+                && delta_energy.abs() < opts.energy_tolerance
+                && gradient < opts.gradient_tolerance;
+
+            let next_f = if is_converged {
+                None
+            } else if opts.diis {
+                Some(diis.extrapolate(f.clone(), error))
             } else {
-                f.clone()
+                Some(f.clone())
             };
             history.push(ScfIteration {
                 iteration,
@@ -686,14 +723,11 @@ impl Rhf {
                 );
             }
 
-            if iteration > 1
-                && delta_energy.abs() < opts.energy_tolerance
-                && gradient < opts.gradient_tolerance
-            {
+            if is_converged {
                 converged = true;
                 break;
             }
-            p = self.density(&self.diagonalize(&next_f, &x).1);
+            p = self.density(&self.diagonalize(next_f.as_ref().unwrap(), &x).1);
         }
 
         // Orbitals of the final (un-extrapolated) Fock matrix.

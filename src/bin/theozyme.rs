@@ -25,7 +25,9 @@ use std::io::{BufRead, Write};
 use std::time::Instant;
 
 use delta_fock::gradient::max_component;
-use delta_fock::hessian::{harmonic_frequencies, internal_projector, numerical_hessian};
+use delta_fock::hessian::{
+    harmonic_frequencies, internal_projector, numerical_hessian, numerical_hessian_with_guess,
+};
 use delta_fock::linalg::sym_eigen;
 use delta_fock::molecule::{Atom, Molecule};
 use delta_fock::optimize::{OptimizeOptions, optimize_geometry, single_point_embedded};
@@ -237,7 +239,14 @@ impl Session {
             });
             if geometric {
                 if hessian.is_none() {
-                    hessian = Some(numerical_hessian(&mol, &self.basis, &self.scf, &[], 1e-3)?);
+                    hessian = Some(numerical_hessian_with_guess(
+                        &mol,
+                        &self.basis,
+                        &self.scf,
+                        &[],
+                        1e-3,
+                        Some(&gas.density),
+                    )?);
                 }
                 entry["hessian"] = mat_json(hessian.as_ref().unwrap());
                 entry["dphi_dx"] = json!(self.potential_derivatives(&mol, &gas)?);
@@ -400,26 +409,28 @@ impl Session {
         for st in &self.states {
             let rows: Vec<Value> = designs
                 .par_iter()
-                .map(|design| {
-                    let charges: Charges =
-                        design.iter().map(|&(k, q)| (q, self.points[k])).collect();
-                    let mut rhf = st.rhf.clone();
-                    rhf.set_external_charges(&charges);
-                    let warm = ScfOptions {
-                        guess: InitialGuess::Density(st.gas.density.clone()),
-                        ..self.scf.clone()
-                    };
-                    match rhf.run(&warm).and_then(|r| {
-                        let (s, t) = stability(&rhf, &r)?;
-                        let (homo, lumo) = r.homo_lumo();
-                        Ok((s, t, homo, lumo))
-                    }) {
-                        Ok((s, t, homo, lumo)) => {
-                            json!({"singlet": s, "triplet": t, "homo": homo, "lumo": lumo})
+                .map_init(
+                    || st.rhf.clone(),
+                    |rhf, design| {
+                        let charges: Charges =
+                            design.iter().map(|&(k, q)| (q, self.points[k])).collect();
+                        rhf.set_external_charges(&charges);
+                        let warm = ScfOptions {
+                            guess: InitialGuess::Density(st.gas.density.clone()),
+                            ..self.scf.clone()
+                        };
+                        match rhf.run(&warm).and_then(|r| {
+                            let (s, t) = stability(rhf, &r)?;
+                            let (homo, lumo) = r.homo_lumo();
+                            Ok((s, t, homo, lumo))
+                        }) {
+                            Ok((s, t, homo, lumo)) => {
+                                json!({"singlet": s, "triplet": t, "homo": homo, "lumo": lumo})
+                            }
+                            Err(e) => json!({"error": e.to_string()}),
                         }
-                        Err(e) => json!({"error": e.to_string()}),
-                    }
-                })
+                    },
+                )
                 .collect();
             per_state.insert(st.name.clone(), json!(rows));
         }

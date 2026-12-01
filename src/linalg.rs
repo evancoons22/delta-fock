@@ -12,6 +12,12 @@ pub fn sym_eigen(m: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
     (values, evd.U().to_owned())
 }
 
+/// Eigenvalues of a symmetric matrix in ascending order, without computing eigenvectors.
+pub fn sym_eigenvalues(m: &Mat<f64>) -> Vec<f64> {
+    m.self_adjoint_eigenvalues(Side::Lower)
+        .expect("symmetric eigenvalue computation failed")
+}
+
 /// Orthogonalising transformation X with Xᵀ S X = 1.
 ///
 /// Diagonalise S = U s Uᵀ. If no eigenvalue is below `threshold`, use

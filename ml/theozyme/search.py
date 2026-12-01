@@ -38,7 +38,21 @@ class Actions:
         return self.first + self.self_term + self.A @ (self.M @ q)
 
     def mask(self, design):
-        return np.array([self.sites.allowed(design, s, c) for s, c in self.list])
+        s = self.sites
+        n = len(design)
+        if n >= s.max_residues:
+            return np.zeros(len(self.list), dtype=bool)
+        left = s.max_residues - n - 1
+        net = sum(NET[c] for _, c in design)
+        ok = np.abs(net + self.net) <= s.max_net + left
+        if n:
+            used = [site for site, _ in design]
+            sep = s.separation
+            site_ok = np.ones(s.n, dtype=bool)
+            site_ok[used] = False
+            site_ok &= sep[:, used].min(axis=1) >= s.min_separation
+            ok &= site_ok[self.site]
+        return ok
 
 
 def greedy(acts, max_residues=None):

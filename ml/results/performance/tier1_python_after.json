@@ -1,0 +1,70 @@
+{
+  "tag": "after",
+  "theozyme": {
+    "n_sites": 48,
+    "mask_ms": 0.02172298263758421,
+    "greedy_ms": 0.24354099878109992,
+    "greedy_score": -0.0815666057118775,
+    "greedy_design": [
+      [
+        30,
+        "D"
+      ],
+      [
+        4,
+        "K"
+      ],
+      [
+        22,
+        "O"
+      ],
+      [
+        13,
+        "D"
+      ]
+    ],
+    "beam128_ms": 105.11582501931116,
+    "beam128_score": -0.08156660571187752,
+    "beam128_design": [
+      [
+        30,
+        "D"
+      ],
+      [
+        4,
+        "K"
+      ],
+      [
+        22,
+        "O"
+      ],
+      [
+        13,
+        "D"
+      ]
+    ],
+    "anneal5000_ms": 194.22076002229005,
+    "anneal5000_score": -0.04696673537129873,
+    "anneal5000_design": [
+      [
+        38,
+        "K"
+      ],
+      [
+        2,
+        "D"
+      ],
+      [
+        30,
+        "D"
+      ]
+    ]
+  },
+  "predict": {
+    "n_geometries": 24,
+    "mean_infer_ms_per_geom": 5.052165834058542,
+    "total_infer_ms": 121.251980017405,
+    "subprocess_wall_ms": 1678.417993010953,
+    "max_abs_diff_vs_unbatched": 0.0
+  }
+}

@@ -232,8 +232,28 @@ pub fn numerical_hessian(
     charges: &[(f64, [f64; 3])],
     step: f64,
 ) -> Result<Mat<f64>> {
+    numerical_hessian_with_guess(mol, basis, scf, charges, step, None)
+}
+
+/// Like [`numerical_hessian`], reusing a converged reference density `guess_density`
+/// when the caller already ran SCF at `mol` (avoiding a redundant cold reference SCF).
+pub fn numerical_hessian_with_guess(
+    mol: &Molecule,
+    basis: &BasisSet,
+    scf: &ScfOptions,
+    charges: &[(f64, [f64; 3])],
+    step: f64,
+    guess_density: Option<&Mat<f64>>,
+) -> Result<Mat<f64>> {
     let n = 3 * mol.atoms.len();
-    let reference = single_point_embedded(mol, basis, scf, None, charges)?;
+    let owned_reference;
+    let ref_density = match guess_density {
+        Some(d) => d,
+        None => {
+            owned_reference = single_point_embedded(mol, basis, scf, None, charges)?;
+            &owned_reference.density
+        }
+    };
     let tight = ScfOptions {
         energy_tolerance: scf.energy_tolerance.min(1e-11),
         gradient_tolerance: scf.gradient_tolerance.min(1e-9),
@@ -246,8 +266,7 @@ pub fn numerical_hessian(
             for (gs, sign) in g.iter_mut().zip([1.0, -1.0]) {
                 let mut m = mol.clone();
                 m.atoms[c / 3].position[c % 3] += sign * step;
-                let sp =
-                    single_point_embedded(&m, basis, &tight, Some(&reference.density), charges)?;
+                let sp = single_point_embedded(&m, basis, &tight, Some(ref_density), charges)?;
                 *gs = sp.gradient.iter().flatten().copied().collect();
             }
             Ok((0..n).map(|r| (g[0][r] - g[1][r]) / (2.0 * step)).collect())
