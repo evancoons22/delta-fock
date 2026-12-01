@@ -1,4 +1,4 @@
-//! chem-rs: quantum chemistry from scratch, in Rust.
+//! delta-fock: quantum chemistry from scratch, in Rust.
 //!
 //! The pipeline for a Hartree–Fock calculation:
 //!
@@ -8,7 +8,7 @@
 //! 4. [`scf`]: iterate the Roothaan–Hall equations to self-consistency.
 //!
 //! ```no_run
-//! use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+//! use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 //!
 //! let mol = Molecule::from_xyz_file("data/molecules/h2o.xyz").unwrap();
 //! let basis = BasisSet::new(&mol, "cc-pvdz", AngularForm::Spherical).unwrap();

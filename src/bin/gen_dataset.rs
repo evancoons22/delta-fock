@@ -18,10 +18,10 @@
 use std::io::Write;
 use std::process::ExitCode;
 
-use chem_rs::molecule::Molecule;
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry, single_point};
-use chem_rs::sample::{Rng, distort};
-use chem_rs::{AngularForm, BasisSet, ScfOptions};
+use delta_fock::molecule::Molecule;
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry, single_point};
+use delta_fock::sample::{Rng, distort};
+use delta_fock::{AngularForm, BasisSet, ScfOptions};
 use rayon::prelude::*;
 use serde_json::json;
 
@@ -56,7 +56,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(args: &[String]) -> chem_rs::Result<()> {
+fn run(args: &[String]) -> delta_fock::Result<()> {
     let n: usize = arg(args, "--n", 4000);
     let n_ood: usize = arg(args, "--n-ood", 500);
     let sigma_min: f64 = arg(args, "--sigma-min", 0.01);
@@ -77,7 +77,7 @@ fn run(args: &[String]) -> chem_rs::Result<()> {
     // The reference structure is the RHF minimum, so σ measures distance from equilibrium.
     let opt = optimize_geometry(&start, &basis, &scf, &OptimizeOptions::default())?;
     if !opt.converged {
-        chem_rs::bail!("reference optimisation did not converge");
+        delta_fock::bail!("reference optimisation did not converge");
     }
     let reference = opt.molecule.clone();
     eprintln!(
@@ -136,9 +136,9 @@ fn run(args: &[String]) -> chem_rs::Result<()> {
     );
 
     if let Some(dir) = std::path::Path::new(&out).parent() {
-        std::fs::create_dir_all(dir).map_err(|e| chem_rs::Error(e.to_string()))?;
+        std::fs::create_dir_all(dir).map_err(|e| delta_fock::Error(e.to_string()))?;
     }
-    let io = |e: std::io::Error| chem_rs::Error(e.to_string());
+    let io = |e: std::io::Error| delta_fock::Error(e.to_string());
     let mut f = std::io::BufWriter::new(std::fs::File::create(format!("{out}.jsonl")).map_err(io)?);
     for line in &kept {
         writeln!(f, "{line}").map_err(io)?;

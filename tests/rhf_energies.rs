@@ -2,7 +2,7 @@
 //! (STO-3G, 6-31G, 6-31G* Cartesian and spherical, cc-pVDZ).
 mod common;
 
-use chem_rs::{Rhf, ScfOptions};
+use delta_fock::{Rhf, ScfOptions};
 
 #[test]
 fn rhf_energies_match_pyscf() {
@@ -61,11 +61,12 @@ fn rhf_energies_match_pyscf() {
 
 /// The classic Crawford programming-project water molecule. Crawford's published
 /// value (−74.942079928192) used slightly different STO-3G coefficients; with the
-/// Basis Set Exchange STO-3G both PySCF and chem-rs get −74.942079954.
+/// Basis Set Exchange STO-3G both PySCF and delta-fock get −74.942079954.
 #[test]
 fn crawford_water_sto3g() {
     let mol = common::molecule("h2o_crawford");
-    let basis = chem_rs::BasisSet::new(&mol, "sto-3g", chem_rs::AngularForm::Spherical).unwrap();
+    let basis =
+        delta_fock::BasisSet::new(&mol, "sto-3g", delta_fock::AngularForm::Spherical).unwrap();
     assert!((mol.nuclear_repulsion() - 8.002_367_061_810_45).abs() < 1e-9);
     let r = Rhf::new(&mol, &basis)
         .unwrap()
@@ -81,11 +82,12 @@ fn crawford_water_sto3g() {
 #[test]
 fn core_guess_lands_on_the_wrong_n2_solution() {
     let mol = common::molecule("n2");
-    let basis = chem_rs::BasisSet::new(&mol, "sto-3g", chem_rs::AngularForm::Spherical).unwrap();
+    let basis =
+        delta_fock::BasisSet::new(&mol, "sto-3g", delta_fock::AngularForm::Spherical).unwrap();
     let rhf = Rhf::new(&mol, &basis).unwrap();
     let core = rhf
         .run(&ScfOptions {
-            guess: chem_rs::InitialGuess::CoreHamiltonian,
+            guess: delta_fock::InitialGuess::CoreHamiltonian,
             ..Default::default()
         })
         .unwrap();

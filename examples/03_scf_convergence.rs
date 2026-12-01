@@ -10,9 +10,9 @@
 //! cargo run --release --example 03_scf_convergence
 //! ```
 
-use chem_rs::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
+use delta_fock::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     let cases = [
         ("h2o", "6-31g*"),
         ("nh3", "6-31g"),
@@ -102,7 +102,7 @@ fn main() -> chem_rs::Result<()> {
     })?;
     println!("{:>5} {:>14} {:>14}", "iter", "|FPS−SPF| DIIS", "plain");
     for i in 0..with.iterations.len().max(without.iterations.len()).min(40) {
-        let fmt = |v: Option<&chem_rs::scf::ScfIteration>| {
+        let fmt = |v: Option<&delta_fock::scf::ScfIteration>| {
             v.map(|x| format!("{:.2e}", x.orbital_gradient))
                 .unwrap_or_default()
         };

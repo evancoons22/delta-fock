@@ -1,4 +1,4 @@
-"""Electrostatic enzyme design ("theozymes") on top of chem-rs Hartree–Fock.
+"""Electrostatic enzyme design ("theozymes") on top of delta-fock Hartree–Fock.
 
 Layers, cheapest last:
 

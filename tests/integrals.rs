@@ -5,7 +5,7 @@
 //! integral is divided by the norms of its functions: A_ij / √(S_ii S_jj).
 mod common;
 
-use chem_rs::integrals::{compute_eri, kinetic_matrix, nuclear_matrix, overlap_matrix};
+use delta_fock::integrals::{compute_eri, kinetic_matrix, nuclear_matrix, overlap_matrix};
 use faer::Mat;
 
 const TOL: f64 = 1e-10;
@@ -98,7 +98,8 @@ fn one_and_two_electron_integrals_match_pyscf() {
 #[test]
 fn eri_has_eightfold_symmetry_and_positive_diagonal() {
     let mol = common::molecule("h2o");
-    let basis = chem_rs::BasisSet::new(&mol, "6-31g*", chem_rs::AngularForm::Cartesian).unwrap();
+    let basis =
+        delta_fock::BasisSet::new(&mol, "6-31g*", delta_fock::AngularForm::Cartesian).unwrap();
     let eri = compute_eri(&basis);
     let n = basis.n_basis;
     for i in 0..n {

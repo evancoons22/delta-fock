@@ -10,11 +10,11 @@
 
 use std::time::Instant;
 
-use chem_rs::gradient::{Gradient, numerical_gradient, rhf_gradient_terms};
-use chem_rs::molecule::{Molecule, distance, element_symbol};
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry};
-use chem_rs::units::BOHR_IN_ANGSTROM;
-use chem_rs::{AngularForm, BasisSet, Rhf, ScfOptions};
+use delta_fock::gradient::{Gradient, numerical_gradient, rhf_gradient_terms};
+use delta_fock::molecule::{Molecule, distance, element_symbol};
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry};
+use delta_fock::units::BOHR_IN_ANGSTROM;
+use delta_fock::{AngularForm, BasisSet, Rhf, ScfOptions};
 
 fn print_gradient(name: &str, mol: &Molecule, g: &Gradient) {
     println!("  {name}");
@@ -48,7 +48,7 @@ fn bond(mol: &Molecule, a: usize, b: usize) -> f64 {
     distance(mol.atoms[a].position, mol.atoms[b].position) * BOHR_IN_ANGSTROM
 }
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     // ---------------------------------------------------------------- 1. terms
     let mol = Molecule::from_xyz_file("data/molecules/h2o.xyz")?;
     let basis = BasisSet::new(&mol, "cc-pvdz", AngularForm::Spherical)?;

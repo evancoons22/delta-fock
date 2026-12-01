@@ -265,7 +265,7 @@ What this shows:
    useful screen, not a safety net.
 6. **Wall time is a modest win here, for a specific reason.** `delta` is 1.2–1.7×
    faster than plain BFGS end to end. STO-3G is only ~4× cheaper than 6-31G in
-   chem-rs, and the first pass takes 15–40 cheap evaluations, so it eats much of the
+   delta-fock, and the first pass takes 15–40 cheap evaluations, so it eats much of the
    saving. `ml` is the fastest when it works (15 s against 65 s on dimethyl ether)
    because its first pass costs under a second.
 
@@ -287,7 +287,7 @@ State of the work as of 2026-11-19, for picking it up on another machine.
 3. *Delta learning (network learns 6-31G − STO-3G).* The only method that was both
    accurate and safe on unseen molecules: first pass within 1.4 kcal/mol on all 12
    runs, 6–14 expensive evaluations against 16–34 for BFGS. Wall-time gain is only
-   1.2–1.7× because STO-3G is just ~4× cheaper than 6-31G in chem-rs.
+   1.2–1.7× because STO-3G is just ~4× cheaper than 6-31G in delta-fock.
 4. *Ensemble spread* ranks force error well (Spearman 0.94 over 29 molecules) but did
    not flag the worst failure. Use it as a screen, not a guarantee.
 
@@ -328,7 +328,7 @@ both accurate and safe on unseen, larger molecules.
 1. **Widen the gap between the two levels.** The saving scales with how much cheaper
    the low level is. Target cc-pVDZ (≈10× the cost of 6-31G here) with STO-3G or
    6-31G as the base, or use a semi-empirical / tight-binding base once one exists in
-   chem-rs. The expensive side is then where almost all the time goes.
+   delta-fock. The expensive side is then where almost all the time goes.
 2. **Larger molecules.** Benzene is in `data/molecules/` and contains chemistry
    (aromaticity) absent from training: a hard test for the delta model and a natural
    place to see whether the ensemble screen fires.

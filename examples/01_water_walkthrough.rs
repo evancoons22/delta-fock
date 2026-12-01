@@ -8,9 +8,9 @@
 //! cargo run --release --example 01_water_walkthrough
 //! ```
 
-use chem_rs::linalg::{dot, max_abs, orthogonalizer, sym_eigen};
-use chem_rs::molecule::element_symbol;
-use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+use delta_fock::linalg::{dot, max_abs, orthogonalizer, sym_eigen};
+use delta_fock::molecule::element_symbol;
+use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 use faer::Mat;
 
 fn print_matrix(name: &str, m: &Mat<f64>) {
@@ -24,7 +24,7 @@ fn print_matrix(name: &str, m: &Mat<f64>) {
     println!();
 }
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     // Step 1: geometry (Crawford's water, given in bohr; the file stores it in Å).
     let mol = Molecule::from_xyz_file("data/molecules/h2o_crawford.xyz")?;
     println!("== Step 1: geometry (bohr) ==");

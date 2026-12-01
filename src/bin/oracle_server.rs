@@ -22,9 +22,9 @@
 use std::collections::HashMap;
 use std::io::{BufRead, Write};
 
-use chem_rs::molecule::{Atom, Molecule};
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry, single_point};
-use chem_rs::{AngularForm, BasisSet, Error, Result, ScfOptions, bail};
+use delta_fock::molecule::{Atom, Molecule};
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry, single_point};
+use delta_fock::{AngularForm, BasisSet, Error, Result, ScfOptions, bail};
 use faer::Mat;
 use rayon::prelude::*;
 use serde_json::{Value, json};

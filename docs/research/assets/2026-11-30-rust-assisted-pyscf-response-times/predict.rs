@@ -1,5 +1,5 @@
 //! One-shot Rust prediction for the PySCF wall-clock experiment.
-use chem_rs::DeltaFockModel;
+use delta_fock::DeltaFockModel;
 use faer::Mat;
 use serde::Deserialize;
 use std::io::{self, Write};

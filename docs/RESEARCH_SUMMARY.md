@@ -1,7 +1,7 @@
-# chem-rs Research Summary
+# delta-fock Research Summary
 
 **Date:** 2026-11-30  
-**Scope:** End-to-end summary of the quantum chemistry engine, machine-learning / reinforcement-learning investigations, $\Delta$-Hamiltonian SCF acceleration, and native Rust inference engineering in `chem-rs`.
+**Scope:** End-to-end summary of the quantum chemistry engine, machine-learning / reinforcement-learning investigations, $\Delta$-Hamiltonian SCF acceleration, and native Rust inference engineering in `delta-fock`.
 
 Every numerical claim in this document traces to a logged entry in [docs/research/](research/README.md), [ml/README.md](../ml/README.md), or raw JSON/CSV artifacts in `ml/results/`.
 
@@ -9,7 +9,7 @@ Every numerical claim in this document traces to a logged entry in [docs/researc
 
 ## 1. Executive Summary
 
-`chem-rs` asks a single overarching research question: **how can physics-informed machine learning and response theory dramatically reduce the cost of the two expensive searches in quantum chemistry — nuclear configuration (geometry/pathways) and electronic configuration (SCF) — without sacrificing physical guarantees or failing silently on unseen molecules?**
+`delta-fock` asks a single overarching research question: **how can physics-informed machine learning and response theory dramatically reduce the cost of the two expensive searches in quantum chemistry — nuclear configuration (geometry/pathways) and electronic configuration (SCF) — without sacrificing physical guarantees or failing silently on unseen molecules?**
 
 Across four major research tracks, the project established a consistent engineering and scientific thesis: **do not replace quantum mechanics with a black-box surrogate; anchor on cheap physics, learn the local correction ($\Delta$), and verify with exact physical residuals.**
 
@@ -30,7 +30,7 @@ Across four major research tracks, the project established a consistent engineer
 
 ## 2. Foundation: Pure-Rust Quantum Chemistry Engine
 
-`chem-rs` implements electronic structure from scratch in Rust with zero external quantum chemistry runtime dependencies:
+`delta-fock` implements electronic structure from scratch in Rust with zero external quantum chemistry runtime dependencies:
 
 - **Core electronic structure:** Hand-written McMurchie–Davidson one- and two-electron integrals, restricted Hartree–Fock (RHF) with DIIS, analytic nuclear gradients, and BFGS geometry optimization across `STO-3G`, `6-31G`, `6-31G*`, and `cc-pVDZ`.
 - **Advanced physics modules:** Point-charge (QM/MM) embedding with analytic gradients on both atoms and external charges, coupled-perturbed Hartree–Fock (CPHF) orbital Hessian and linear response (`src/response.rs`), singlet/triplet SCF stability analysis, numerical Hessians and harmonic vibrational frequencies (`src/hessian.rs`), P-RFO transition-state search with Bofill updates (`src/saddle.rs`), and native `Rhf::harris_bracket` / `Rhf::run_bracket_gated` (`src/scf.rs`).
@@ -51,7 +51,7 @@ Across four major research tracks, the project established a consistent engineer
 2. **Direct ML surrogates fail dangerously on unseen larger molecules.**
    - Trained on 25 molecules (11,377 geometries) covering all functional groups of 4 held-out molecules (`dimethyl ether`, `acetic acid`, `acetamide`, `acetone`), a 3-seed direct surrogate ensemble still landed **4.7–21.8 kcal/mol** above the true minimum and caused **3 of 12 runs** to converge to a *different* stationary point (including an acetamide structure `59.9 kcal/mol` too high). Ensemble spread ranked force error well ($\rho = 0.94$) but failed to flag the worst wrong-minimum failure.
 3. **Delta learning (`6-31G − STO-3G`) is both accurate and safe.**
-   - Learning the smooth basis-set correction on top of cheap `STO-3G` landed within **0.1–1.0 kcal/mol** median (`< 1.4 kcal/mol` worst case) across all 12 held-out runs, cut expensive `6-31G` evaluations from **16–34 → 6–14**, and produced **zero wrong stationary points**. Because `STO-3G` is only ~4× cheaper than `6-31G` in `chem-rs`, end-to-end wall-time gain was modest (`1.2×–1.7×`), pointing directly to widening the low/high-level cost gap.
+   - Learning the smooth basis-set correction on top of cheap `STO-3G` landed within **0.1–1.0 kcal/mol** median (`< 1.4 kcal/mol` worst case) across all 12 held-out runs, cut expensive `6-31G` evaluations from **16–34 → 6–14**, and produced **zero wrong stationary points**. Because `STO-3G` is only ~4× cheaper than `6-31G` in `delta-fock`, end-to-end wall-time gain was modest (`1.2×–1.7×`), pointing directly to widening the low/high-level cost gap.
 4. **Tight-binding first pass & active sampling.**
    - On an ammonia inversion 2D grid (`189` `RHF/cc-pVDZ` points), rescoring only the top-2 `GFN2-xTB` radii per height recovered the exact `7.25 kcal/mol` cc-pVDZ grid barrier using **42 of 189 calls** (`3.69 s` vs `16.47 s`).
    - Across cross-molecule stretch/bend holdouts, classical **uncertainty sampling** (linear-model leverage) consistently outperformed RL at tight budgets (8 labels) and matched or beat RL at 16 labels.
@@ -124,13 +124,13 @@ Measured with fresh `gto.Mole` and fresh `dft.RKS` per method (no cached integra
 | `caffeine` | 24 / 246 | 25 | 163.57 s | 36.60 s (4.47×) | 20.22 s (8.09×) | 12.13 s (13.49×) | **11.37 s (14.38×)** |
 | **Total (4 large)** | — | — | **387.33 s** | **102.68 s (3.77×)** | **51.09 s (7.58×)** | **35.65 s (10.86×)** | **33.20 s (11.67×)** |
 
-*\*`paracetamol` (`199 AO`) sits just below PySCF's incore-to-direct ERI crossover (`N_AO >= 200`), so its reference SCF caches 4-center ERIs in RAM. On smaller molecules (`wallclock_motifs_b3lyp.json`), Rust-assisted 1-Fock gives `3.73×` on `dimethyl_ether` (`2.38 → 0.64 s`) and `3.13×` on `benzene` (`4.02 → 1.28 s`). Inside native Rust `chem-rs`, 1-Fock RHF on `benzene/6-31G*` is **8.5× faster** (`167.0 ms` vs `1,419.0 ms`).*
+*\*`paracetamol` (`199 AO`) sits just below PySCF's incore-to-direct ERI crossover (`N_AO >= 200`), so its reference SCF caches 4-center ERIs in RAM. On smaller molecules (`wallclock_motifs_b3lyp.json`), Rust-assisted 1-Fock gives `3.73×` on `dimethyl_ether` (`2.38 → 0.64 s`) and `3.13×` on `benzene` (`4.02 → 1.28 s`). Inside native Rust `delta-fock`, 1-Fock RHF on `benzene/6-31G*` is **8.5× faster** (`167.0 ms` vs `1,419.0 ms`).*
 
 ---
 
 ## 6. Track 4 — Native Pure-Rust Inference Engineering (`src/delta_fock.rs`)
 
-**Question:** Can `DeltaFockNet` run natively in pure Rust inside `chem-rs` with zero Python/PyTorch dependencies, float32 parity, and negligible latency?  
+**Question:** Can `DeltaFockNet` run natively in pure Rust inside `delta-fock` with zero Python/PyTorch dependencies, float32 parity, and negligible latency?  
 **Sources:** [2026-11-30a](research/2026-11-30-conformer-accuracy-newton-fallback-and-rust-inference.md), [2026-11-30b](research/2026-11-30-rust-inference-matrix-multiplication.md), [2026-11-30c](research/2026-11-30-delta-fock-inference-phase-profile.md), [2026-11-30d](research/2026-11-30-batched-radial-message-projections.md)
 
 Through four systematic engineering iterations — (1) initial pure-Rust port loading `1.10 MB` `.dfnet` checkpoints, (2) 16-output tiled weight packing + buffer reuse, (3) phase profiling revealing PaiNN as `34–58%` of 4-thread time, and (4) batched radial edge and atom projections using sequential `faer` GEMM inside Rayon — inference latency dropped by **over two orders of magnitude**:
@@ -159,7 +159,7 @@ Neural inference is now **completely eliminated as a bottleneck**: on 24-atom ca
 1. **Size-normalized gating & $W$-driven active learning:** Local errors accumulate linearly with $N$, so fixed-threshold gating (`W > 40–100 kcal/mol`) must be normalized by system size ($W / N_{\text{elec}}$) for 50–100+ atom molecules. Running 1-Fock `DF-JXC0` across a fragment library and labeling only the highest-$W$ pockets (e.g., ortho-substituted aromatics, S/P/halogens, charged/open-shell species) directly closes motif gaps like `aspirin`.
 2. **Cheaper fallback via DF-approximate Newton (`DF-JK` inside `gen_response`):** Exact 4-center `vind` calls made `mf.newton()` slower than warm DIIS; density-fitting the inner Hessian-vector products while keeping 3–4 exact outer macro-builds could cut fallback cost 2×–3×.
 3. **1-Fock analytic gradients & MD stability:** Evaluate Hellmann–Feynman + Pulay forces on $P_1$ (gated by commutator norm) to test whether 1-Fock geometry optimization and Born–Oppenheimer MD remain stable with an order-of-magnitude fewer Fock builds.
-4. **Native KS-DFT + density fitting in `chem-rs`:** Pair the existing pure-Rust `DeltaFockModel` (`< 1.5 ms`) with a native Rust `DF-JXC0` anchor and grid-based KS-DFT builder so the full `14×` hybrid-DFT pipeline runs 100% natively without Python/PySCF.
+4. **Native KS-DFT + density fitting in `delta-fock`:** Pair the existing pure-Rust `DeltaFockModel` (`< 1.5 ms`) with a native Rust `DF-JXC0` anchor and grid-based KS-DFT builder so the full `14×` hybrid-DFT pipeline runs 100% natively without Python/PySCF.
 
 ---
 
@@ -167,7 +167,6 @@ Neural inference is now **completely eliminated as a bottleneck**: on 24-atom ca
 
 | Date | Entry | Status |
 |---|---|---|
-| 2026-11-30 | [Rust-assisted PySCF response times](research/2026-11-30-rust-assisted-pyscf-response-times.md) | in-progress |
 | 2026-11-30 | [Batched radial message projections](research/2026-11-30-batched-radial-message-projections.md) | concluded |
 | 2026-11-30 | [DeltaFock inference phase profile](research/2026-11-30-delta-fock-inference-phase-profile.md) | concluded |
 | 2026-11-30 | [Rust inference matrix multiplication](research/2026-11-30-rust-inference-matrix-multiplication.md) | concluded |

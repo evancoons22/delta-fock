@@ -1,11 +1,11 @@
 //! Milestone M5: analytic RHF gradients and geometry optimisation.
 mod common;
 
-use chem_rs::gradient::{Gradient, numerical_gradient, rhf_gradient};
-use chem_rs::molecule::distance;
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry};
-use chem_rs::units::BOHR_IN_ANGSTROM;
-use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+use delta_fock::gradient::{Gradient, numerical_gradient, rhf_gradient};
+use delta_fock::molecule::distance;
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry};
+use delta_fock::units::BOHR_IN_ANGSTROM;
+use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 
 fn tight() -> ScfOptions {
     ScfOptions {
@@ -202,7 +202,7 @@ fn seeded_inverse_hessian_saves_evaluations() {
     let grad_at = |i: usize, d: f64| {
         let mut m = mol.clone();
         m.atoms[i / 3].position[i % 3] += d;
-        let p = chem_rs::optimize::single_point(&m, &basis, &scf, None).unwrap();
+        let p = delta_fock::optimize::single_point(&m, &basis, &scf, None).unwrap();
         p.gradient.iter().flatten().copied().collect::<Vec<f64>>()
     };
     let mut hess = faer::Mat::<f64>::zeros(n, n);
@@ -213,7 +213,7 @@ fn seeded_inverse_hessian_saves_evaluations() {
         }
     }
     let sym = faer::Mat::from_fn(n, n, |i, j| 0.5 * (hess[(i, j)] + hess[(j, i)]));
-    let (lambda, v) = chem_rs::linalg::sym_eigen(&sym);
+    let (lambda, v) = delta_fock::linalg::sym_eigen(&sym);
     let mut hinv = vec![0.0; n * n];
     for (k, &l) in lambda.iter().enumerate() {
         let l = if l < 0.02 { 0.5 } else { l };

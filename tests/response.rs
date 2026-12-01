@@ -2,15 +2,15 @@
 //! frequencies and transition-state search.
 mod common;
 
-use chem_rs::gradient::{Gradient, external_charge_gradient, rhf_gradient};
-use chem_rs::hessian::{harmonic_frequencies, numerical_hessian};
-use chem_rs::molecule::distance;
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry};
-use chem_rs::response::{
+use delta_fock::gradient::{Gradient, external_charge_gradient, rhf_gradient};
+use delta_fock::hessian::{harmonic_frequencies, numerical_hessian};
+use delta_fock::molecule::distance;
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry};
+use delta_fock::response::{
     charge_response, electrostatic_potential, stability, unit_charge_matrices,
 };
-use chem_rs::saddle::{SaddleOptions, optimize_saddle};
-use chem_rs::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
+use delta_fock::saddle::{SaddleOptions, optimize_saddle};
+use delta_fock::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
 
 fn tight() -> ScfOptions {
     ScfOptions {
@@ -391,7 +391,7 @@ fn alignment_undoes_a_rigid_motion() {
         let (y2, z2) = (c * y1 - s * z, s * y1 + c * z);
         a.position = [x1 + 1.3, y2 - 0.7, z2 + 2.1];
     }
-    let back = chem_rs::hessian::align_to(&moved, &mol);
+    let back = delta_fock::hessian::align_to(&moved, &mol);
     let err = back
         .atoms
         .iter()
@@ -417,7 +417,7 @@ fn alignment_onto_a_linear_reference_does_not_spin_the_molecule() {
     let mut bent = linear.clone();
     bent.atoms[0].position[0] += 0.05;
     bent.atoms[2].position[0] -= 0.01;
-    let out = chem_rs::hessian::align_to(&bent, &linear);
+    let out = delta_fock::hessian::align_to(&bent, &linear);
     let rmsd = |m: &Molecule| {
         m.atoms
             .iter()

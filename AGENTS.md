@@ -1,6 +1,6 @@
-# Notes for agents working on chem-rs
+# Notes for agents working on delta-fock
 
-chem-rs is quantum chemistry from scratch in Rust (RHF, gradients, response, transition
+delta-fock is quantum chemistry from scratch in Rust (RHF, gradients, response, transition
 states), with ML and RL experiments in `ml/`. Start with [README.md](README.md) and
 [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -40,7 +40,7 @@ index and the latest entries on the topic, especially their Next steps.
   `uv run --isolated --python 3.12 --with pyscf==2.11.0 --with tblite==0.8.0 python scripts/<script>.py`.
   The `ml/` environment (`cd ml && uv sync`, Python below 3.14) has torch only.
 - PySCF's `harmonic_analysis` uses integer mass numbers by default. Pass isotopic masses
-  when comparing with `chem_rs::hessian`.
+  when comparing with `delta_fock::hessian`.
 - The SCF noise floor is about |FPS − SPF| ≈ 10⁻¹⁰. Line searches near minima are limited
   by it, so use gradient tolerances around 5×10⁻⁵ for relaxations.
 - Exact relaxations of 6–7 atom molecules in 6-31G\* take minutes each. Run long jobs in

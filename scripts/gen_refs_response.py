@@ -4,7 +4,7 @@
         python scripts/gen_refs_response.py
 
 Writes tests/reference/embedding.json. Basis sets come from the same BSE files
-chem-rs embeds (see gen_refs.py).
+delta-fock embeds (see gen_refs.py).
 """
 
 import json
@@ -50,7 +50,7 @@ def embedded_case(mol_name, basis_name):
     }
 
 
-# Most abundant isotopes, as in chem_rs::hessian::atomic_mass. PySCF's default for
+# Most abundant isotopes, as in delta_fock::hessian::atomic_mass. PySCF's default for
 # harmonic_analysis is the integer mass number, which shifts frequencies by ~0.01%.
 MASSES = {1: 1.00782503223, 6: 12.0, 7: 14.00307400443, 8: 15.99491461957, 9: 18.99840316273}
 

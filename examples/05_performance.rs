@@ -8,10 +8,10 @@
 
 use std::time::Instant;
 
-use chem_rs::scf::build_jk;
-use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+use delta_fock::scf::build_jk;
+use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     let mol = Molecule::from_xyz_file("data/molecules/benzene.xyz")?;
     let max_threads = std::thread::available_parallelism()
         .map(|n| n.get())
@@ -55,7 +55,7 @@ fn main() -> chem_rs::Result<()> {
             .unwrap();
         let (t_eri, t_jk) = pool.install(|| {
             let t = Instant::now();
-            let eri = chem_rs::integrals::compute_eri(&basis);
+            let eri = delta_fock::integrals::compute_eri(&basis);
             let t_eri = t.elapsed().as_secs_f64();
             let t = Instant::now();
             let _ = build_jk(&eri, &density);

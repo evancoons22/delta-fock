@@ -1,5 +1,5 @@
 //! Benchmark pure-Rust `DeltaFockModel` inference latency & PyTorch numerical parity,
-//! plus native `Rhf::harris_bracket` and `Rhf::run_bracket_gated` on `chem-rs`.
+//! plus native `Rhf::harris_bracket` and `Rhf::run_bracket_gated` on `delta-fock`.
 //!
 //! Run with:
 //!     cargo run --release --example 07_delta_fock
@@ -8,7 +8,7 @@ use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use chem_rs::{AngularForm, BasisSet, DeltaFockModel, Molecule, Rhf, ScfOptions};
+use delta_fock::{AngularForm, BasisSet, DeltaFockModel, Molecule, Rhf, ScfOptions};
 use faer::Mat;
 use serde::{Deserialize, Serialize};
 
@@ -185,8 +185,8 @@ fn main() {
         println!("\nSaved benchmark JSON -> {out_json}");
     }
 
-    // Native chem-rs Harris-Foulkes bracket demo on benzene/6-31G*
-    println!("\n=== Native chem-rs Rhf::harris_bracket Demo (benzene / 6-31G*) ===");
+    // Native delta-fock Harris-Foulkes bracket demo on benzene/6-31G*
+    println!("\n=== Native delta-fock Rhf::harris_bracket Demo (benzene / 6-31G*) ===");
     let mol = Molecule::from_xyz_file("data/molecules/benzene.xyz").unwrap();
     let basis = BasisSet::new(&mol, "6-31g*", AngularForm::Cartesian).unwrap();
     let rhf = Rhf::new(&mol, &basis).unwrap();

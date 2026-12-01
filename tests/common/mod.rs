@@ -1,7 +1,7 @@
 //! Shared helpers for the integration tests.
 #![allow(dead_code)]
 
-use chem_rs::{AngularForm, BasisSet, Molecule};
+use delta_fock::{AngularForm, BasisSet, Molecule};
 use serde_json::Value;
 
 pub fn reference(name: &str) -> Value {

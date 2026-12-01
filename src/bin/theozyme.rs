@@ -24,16 +24,16 @@
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
-use chem_rs::gradient::max_component;
-use chem_rs::hessian::{harmonic_frequencies, internal_projector, numerical_hessian};
-use chem_rs::linalg::sym_eigen;
-use chem_rs::molecule::{Atom, Molecule};
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry, single_point_embedded};
-use chem_rs::response::{
+use delta_fock::gradient::max_component;
+use delta_fock::hessian::{harmonic_frequencies, internal_projector, numerical_hessian};
+use delta_fock::linalg::sym_eigen;
+use delta_fock::molecule::{Atom, Molecule};
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry, single_point_embedded};
+use delta_fock::response::{
     charge_response_with_densities, electrostatic_potential, stability, unit_charge_matrices,
 };
-use chem_rs::saddle::{SaddleOptions, optimize_saddle};
-use chem_rs::{
+use delta_fock::saddle::{SaddleOptions, optimize_saddle};
+use delta_fock::{
     AngularForm, BasisSet, Error, InitialGuess, Result, Rhf, RhfResult, ScfOptions, bail,
 };
 use faer::Mat;

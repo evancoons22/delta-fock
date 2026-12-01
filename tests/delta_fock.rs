@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use chem_rs::{AngularForm, BasisSet, DeltaFockModel, Molecule, Rhf, ScfOptions};
+use delta_fock::{AngularForm, BasisSet, DeltaFockModel, Molecule, Rhf, ScfOptions};
 use faer::Mat;
 use serde::Deserialize;
 

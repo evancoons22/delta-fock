@@ -2,7 +2,7 @@
 //! F_m(T) = ₁F₁(m + ½; m + 3/2; −T) / (2m + 1).
 mod common;
 
-use chem_rs::boys::boys;
+use delta_fock::boys::boys;
 
 #[test]
 fn boys_matches_scipy() {
