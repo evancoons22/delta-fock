@@ -1,8 +1,12 @@
 [package]
-name = "chem-rs"
+name = "delta-fock"
 version = "0.1.0"
 edition = "2024"
-default-run = "chem-rs"
+default-run = "delta-fock"
+description = "Quantum chemistry from scratch in Rust with physics-anchored Delta-Hamiltonian SCF acceleration"
+license = "MIT"
+repository = "https://github.com/evancoons22/delta-fock"
+readme = "README.md"
 
 [dependencies]
 faer = "0.24.4"

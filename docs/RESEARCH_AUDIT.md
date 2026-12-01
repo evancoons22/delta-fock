@@ -1,7 +1,7 @@
 # Research Audit and Strategic Directions (2026-11-29)
 
 This note audits the three machine-learning / reinforcement-learning lines explored in
-`chem-rs` so far and sets out three research directions aimed at true bottlenecks in
+`delta-fock` so far and sets out three research directions aimed at true bottlenecks in
 computing electronic configurations.
 
 ---
@@ -99,8 +99,8 @@ computing electronic configurations.
 - **Bottleneck addressed:** Open-shell 3d transition-metal complexes, diradicals, and
   stretched bonds where DIIS oscillates or converges to false local minima (wrong spin
   state or $d$-orbital occupation).
-- **Why it fits `chem-rs`:** Orbital-Hessian stability analysis (`src/response.rs`) gives
-  an exact verifier ($\lambda_{\min} > 0$). Requires UHF/UKS (either in `chem-rs` or via
+- **Why it fits `delta-fock`:** Orbital-Hessian stability analysis (`src/response.rs`) gives
+  an exact verifier ($\lambda_{\min} > 0$). Requires UHF/UKS (either in `delta-fock` or via
   PySCF) and a hard-SCF benchmark suite.
 
 ### Direction 3: Differentiable Unrolled SCF Optimizer or Neural $\Delta$-XC

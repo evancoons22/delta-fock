@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-quality vector PDF figures for the chem-rs paper."""
+"""Generate publication-quality vector PDF figures for the delta-fock paper."""
 
 from pathlib import Path
 import json
@@ -159,13 +159,13 @@ def fig2_accuracy_pareto_conformers():
     ax1.scatter([17.06], [0.34], marker="*", s=75, color=C_GREEN, zorder=6, label="Ala-dipep Rel Conf (1-Fock)")
 
     # Annotations carefully placed with zero overlap
-    ax1.annotate("W>40", (3.39, 1.86), xytext=(-4, 9), textcoords="offset points", ha="center", fontsize=7.0, color=C_BLUE)
-    ax1.annotate("W>100", (4.35, 2.04), xytext=(6, 11), textcoords="offset points", ha="left", fontsize=7.0, color=C_BLUE)
+    ax1.annotate("W>40", (3.39, 1.86), xytext=(-14, 7), textcoords="offset points", ha="center", fontsize=7.0, color=C_BLUE)
+    ax1.annotate("W>100", (4.35, 2.04), xytext=(-2, 14), textcoords="offset points", ha="center", fontsize=7.0, color=C_BLUE)
     ax1.annotate("Ungated (5.57)", (17.06, 5.57), xytext=(-4, 7), textcoords="offset points", ha="right", fontsize=7.1, fontweight="bold", color=C_BLUE)
 
     ax1.annotate("W>40 (1.20)", (2.60, 1.20), xytext=(5, -11), textcoords="offset points", ha="left", fontsize=7.0, color=C_AMBER)
-    ax1.annotate("W>100", (6.59, 2.31), xytext=(5, -9), textcoords="offset points", ha="left", fontsize=7.0, color=C_AMBER)
-    ax1.annotate("Ungated (3.46)", (8.53, 3.46), xytext=(6, 0), textcoords="offset points", ha="left", fontsize=7.0, color=C_AMBER)
+    ax1.annotate("W>100", (6.59, 2.31), xytext=(7, -8), textcoords="offset points", ha="left", fontsize=7.0, color=C_AMBER)
+    ax1.annotate("Ungated (3.46)", (8.53, 3.46), xytext=(8, -11), textcoords="offset points", ha="left", fontsize=7.0, color=C_AMBER)
 
     ax1.annotate("STO-3G (5.92)", (8.53, 5.92), xytext=(0, -13), textcoords="offset points", ha="center", va="top", fontsize=6.8, color=C_PURPLE)
     ax1.annotate("0.34 kcal/mol", (17.06, 0.34), xytext=(-8, 0), textcoords="offset points", ha="right", va="center", fontsize=7.2, fontweight="bold", color=C_GREEN)

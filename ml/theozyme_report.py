@@ -382,7 +382,7 @@ def main():
 
     parts.append(f"""
 <header>
-  <div class="eyebrow">chem-rs · RHF/6-31G* · 8 model reactions · {n_lad:,} embedded-SCF designs</div>
+  <div class="eyebrow">delta-fock · RHF/6-31G* · 8 model reactions · {n_lad:,} embedded-SCF designs</div>
   <h1>Electronic response and an RL designer for electrostatic active sites</h1>
   <p class="lede">Two questions. When a molecule's surroundings change, is there a cheaper alternative to
   re-converging its Hartree–Fock wavefunction? And can a reinforcement-learning agent built on that
@@ -669,7 +669,7 @@ uv run theozyme_report.py                               # this page</pre>
   designs per reaction: indications, not statistics.</p>
 </section>""")
 
-    page = f"""<title>chem-rs Theozymes</title>
+    page = f"""<title>delta-fock Theozymes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">

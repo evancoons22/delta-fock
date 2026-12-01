@@ -2,9 +2,9 @@
 //! independent of any reference program.
 mod common;
 
-use chem_rs::linalg::max_abs;
-use chem_rs::scf::{build_jk, mulliken_charges};
-use chem_rs::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
+use delta_fock::linalg::max_abs;
+use delta_fock::scf::{build_jk, mulliken_charges};
+use delta_fock::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
 
 fn energy(mol: &Molecule, basis: &str, form: AngularForm) -> f64 {
     let b = BasisSet::new(mol, basis, form).unwrap();
@@ -133,7 +133,7 @@ fn szabo_ostlund_h2() {
     let mol = Molecule::from_angstrom(
         &[
             ("H", [0.0; 3]),
-            ("H", [0.0, 0.0, 1.4 * chem_rs::units::BOHR_IN_ANGSTROM]),
+            ("H", [0.0, 0.0, 1.4 * delta_fock::units::BOHR_IN_ANGSTROM]),
         ],
         0,
     )

@@ -85,7 +85,7 @@ pub struct BasisSet {
     pub n_basis: usize,
 }
 
-/// Basis sets shipped with chem-rs (downloaded from basissetexchange.org, elements H–Ne).
+/// Basis sets shipped with delta-fock (downloaded from basissetexchange.org, elements H–Ne).
 const BUILTIN: &[(&str, &str)] = &[
     ("sto-3g", include_str!("../data/basis/sto-3g.json")),
     ("6-31g", include_str!("../data/basis/6-31g.json")),

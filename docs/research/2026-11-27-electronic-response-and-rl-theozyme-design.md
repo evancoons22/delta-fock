@@ -52,7 +52,7 @@ geometry, where delta learning won. This investigation asked:
    barrier. Does a policy trained on some reactions design well for reactions it has
    never seen?
 
-Everything is RHF/6-31G\* in chem-rs, validated against PySCF. Energies are in kcal/mol
+Everything is RHF/6-31G\* in delta-fock, validated against PySCF. Energies are in kcal/mol
 unless stated.
 
 ## Setup
@@ -325,7 +325,7 @@ atom.
     unconverged result when the largest gradient is below 10⁻³, and relaxations use a
     gradient tolerance of 5×10⁻⁵ with SCF converged to 10⁻¹¹ / 10⁻⁹.
   - PySCF's `harmonic_analysis` uses integer mass numbers by default. Pass isotopic masses
-    when comparing frequencies with `chem_rs::hessian`.
+    when comparing frequencies with `delta_fock::hessian`.
 
 ## Caveats
 

@@ -31,7 +31,7 @@ from . import KCAL
 
 def rigid_body_basis(pos, z):
     """Orthonormal translations + rotations about the centre of mass (3N vectors), as in
-    chem_rs::hessian::rigid_body_basis (not mass-weighted)."""
+    delta_fock::hessian::rigid_body_basis (not mass-weighted)."""
     masses = np.array([{1: 1.00782503223, 6: 12.0, 7: 14.00307400443, 8: 15.99491461957,
                         9: 18.99840316273}.get(int(x), 2.0 * x) for x in z])
     com = (masses[:, None] * pos).sum(0) / masses.sum()

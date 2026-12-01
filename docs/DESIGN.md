@@ -1,4 +1,4 @@
-# chem-rs: Technical Design Document
+# delta-fock: Technical Design Document
 
 **Status:** Draft v0.1 (2026-10-27)
 **Scope:** Phase 0 deliverable. This covers foundations, prior art, bottlenecks, MVP comparison, architecture, validation, benchmarks, and one research question. No simulator code yet.
@@ -249,7 +249,7 @@ Let $N$ be the number of basis functions, $o$ the number of occupied orbitals, $
 Start with one library crate whose modules map to the future crates below. Split into a Cargo workspace once compile times or boundaries make it worthwhile, probably around milestone M3.
 
 ```
-chem-rs/
+delta-fock/
 ├── crates/
 │   ├── chem-core/      # Molecule, Atom, elements, units/constants, XYZ I/O, geometry
 │   ├── chem-basis/     # Shell/BasisSet, BSE JSON/NWChem parsing, normalization, cart↔sph

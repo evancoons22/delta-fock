@@ -1,4 +1,4 @@
-"""Export a trained DeltaFockNet PyTorch checkpoint (.pt) to chem-rs native binary format (.dfnet).
+"""Export a trained DeltaFockNet PyTorch checkpoint (.pt) to delta-fock native binary format (.dfnet).
 
 Binary layout:
   [0..8]               magic b"DFNET001"

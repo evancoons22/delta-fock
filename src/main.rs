@@ -9,19 +9,21 @@
 
 use std::process::ExitCode;
 
-use chem_rs::basis::builtin_basis_names;
-use chem_rs::gradient::rhf_gradient;
-use chem_rs::molecule::element_symbol;
-use chem_rs::optimize::{OptimizeOptions, optimize_geometry};
-use chem_rs::scf::mulliken_charges;
-use chem_rs::units::{BOHR_IN_ANGSTROM, HARTREE_TO_EV};
-use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+use delta_fock::basis::builtin_basis_names;
+use delta_fock::gradient::rhf_gradient;
+use delta_fock::molecule::element_symbol;
+use delta_fock::optimize::{OptimizeOptions, optimize_geometry};
+use delta_fock::scf::mulliken_charges;
+use delta_fock::units::{BOHR_IN_ANGSTROM, HARTREE_TO_EV};
+use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let positional: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     if positional.len() != 2 {
-        eprintln!("usage: chem-rs <molecule.xyz> <basis> [--cartesian] [--gradient] [--optimize]");
+        eprintln!(
+            "usage: delta-fock <molecule.xyz> <basis> [--cartesian] [--gradient] [--optimize]"
+        );
         eprintln!("built-in basis sets: {}", builtin_basis_names().join(", "));
         return ExitCode::FAILURE;
     }
@@ -58,7 +60,7 @@ fn print_geometry(mol: &Molecule) {
     }
 }
 
-fn optimize(path: &str, basis_name: &str, form: AngularForm) -> chem_rs::Result<()> {
+fn optimize(path: &str, basis_name: &str, form: AngularForm) -> delta_fock::Result<()> {
     let mol = Molecule::from_xyz_file(path)?;
     let basis = BasisSet::new(&mol, basis_name, form)?;
     println!(
@@ -84,7 +86,7 @@ fn optimize(path: &str, basis_name: &str, form: AngularForm) -> chem_rs::Result<
     Ok(())
 }
 
-fn run(path: &str, basis_name: &str, form: AngularForm, gradient: bool) -> chem_rs::Result<()> {
+fn run(path: &str, basis_name: &str, form: AngularForm, gradient: bool) -> delta_fock::Result<()> {
     let mol = Molecule::from_xyz_file(path)?;
     let basis = BasisSet::new(&mol, basis_name, form)?;
 

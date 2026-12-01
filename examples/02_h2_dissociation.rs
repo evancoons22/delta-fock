@@ -10,14 +10,14 @@
 //! cargo run --release --example 02_h2_dissociation
 //! ```
 
-use chem_rs::integrals::{kinetic_matrix, nuclear_matrix, overlap_matrix};
-use chem_rs::linalg::{orthogonalizer, sym_eigen};
-use chem_rs::units::{BOHR_IN_ANGSTROM, HARTREE_TO_KCAL_MOL};
-use chem_rs::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
+use delta_fock::integrals::{kinetic_matrix, nuclear_matrix, overlap_matrix};
+use delta_fock::linalg::{orthogonalizer, sym_eigen};
+use delta_fock::units::{BOHR_IN_ANGSTROM, HARTREE_TO_KCAL_MOL};
+use delta_fock::{AngularForm, BasisSet, InitialGuess, Molecule, Rhf, ScfOptions};
 
 /// A hydrogen atom has one electron, so there is no electron repulsion: its
 /// energy in a basis is just the lowest eigenvalue of H_core (in the S metric).
-fn hydrogen_atom_energy(basis_name: &str) -> chem_rs::Result<f64> {
+fn hydrogen_atom_energy(basis_name: &str) -> delta_fock::Result<f64> {
     let atom = Molecule::from_angstrom(&[("H", [0.0; 3])], 0)?;
     let basis = BasisSet::new(&atom, basis_name, AngularForm::Spherical)?;
     let h = kinetic_matrix(&basis) + nuclear_matrix(&basis, &atom.point_charges());
@@ -26,7 +26,7 @@ fn hydrogen_atom_energy(basis_name: &str) -> chem_rs::Result<f64> {
     Ok(eps[0])
 }
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     for basis_name in ["sto-3g", "cc-pvdz"] {
         let e_atom = hydrogen_atom_energy(basis_name)?;
         let limit = 2.0 * e_atom;

@@ -1,6 +1,6 @@
 //! Physical constants and unit conversions.
 //!
-//! Everything inside chem-rs is in **atomic units**: lengths in bohr, energies
+//! Everything inside delta-fock is in **atomic units**: lengths in bohr, energies
 //! in hartree, masses in electron masses, and ħ = e = mₑ = 4πε₀ = 1. Convert
 //! only when reading input or printing output.
 

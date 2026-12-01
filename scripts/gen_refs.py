@@ -1,11 +1,11 @@
-"""Generate PySCF reference data for chem-rs tests.
+"""Generate PySCF reference data for delta-fock tests.
 
 Usage (from the repo root, with PySCF installed):
 
     python scripts/gen_refs.py
 
 Writes JSON files into tests/reference/. The basis sets are read from the
-same BSE JSON files that chem-rs embeds (data/basis/*.json), so both codes
+same BSE JSON files that delta-fock embeds (data/basis/*.json), so both codes
 use bit-identical exponents and contraction coefficients.
 """
 

@@ -23,7 +23,7 @@ def build_driver(binary):
     for line in artifacts.splitlines():
         item = json.loads(line)
         name = item.get("target", {}).get("name")
-        if name in {"chem_rs", "faer", "serde", "serde_json"}:
+        if name in {"delta_fock", "faer", "serde", "serde_json"}:
             for filename in item.get("filenames", []):
                 if filename.endswith(".rlib"):
                     args.extend(["--extern", f"{name}={filename}"])

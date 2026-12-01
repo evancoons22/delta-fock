@@ -1,6 +1,6 @@
 use std::fmt;
 
-/// The single error type used across chem-rs. Errors here are always
+/// The single error type used across delta-fock. Errors here are always
 /// "bad input" (unknown element, missing basis, odd electron count, ...),
 /// so a message is all we need.
 #[derive(Debug, Clone, PartialEq)]

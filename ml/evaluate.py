@@ -7,7 +7,7 @@ Every method starts from the same held-out geometries (`test`: same distortion r
 as training, `ood`: larger distortions than anything seen in training) and is charged
 one unit per Hartree-Fock energy+gradient evaluation, including the first.
 
-  bfgs              the chem-rs BFGS optimiser. The conventional baseline.
+  bfgs              the delta-fock BFGS optimiser. The conventional baseline.
   bfgs+hess         BFGS, inverse Hessian seeded from the surrogate at the start point.
   preopt+bfgs       minimise on the surrogate (free), then BFGS on HF from there.
   preopt+bfgs+hess  both: surrogate minimum as start, surrogate Hessian as seed.

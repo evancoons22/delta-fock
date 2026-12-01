@@ -10,10 +10,10 @@
 //! cargo run --release --example 04_basis_sets
 //! ```
 
-use chem_rs::units::{HARTREE_TO_EV, HARTREE_TO_KCAL_MOL};
-use chem_rs::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
+use delta_fock::units::{HARTREE_TO_EV, HARTREE_TO_KCAL_MOL};
+use delta_fock::{AngularForm, BasisSet, Molecule, Rhf, ScfOptions};
 
-fn main() -> chem_rs::Result<()> {
+fn main() -> delta_fock::Result<()> {
     let mol = Molecule::from_xyz_file("data/molecules/h2o.xyz")?;
     let hf_limit = -76.0675;
     println!("Water RHF energy versus basis set (HF limit ≈ {hf_limit} Eh)\n");
