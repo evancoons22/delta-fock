@@ -1,0 +1,447 @@
+\documentclass[border=3pt]{standalone}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[T1]{fontenc}
+\usepackage[charter]{mathdesign}
+\usepackage[scaled=0.86]{beramono}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,backgrounds,decorations.pathreplacing}
+
+% Exact palette from delta_fock_paper.tex and make_figures.py
+\definecolor{slate}{HTML}{1E293B}
+\definecolor{slateMid}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{border}{HTML}{CBD5E1}
+\definecolor{cardbg}{HTML}{F8FAFC}
+\definecolor{cblue}{HTML}{0284C7}
+\definecolor{cblueDark}{HTML}{0369A1}
+\definecolor{cblueTint}{HTML}{F0F9FF}
+\definecolor{cteal}{HTML}{0D9488}
+\definecolor{ctealTint}{HTML}{F0FDFA}
+\definecolor{camber}{HTML}{D97706}
+\definecolor{camberTint}{HTML}{FFFBEB}
+\definecolor{crose}{HTML}{E11D48}
+\definecolor{croseTint}{HTML}{FFF1F2}
+\definecolor{cgreen}{HTML}{16A34A}
+\definecolor{cgreenTint}{HTML}{F0FDF4}
+\definecolor{cpurple}{HTML}{7C3AED}
+\definecolor{cpurpleTint}{HTML}{F5F3FF}
+
+\newcommand{\bohr}{\,\mathrm{bohr}}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  font=\fontsize{7.8}{9.4}\selectfont,
+  card/.style={draw=border, line width=0.7pt, rounded corners=4.5pt, fill=cardbg},
+  subcard/.style={draw=border, line width=0.6pt, rounded corners=3.5pt, fill=white},
+  stagehdr/.style={font=\fontsize{8.8}{10.0}\selectfont\bfseries\color{slate}, anchor=west},
+  pill/.style={rounded corners=2.4pt, inner xsep=3.8pt, inner ysep=1.8pt, font=\fontsize{6.9}{7.8}\selectfont\bfseries},
+  flow/.style={->, line width=1.05pt, color=slateMid, rounded corners=3.5pt},
+  skipflow/.style={->, line width=1.15pt, color=cteal, rounded corners=4pt},
+]
+
+% ============================================================================
+% STAGE 1 (LEFT, x = 0.00..6.00): INPUT MOLECULE (CAFFEINE) + DF-JXC0 ANCHOR
+% ============================================================================
+\node[stagehdr] at (0.04, 10.92) {(a) Molecule $(Z,\mathbf{R})$ \& Local Receptive Field};
+
+% Molecule card
+\draw[card] (0.00, 3.50) rectangle (6.00, 10.65);
+
+% Clipped cutoff sphere + 24-atom caffeine geometry
+\begin{scope}
+  \clip[rounded corners=4.5pt] (0.04, 3.54) rectangle (5.96, 10.61);
+
+  % Exact oblique-projected coordinates of 24-atom caffeine (z=0 heavy atoms preserve exact 2D distances)
+  \coordinate (a0)  at (1.950, 7.519); % N  d=2.63 in
+  \coordinate (a1)  at (1.960, 6.615); % C  d=0.00 in (CENTER A)
+  \coordinate (a2)  at (2.762, 6.217); % N  d=2.60 in
+  \coordinate (a3)  at (3.497, 6.707); % C  d=4.48 in
+  \coordinate (a4)  at (3.465, 7.609); % C  d=5.24 in
+  \coordinate (a5)  at (2.663, 8.079); % C  d=4.72 in
+  \coordinate (a6)  at (4.318, 7.876); % N  d=7.77 out
+  \coordinate (a7)  at (4.798, 7.145); % C  d=8.39 out
+  \coordinate (a8)  at (4.330, 6.428); % N  d=6.91 out
+  \coordinate (a9)  at (1.298, 6.189); % O  d=2.29 in (PAIR B)
+  \coordinate (a10) at (2.570, 8.865); % O  d=6.78 out
+  \coordinate (a11) at (1.105, 7.943); % C  d=4.59 in
+  \coordinate (a12) at (2.803, 5.277); % C  d=4.60 in
+  \coordinate (a13) at (4.610, 8.764); % C  d=9.92 out
+  \coordinate (a14) at (5.494, 7.146); % H  d=10.39 out
+  \coordinate (a15) at (0.606, 7.443); % H  d=4.61 in
+  \coordinate (a16) at (1.220, 8.249); % H  d=5.95 in
+  \coordinate (a17) at (0.875, 8.456); % H  d=5.95 in
+  \coordinate (a18) at (3.485, 5.094); % H  d=6.26 in
+  \coordinate (a19) at (2.647, 4.918); % H  d=5.15 in
+  \coordinate (a20) at (2.302, 5.125); % H  d=5.15 in
+  \coordinate (a21) at (4.038, 9.182); % H  d=9.60 out
+  \coordinate (a22) at (5.174, 8.792); % H  d=11.18 out
+  \coordinate (a23) at (4.827, 9.000); % H  d=11.18 out
+
+  % True-scale cutoff sphere: r_cut = 6.5 bohr = 3.44 A -> 2.236 cm
+  \fill[cblue!8] (a1) circle (2.236);
+  \draw[cblue, dashed, line width=0.95pt] (a1) circle (2.236);
+
+  % Unobstructed radius arrow pointing into empty lower-left quadrant (-116 deg)
+  \draw[cblue!85, line width=0.7pt, -{Stealth[length=3.6pt]}]
+    (a1) -- ($(a1) + (-116:2.236)$);
+  \node[font=\fontsize{7.0}{8.0}\selectfont\bfseries\color{cblueDark}, fill=cblueTint, inner xsep=2.2pt, inner ysep=1pt, rounded corners=1.8pt]
+    at ($(a1) + (-116:1.38) + (-0.06, -0.05)$) {$r_{\mathrm{cut}}=6.5\bohr$};
+
+  % Subtle message-passing edges from in-cutoff heavy neighbors -> A
+  \foreach \nbr in {a0,a2,a3,a4,a5,a11,a12} {
+    \draw[cblue!55, densely dotted, line width=0.75pt, -{Stealth[length=3.2pt]}, shorten <=5pt, shorten >=6.5pt]
+      (\nbr) to[bend left=11] (a1);
+  }
+
+  % Bonds outside cutoff (muted)
+  \begin{scope}[opacity=0.40, line width=1.1pt, color=muted]
+    \draw (a4) -- (a6) -- (a7) -- (a8) -- (a3);
+    % Double bond C7=N8
+    \draw[line width=0.75pt] ($(a7)!0.18!(a8) + (-0.055,0.036)$) -- ($(a7)!0.82!(a8) + (-0.055,0.036)$);
+    \draw (a6) -- (a13);
+    % Carbonyl C5=O10
+    \draw ($(a5)+(-0.042,0)$) -- ($(a10)+(-0.042,0)$);
+    \draw ($(a5)+(0.042,0)$)  -- ($(a10)+(0.042,0)$);
+    \draw[line width=0.75pt] (a7)--(a14) (a13)--(a21) (a13)--(a22) (a13)--(a23);
+  \end{scope}
+
+  % Bonds inside cutoff (crisp)
+  \begin{scope}[line width=1.25pt, color=slateMid]
+    \draw (a0)--(a1)--(a2)--(a3)--(a4)--(a5)--(a0);
+    % Double bond C3=C4
+    \draw[line width=0.85pt] ($(a3)!0.16!(a4) + (-0.072,0)$) -- ($(a3)!0.84!(a4) + (-0.072,0)$);
+    \draw (a0)--(a11) (a2)--(a12);
+    % Subtle teal pair-highlight halo behind carbonyl C1=O9 (keeps C=O clearly a normal double bond)
+    \draw[cteal!18, line width=6.5pt, line cap=round] (a1) -- (a9);
+    % Standard slate double bond C1=O9 (perpendicular offset +/- 0.036 cm)
+    \draw[slateMid, line width=1.15pt] ($(a1)+(-0.020,0.031)$) -- ($(a9)+(-0.020,0.031)$);
+    \draw[slateMid, line width=1.15pt] ($(a1)+(0.020,-0.031)$) -- ($(a9)+(0.020,-0.031)$);
+    % C-H bonds inside
+    \draw[line width=0.8pt, color=muted]
+      (a11)--(a15) (a11)--(a16) (a11)--(a17)
+      (a12)--(a18) (a12)--(a19) (a12)--(a20);
+  \end{scope}
+
+  % Unit vector u_AB arrow cleanly separated on upper-left of C1=O9 (zero crossing with r_cut)
+  \draw[cteal, line width=1.05pt, -{Stealth[length=4.0pt]}]
+    ($(a1)!0.12!(a9) + (-0.14,0.22)$) -- ($(a1)!0.92!(a9) + (-0.14,0.22)$);
+  \node[font=\fontsize{7.3}{8.0}\selectfont\bfseries\color{cteal}, fill=cblueTint, fill opacity=0.88, text opacity=1, inner sep=0.8pt]
+    at (1.28, 6.80) {$\mathbf{u}_{AB}$};
+
+  % Subtle equivariant vector arrows V_A emerging from atom A (cleanly clear of u_AB)
+  \draw[camber, line width=0.9pt, -{Stealth[length=3.4pt]}] (a1) -- ++(0.46, 0.42);
+  \draw[camber!80, line width=0.8pt, -{Stealth[length=3.1pt]}] (a1) -- ++(-0.18, 0.46);
+  \node[font=\fontsize{7.2}{8.0}\selectfont\bfseries\color{camber}] at (2.58, 7.16) {$\mathbf{V}_A$};
+
+  % Atom drawing styles
+  \tikzset{
+    atomC/.style={circle, inner sep=0pt, minimum size=7.6pt, draw=slate, line width=0.55pt, fill=slateMid},
+    atomN/.style={circle, inner sep=0pt, minimum size=7.6pt, draw=cblueDark, line width=0.55pt, fill=cblue},
+    atomO/.style={circle, inner sep=0pt, minimum size=7.6pt, draw=crose!85!black, line width=0.55pt, fill=crose},
+    atomH/.style={circle, inner sep=0pt, minimum size=4.8pt, draw=muted, line width=0.5pt, fill=white},
+  }
+
+  % Atoms OUTSIDE cutoff (muted)
+  \begin{scope}[opacity=0.40]
+    \node[atomN] at (a6) {};
+    \node[atomC] at (a7) {};
+    \node[atomN] at (a8) {};
+    \node[atomO] at (a10) {};
+    \node[atomC] at (a13) {};
+    \foreach \h in {a14,a21,a22,a23} \node[atomH] at (\h) {};
+  \end{scope}
+
+  % Atoms INSIDE cutoff
+  \node[atomN] at (a0) {};
+  \node[atomN] at (a2) {};
+  \node[atomC] at (a3) {};
+  \node[atomC] at (a4) {};
+  \node[atomC] at (a5) {};
+  \node[atomC] at (a11) {};
+  \node[atomC] at (a12) {};
+  \foreach \h in {a15,a16,a17,a18,a19,a20} \node[atomH] at (\h) {};
+
+  % Highlighted Atom A (carbonyl C1) and Atom B (carbonyl O9)
+  \draw[camber, line width=1.35pt, fill=camberTint] (a1) circle (0.215);
+  \node[atomC, minimum size=8.0pt] at (a1) {};
+  \node[font=\fontsize{8.4}{9.0}\selectfont\bfseries\color{camber}, fill=cblueTint, fill opacity=0.8, text opacity=1, inner sep=0.6pt]
+    at (2.34, 6.66) {$A$};
+
+  \draw[cteal, line width=1.25pt, fill=ctealTint] (a9) circle (0.205);
+  \node[atomO, minimum size=7.8pt] at (a9) {};
+  \node[font=\fontsize{8.4}{9.0}\selectfont\bfseries\color{cteal}] at (0.88, 6.18) {$B$};
+
+  % Outside cutoff annotation (cleanly in lower-right open corner)
+  \node[font=\fontsize{7.0}{8.2}\selectfont\color{muted}, align=center, fill=cardbg, fill opacity=0.90, text opacity=1, inner sep=1.8pt, rounded corners=2pt]
+    at (4.92, 5.25) {outside cutoff\\$r_{AC} > 6.5\bohr$\\$\Rightarrow \Delta F_{AC} = 0$};
+\end{scope}
+
+% Top caption & element legend inside molecule card
+\node[font=\fontsize{7.6}{8.6}\selectfont\bfseries\color{slate}, anchor=west] at (0.20, 10.32)
+  {Unseen Caffeine \normalfont\color{muted}(24 atoms, 246 AOs)};
+\begin{scope}[shift={(3.92, 9.86)}]
+  \fill[slateMid] (0.00,0) circle (0.075); \node[font=\fontsize{6.8}{7.5}\selectfont\color{muted}, anchor=west] at (0.09,0) {C};
+  \fill[cblue]    (0.50,0) circle (0.075); \node[font=\fontsize{6.8}{7.5}\selectfont\color{muted}, anchor=west] at (0.59,0) {N};
+  \fill[crose]    (1.02,0) circle (0.075); \node[font=\fontsize{6.8}{7.5}\selectfont\color{muted}, anchor=west] at (1.11,0) {O};
+  \draw[muted, fill=white, line width=0.5pt] (1.52,0) circle (0.062); \node[font=\fontsize{6.8}{7.5}\selectfont\color{muted}, anchor=west] at (1.60,0) {H};
+\end{scope}
+
+% Bottom caption inside molecule card (fits with ample margin)
+\node[font=\fontsize{6.9}{8.0}\selectfont\color{muted}, anchor=center] at (3.00, 3.82)
+  {Local cutoff $\Rightarrow O(N_{\mathrm{atom}})$ ML; transfers from $\le 12$ atoms};
+
+% ---- Screened Anchor Box (DF-JXC0) below Molecule ----
+\draw[draw=cteal!75, line width=0.85pt, rounded corners=4.5pt, fill=ctealTint] (0.00, 0.00) rectangle (6.00, 2.92);
+\node[font=\fontsize{8.1}{9.2}\selectfont\bfseries\color{cteal!90!black}, anchor=west] at (0.20, 2.58)
+  {Screened 0-$K$ Anchor (\texttt{DF-JXC0})};
+\node[pill, fill=cteal!16, text=cteal!90!black, anchor=east] at (5.82, 2.58) {1.53\,s};
+
+\node[font=\fontsize{7.5}{9.0}\selectfont\color{slate}, anchor=west] at (0.20, 1.80)
+  {$F_{\mathrm{base}} = H_{\mathrm{core}} + J_{\mathrm{DF}}(P_{\mathrm{minao}}) + V_{\mathrm{xc}}^{\mathrm{PBE}}(P_{\mathrm{minao}};\,\text{lvl }0)$};
+\node[font=\fontsize{7.0}{8.6}\selectfont\color{slateMid}, anchor=west, align=left] at (0.20, 0.76)
+  {$\bullet\;$Zero exact 4c-ERIs, zero exact $K$ ($6.4\times$ faster build)\\[1.5pt]
+   $\bullet\;$Cancels $-Z/r$ nuclear tail $\Rightarrow \Delta F$ decays $< 6.5\bohr$};
+
+% Arrow: Molecule -> DF-JXC0
+\draw[flow, color=cteal] (3.00, 3.50) -- (3.00, 2.92);
+
+% ============================================================================
+% STAGE 2 (CENTER, x = 6.55..15.20): O(3)-EQUIVARIANT DELTAFOCKNET
+% ============================================================================
+\node[stagehdr] at (6.58, 10.92) {(b) $O(3)$-Equivariant \texttt{DeltaFockNet}};
+\node[pill, fill=cblue!14, text=cblueDark, anchor=east] at (15.20, 10.92) {273k params $\cdot$ 1.46\,ms Rust};
+
+% Outer DeltaFockNet container
+\draw[draw=cblue!65, line width=0.9pt, rounded corners=5pt, fill=cblueTint!55]
+  (6.55, 1.88) rectangle (15.20, 10.65);
+
+% ---- Sub-block 2a: Exact O(3) Physics Input Features ----
+\draw[subcard, draw=cblue!45] (6.78, 8.38) rectangle (14.97, 10.40);
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries\color{slate}, anchor=west] at (6.95, 10.12)
+  {1. Exact $O(3)$ Geometry \& $(F_{\mathrm{base}}, S)$ Physics Features};
+
+% Node features chip
+\draw[rounded corners=3pt, draw=camber!55, fill=camberTint!75, line width=0.55pt]
+  (6.94, 8.55) rectangle (10.80, 9.84);
+\node[font=\fontsize{6.9}{8.4}\selectfont\color{slate}, anchor=north west, align=left] at (7.05, 9.77)
+  {\bfseries\color{camber!90!black}Node $A$ \normalfont\color{muted}(on-site $F_{\mathrm{base},AA}, S_{AA}$):\\
+   $Z_A$ emb + $18$ inv.\ (traces, norms)\\
+   $2\,\mathbf{v}_A^{\mathrm{phys}}$ $(s,p)$,\; $2\,\mathbf{Q}_A^{\mathrm{phys}}$ $(p,p)$};
+
+% Edge features chip
+\draw[rounded corners=3pt, draw=cteal!55, fill=ctealTint!75, line width=0.55pt]
+  (10.96, 8.55) rectangle (14.82, 9.84);
+\node[font=\fontsize{6.9}{8.4}\selectfont\color{slate}, anchor=north west, align=left] at (11.07, 9.77)
+  {\bfseries\color{cteal!90!black}Pair $(A,B)$ \normalfont\color{muted}($r_{AB} < 6.5\bohr$):\\
+   $24$ Gaussian $\mathrm{RBF}(r_{AB}) + \mathbf{u}_{AB}$\\
+   $10$ inv.\ ($\|S_{AB}\|, \|F_{AB}\|, \mathrm{Tr}\,S^\top F$)};
+
+% ---- Sub-block 2b: 3x PaiNN Equivariant Message Passing ----
+\draw[subcard, draw=cblue!55, line width=0.7pt] (6.78, 5.92) rectangle (14.97, 7.98);
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries\color{cblueDark}, anchor=west] at (6.95, 7.68)
+  {2. $3\times$ PaiNN Message Passing};
+\node[pill, fill=cblue!12, text=cblueDark, anchor=east] at (14.82, 7.68) {Batched GEMM (51\% Rust)};
+
+\node[font=\fontsize{7.0}{8.6}\selectfont\color{slate}, anchor=north west, align=left] at (6.95, 7.42)
+  {$\bullet\;$Updates scalars $s_A \in \mathbb{R}^{48}$ \& vectors $\mathbf{V}_A \in \mathbb{R}^{48\times 3}$ ($r_{AB}<6.5\bohr$)\\[1.5pt]
+   $\bullet\;$Neighbor quadrupoles $\mathbf{Q}_A^{(k)} = \sum_B w_k(s_B, r_{AB})\,\mathbf{u}_{AB}\mathbf{u}_{AB}^\top$ \color{muted}(planar $\pi/d$ split)\\[1.5pt]
+   $\bullet\;$Fuses learned + physics channels: $\mathbf{V}_A \oplus \mathbf{v}_A^{\mathrm{phys}}$ and $\mathbf{Q}_A^{(1,2)} \oplus \mathbf{Q}_A^{\mathrm{phys}}$};
+
+% Arrow 2a -> 2b
+\draw[flow, color=cblueDark] (10.88, 8.38) -- (10.88, 7.98);
+
+% ---- Sub-block 2c: Shared-Basis Spherical-Harmonic Block Heads ----
+\draw[subcard, draw=cpurple!55, line width=0.7pt] (6.78, 2.12) rectangle (14.97, 5.52);
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries\color{cpurple!90!black}, anchor=west] at (6.95, 5.22)
+  {3. Spherical-Harmonic Block Heads};
+\node[pill, fill=cpurpleTint, text=cpurple, anchor=east] at (14.82, 5.22) {$O(3)$ err $4.7\times 10^{-16}$};
+
+\node[font=\fontsize{6.9}{7.9}\selectfont\color{slateMid}, anchor=west] at (6.95, 4.78)
+  {Shared tensor basis $\{\mathbf{e}_k\}_{k=0}^4,\,\mathbf{Q}_k$, $d$-tensors $\{T_m\}_{m=0}^4$ for $(s,p,d)$ blocks:};
+
+% On-site head subcard
+\draw[rounded corners=3.2pt, draw=camber!75, fill=camberTint, line width=0.7pt]
+  (6.94, 2.30) rectangle (10.80, 4.46);
+\node[font=\fontsize{7.5}{8.5}\selectfont\bfseries\color{camber!90!black}, anchor=west] at (7.06, 4.20)
+  {On-Site Head \normalfont\color{muted}(per $Z_A$)};
+\node[font=\fontsize{6.9}{8.2}\selectfont\color{slate}, anchor=north west, align=left] at (7.06, 3.94)
+  {In: $(s_A, \mathbf{V}_A, \mathbf{v}_A^{\mathrm{phys}}, \mathbf{Q}_A)$\\
+   Scalar MLP $\to$ tensor weights\\
+   Symmetric diagonal block:\\[2pt]
+   \bfseries\color{camber!90!black}$\Delta F_{AA}$ \normalfont\color{muted}($14{\times}14$ C/N/O, $5{\times}5$ H)};
+
+% Off-site head subcard
+\draw[rounded corners=3.2pt, draw=cteal!75, fill=ctealTint, line width=0.7pt]
+  (10.96, 2.30) rectangle (14.82, 4.46);
+\node[font=\fontsize{7.5}{8.5}\selectfont\bfseries\color{cteal!90!black}, anchor=west] at (11.08, 4.20)
+  {Off-Site Head \normalfont\color{muted}(per $Z_A \le Z_B$)};
+\node[font=\fontsize{6.9}{8.2}\selectfont\color{slate}, anchor=north west, align=left] at (11.08, 3.94)
+  {In: $(s_A, s_B, \mathbf{V}_A, \mathbf{V}_B, \mathbf{u}_{AB}, \mathbf{Q}_{A,B})$\\
+   Modulated by $f_{\mathrm{cut}}(r_{AB})$\\
+   Pair block \& transpose:\\[2pt]
+   \bfseries\color{cteal!90!black}$\Delta F_{AB},\; \Delta F_{BA} = \Delta F_{AB}^\top$};
+
+% Split arrows 2b -> 2c heads
+\draw[flow, color=cblueDark] (8.87, 5.92) -- (8.87, 5.52);
+\draw[flow, color=cblueDark] (12.89, 5.92) -- (12.89, 5.52);
+
+% ---- Arrows from Stage 1 into Stage 2 ----
+% Geometry (Z, R) from Molecule -> 2a
+\draw[flow, color=slateMid] (6.00, 9.40) -- (6.78, 9.40);
+% Physics features (F_base, S) from DF-JXC0 -> 2a (clean vertical gutter at x=6.28)
+\draw[skipflow, dashed] (6.00, 2.25) -- (6.28, 2.25) -- (6.28, 8.95) -- (6.78, 8.95);
+\node[font=\fontsize{6.8}{7.6}\selectfont\bfseries\color{cteal}, rotate=90, fill=white, inner xsep=2pt, inner ysep=0.6pt]
+  at (6.28, 5.65) {$(F_{\mathrm{base}}, S)$};
+
+% ---- Training note card at bottom of Stage 2 ----
+\draw[rounded corners=3.5pt, draw=border, fill=cardbg, line width=0.6pt]
+  (6.55, 0.00) rectangle (15.20, 0.88);
+\node[font=\fontsize{7.0}{8.0}\selectfont\color{slateMid}, align=center] at (10.88, 0.44)
+  {\textbf{\color{slate}Training:} $\le 12$-atom organics, \texttt{full\_mo} loss (\texttt{oo+vo+vv}) $\to$ zero intruder states};
+
+% ============================================================================
+% STAGE 3 (RIGHT, x = 16.05..22.05): ASSEMBLY, 1-FOCK BUILD & BRACKET GATE
+% ============================================================================
+\node[stagehdr] at (16.08, 10.92) {(c) Assembly, 1-Fock Build \& Gate};
+
+% ---- Sub-box 3a: Local AO Matrix Assembly + Residual Addition ----
+\draw[card] (16.05, 6.20) rectangle (22.05, 10.65);
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries\color{slate}, anchor=west] at (16.25, 10.35)
+  {Predicted Fock $\hat{F} = F_{\mathrm{base}} + \Delta F_\theta$};
+
+% Draw crisp 6x6 block-structured symmetric AO matrix for Delta F_theta
+\begin{scope}[shift={(16.32, 7.12)}]
+  \def\cs{0.46}
+  % Base grid (white = zero outside cutoff)
+  \fill[white] (0,0) rectangle (6*\cs, 6*\cs);
+
+  % Nearby in-cutoff off-diagonal blocks (soft blue)
+  \foreach \r/\c in {0/2,2/0, 0/3,3/0, 1/2,2/1, 2/3,3/2, 2/4,4/2, 3/4,4/3, 4/5,5/4} {
+    \fill[cblue!22] (\c*\cs, {(5-\r)*\cs}) rectangle ({(\c+1)*\cs}, {(6-\r)*\cs});
+  }
+  % Other diagonal blocks (light amber)
+  \foreach \d in {1,2,3,4,5} {
+    \fill[camber!26] (\d*\cs, {(5-\d)*\cs}) rectangle ({(\d+1)*\cs}, {(6-\d)*\cs});
+  }
+  % Highlighted Atom A diagonal block (0,0)
+  \fill[camber!80] (0*\cs, 5*\cs) rectangle (1*\cs, 6*\cs);
+  % Highlighted Pair (A,B) symmetric blocks (0,1) and (1,0)
+  \fill[cteal!78] (1*\cs, 5*\cs) rectangle (2*\cs, 6*\cs);
+  \fill[cteal!78] (0*\cs, 4*\cs) rectangle (1*\cs, 5*\cs);
+
+  % Grid lines & outer frame
+  \draw[border, line width=0.4pt] (0,0) grid[step=\cs] (6*\cs, 6*\cs);
+  \draw[slateMid, line width=0.75pt] (0,0) rectangle (6*\cs, 6*\cs);
+
+  % Block labels inside matrix
+  \node[font=\fontsize{6.4}{6.8}\selectfont\bfseries\color{white}] at (0.5*\cs, 5.5*\cs) {$AA$};
+  \node[font=\fontsize{6.4}{6.8}\selectfont\bfseries\color{white}] at (1.5*\cs, 5.5*\cs) {$AB$};
+  \node[font=\fontsize{6.4}{6.8}\selectfont\bfseries\color{white}] at (0.5*\cs, 4.5*\cs) {$BA$};
+  \node[font=\fontsize{7.2}{7.6}\selectfont\color{muted!80}] at (4.5*\cs, 4.5*\cs) {$0$};
+  \node[font=\fontsize{7.2}{7.6}\selectfont\color{muted!80}] at (1.5*\cs, 1.5*\cs) {$0$};
+
+  % Matrix label below
+  \node[font=\fontsize{7.3}{8.2}\selectfont\bfseries\color{slate}] at (3*\cs, -0.30) {$\Delta F_\theta$ \normalfont\color{muted}(local AO blocks)};
+  % Clean legend row at bottom of card
+  \fill[camber!80] (0.00, -0.74) rectangle (0.20, -0.56);
+  \node[font=\fontsize{6.6}{7.2}\selectfont\color{muted}, anchor=west] at (0.24, -0.65) {on-site};
+  \fill[cteal!78] (1.30, -0.74) rectangle (1.50, -0.56);
+  \node[font=\fontsize{6.6}{7.2}\selectfont\color{muted}, anchor=west] at (1.54, -0.65) {pair};
+  \draw[border, fill=white, line width=0.45pt] (2.34, -0.74) rectangle (2.54, -0.56);
+  \node[font=\fontsize{6.6}{7.2}\selectfont\color{muted}, anchor=west] at (2.58, -0.65) {$r>6.5\bohr$};
+\end{scope}
+
+% Residual addition (+) and F_hat box on right of matrix
+\node[circle, draw=cteal, fill=ctealTint, line width=0.95pt, inner sep=1.6pt,
+      font=\fontsize{10.5}{10.5}\selectfont\bfseries\color{cteal}] (plus) at (19.80, 8.50) {$+$};
+\draw[flow, color=slateMid] (19.10, 8.50) -- (plus.west);
+
+\draw[rounded corners=3.5pt, draw=cblueDark, fill=cblueTint, line width=0.85pt]
+  (20.38, 7.72) rectangle (21.84, 9.28);
+\node[font=\fontsize{9.2}{10.2}\selectfont\bfseries\color{cblueDark}, align=center] at (21.11, 8.70) {$\hat{F}$};
+\node[font=\fontsize{6.7}{7.8}\selectfont\color{slateMid}, align=center] at (21.11, 8.12) {$246{\times}246$\\[-0.5pt]sym.\ AO};
+\draw[flow, color=cblueDark] (plus.east) -- (20.38, 8.50);
+
+% ---- TWO PARALLEL NON-CROSSING LANES IN GUTTER BETWEEN STAGE 2 AND STAGE 3 ----
+% Lane 1 (x = 15.48): Delta F_AA, Delta F_AB from Block Heads -> Delta F_theta matrix
+\draw[line width=1.05pt, color=cblueDark, -{Stealth[length=4pt]}, rounded corners=4pt]
+  (14.97, 3.38) -- (15.48, 3.38) -- (15.48, 8.50) -- (16.30, 8.50);
+\node[font=\fontsize{6.4}{7.2}\selectfont\bfseries\color{cblueDark}, rotate=90, fill=white, inner xsep=2pt, inner ysep=0.5pt]
+  at (15.48, 6.20) {$\Delta F_{AA},\,\Delta F_{AB}$};
+
+% Lane 2 (bottom rail y = 1.38 -> x = 15.84 -> y = 5.96 -> plus.south): Skip connection F_base
+\draw[skipflow]
+  (6.00, 1.38) -- (15.84, 1.38) -- (15.84, 5.96) -- (19.80, 5.96) -- (plus.south);
+\node[font=\fontsize{7.1}{8.0}\selectfont\bfseries\color{cteal}, fill=white, inner xsep=4pt, inner ysep=1pt]
+  at (10.88, 1.38) {Skip connection: $F_{\mathrm{base}}$ (\texttt{DF-JXC0})};
+
+% ---- Sub-box 3b: Single Exact Target Fock Build ----
+\draw[subcard, draw=cblue!65, line width=0.75pt, fill=cblueTint!45]
+  (16.05, 3.74) rectangle (22.05, 5.70);
+\node[font=\fontsize{7.9}{9.0}\selectfont\bfseries\color{cblueDark}, anchor=west] at (16.25, 5.40)
+  {1 Exact Target Fock Build};
+\node[pill, fill=cblue!15, text=cblueDark, anchor=east] at (21.88, 5.40) {9.84\,s};
+
+\node[font=\fontsize{7.0}{8.7}\selectfont\color{slate}, anchor=north west, align=left] at (16.25, 5.14)
+  {1.\ Diag.\ $\hat{F} C_1 = S C_1 \varepsilon_1 \;\to\; P_1$\\[1pt]
+   2.\ Exact $F_1 = F^{\mathrm{B3LYP}}(P_1) \;\to\;$ diag.\ $P_2$\\[1pt]
+   \color{slateMid}$\Rightarrow E_{\mathrm{var}}[P_1],\; E_H = E_{\mathrm{var}} + \mathrm{Tr}[(P_2{-}P_1)F_1]$};
+
+% Arrow from F_hat -> 1-Fock Build
+\draw[flow, color=cblueDark] (21.11, 7.72) -- (21.11, 5.70);
+
+% ---- Sub-box 3c: Variational-Harris Bracket & Free OOD Gate ----
+\draw[card, draw=cgreen!70, fill=white, line width=0.8pt]
+  (16.05, 0.00) rectangle (22.05, 3.32);
+\node[font=\fontsize{7.8}{8.8}\selectfont\bfseries\color{slate}, anchor=west] at (16.25, 3.02)
+  {Bracket \& Free OOD Gate};
+\node[pill, fill=cgreenTint, text=cgreen!90!black, anchor=east] at (21.88, 3.02) {100\% KS-DFT};
+
+% Energy bracket visual axis
+\begin{scope}[shift={(16.40, 1.82)}]
+  % Shaded containment interval
+  \fill[cgreen!14, rounded corners=2pt] (0.55, -0.17) rectangle (4.75, 0.17);
+  % Axis line
+  \draw[slateMid, line width=0.8pt, -{Stealth[length=3.6pt]}] (0.00, 0) -- (5.32, 0);
+  % Left bound E_H
+  \draw[cteal, line width=1.6pt] (0.55, -0.25) -- (0.55, 0.25);
+  \node[font=\fontsize{7.1}{8.0}\selectfont\bfseries\color{cteal}, anchor=north] at (0.55, -0.26) {$E_H[P_1]$};
+  % Right bound E_var
+  \draw[crose, line width=1.6pt] (4.75, -0.25) -- (4.75, 0.25);
+  \node[font=\fontsize{7.1}{8.0}\selectfont\bfseries\color{crose}, anchor=north] at (4.75, -0.26) {$E_{\mathrm{var}}[P_1]$};
+  % Midpoint E_mid (blue diamond)
+  \node[diamond, fill=cblue, draw=cblueDark, inner sep=1.7pt, line width=0.55pt] at (2.65, 0) {};
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries\color{cblueDark}, anchor=north] at (2.55, -0.26) {$E_{\mathrm{mid}}$};
+  % True E_SCF (green star clearly offset inside bracket)
+  \node[star, star points=5, star point ratio=2.1, fill=cgreen!90!black, inner sep=1.35pt] at (3.28, 0) {};
+  \node[font=\fontsize{6.8}{7.5}\selectfont\bfseries\color{cgreen!85!black}, anchor=south] at (3.32, 0.16) {$E_{\mathrm{SCF}}$};
+  % Bracket width W dimension arrow well above E_SCF
+  \draw[slate, line width=0.7pt, {Stealth[length=3.2pt]}-{Stealth[length=3.2pt]}]
+    (0.57, 0.66) -- (4.73, 0.66);
+  \node[font=\fontsize{7.0}{7.8}\selectfont\bfseries\color{slate}, fill=white, inner xsep=3pt]
+    at (2.65, 0.68) {width $W = E_{\mathrm{var}} - E_H$};
+\end{scope}
+
+% Two gate decision pills at bottom
+\draw[rounded corners=3.2pt, draw=cgreen!75, fill=cgreenTint, line width=0.65pt]
+  (16.23, 0.16) rectangle (19.05, 1.06);
+\node[font=\fontsize{6.9}{8.2}\selectfont\color{slate}, align=center] at (17.64, 0.61)
+  {\bfseries\color{cgreen!85!black}$W \le \tau$: Accept $E_{\mathrm{mid}}$\\
+   \color{slateMid}1 Fock $\cdot$ \textbf{14.4$\times$} speedup};
+
+\draw[rounded corners=3.2pt, draw=camber!80, fill=camberTint, line width=0.65pt]
+  (19.19, 0.16) rectangle (21.88, 1.06);
+\node[font=\fontsize{6.9}{8.2}\selectfont\color{slate}, align=center] at (20.53, 0.61)
+  {\bfseries\color{camber!90!black}$W > \tau$: DIIS from $P_1$\\
+   \color{slateMid}exact SCF $\cdot$ 0 silent fails};
+
+% Arrow 3b -> 3c
+\draw[flow, color=cblueDark] (19.05, 3.74) -- (19.05, 3.32);
+
+\end{tikzpicture}
+\end{document}
