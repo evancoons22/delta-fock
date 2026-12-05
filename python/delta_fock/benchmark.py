@@ -113,9 +113,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "molecules",
         nargs="*",
-        default=["caffeine"],
+        default=["alanine_dipeptide"],
         help=(
-            "Molecule name(s) or .xyz file path(s). "
+            "Molecule name(s) or .xyz file path(s) (default: alanine_dipeptide). "
             f"Built-ins: {', '.join(BUILTIN_MOLECULES.keys())}."
         ),
     )

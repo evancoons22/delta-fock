@@ -72,7 +72,7 @@ When a molecule's variational–Harris bracket width `W` exceeds `fallback_thres
 Run the included comparison CLI or script on any `.xyz` file or built-in molecule (`water`, `ethanol`, `benzene`, `paracetamol`, `aspirin`, `alanine_dipeptide`, `caffeine`):
 
 ```sh
-uv run delta-fock-bench caffeine
+uv run delta-fock-bench
 uv run python scripts/benchmark_pyscf.py data/molecules/benzene.xyz alanine_dipeptide
 ```
 
