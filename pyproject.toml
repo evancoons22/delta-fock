@@ -1,0 +1,57 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "delta-fock"
+version = "0.1.0"
+description = "Physics-anchored Delta-Hamiltonian SCF acceleration for PySCF powered by a pure-Rust O(3)-equivariant neural network"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10,<3.14"
+authors = [{ name = "Evan Coons" }]
+keywords = [
+    "quantum-chemistry",
+    "dft",
+    "scf",
+    "pyscf",
+    "rust",
+    "equivariant-neural-network",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "pyscf>=2.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/evancoons22/delta-fock"
+Repository = "https://github.com/evancoons22/delta-fock"
+
+[project.scripts]
+delta-fock-bench = "delta_fock.benchmark:main"
+
+[tool.maturin]
+features = ["python"]
+module-name = "delta_fock._native"
+python-source = "python"
+include = [
+    { path = "python/delta_fock/weights/*.dfnet", format = ["sdist", "wheel"] },
+]

@@ -26,6 +26,8 @@ pub mod integrals;
 pub mod linalg;
 pub mod molecule;
 pub mod optimize;
+#[cfg(feature = "python")]
+mod python;
 pub mod response;
 pub mod saddle;
 pub mod sample;

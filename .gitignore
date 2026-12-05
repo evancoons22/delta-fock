@@ -2,5 +2,10 @@
 /data/ml/
 /ml/runs/
 /ml/.venv/
+/.venv/
+/dist/
+*.egg-info/
+python/delta_fock/*.so
+python/delta_fock/*.pyd
 __pycache__/
 /data/theozyme/model_*.json

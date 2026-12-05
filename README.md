@@ -19,14 +19,67 @@
    - **Built-in basis sets:** `sto-3g`, `6-31g`, `6-31g*`, `cc-pvdz` (elements H–Ne, Cartesian or spherical).
    - **Validated against PySCF 2.11.0** to $10^{-10}\ E_h$ in energy and $10^{-10}\ E_h/\text{bohr}$ in analytic gradients.
 
-2. **Physics-anchored ML & response acceleration (`src/delta_fock.rs`, `ml/`):**
+2. **Physics-anchored ML & response acceleration (`src/delta_fock.rs`, `src/python.rs`, `python/delta_fock/`, `ml/`):**
    - **Equivariant $\Delta$-Hamiltonian SCF acceleration (`DeltaFockNet`):** an $O(3)$-equivariant neural network trained only on $\le 12$-atom organics and anchored on a screened zero-exact-exchange Hamiltonian (`DF-JXC0`), reducing 20–25 cycle hybrid-DFT (`B3LYP/def2-SVP`) SCF on unseen 20–24 atom drugs/peptides to a single exact Fock build (up to **14.4×** cold-start wall-clock speedup on caffeine, **0.34 kcal/mol** relative conformer MAE on alanine dipeptide) with an ensemble-free variational–Harris bracket gate.
-   - **Pure-Rust ML inference (`src/delta_fock.rs`):** zero-dependency Rust inference loading compact `1.1 MB` `.dfnet` checkpoints in **0.42–1.46 ms** (242×–515× faster than PyTorch CPU, $\le 1.49 \times 10^{-7}\ E_h$ parity).
+   - **Pure-Rust ML inference & drop-in PySCF package (`delta-fock`):** zero-dependency Rust inference loading compact `1.1 MB` `.dfnet` checkpoints in **0.42–1.46 ms** (242×–515× faster than PyTorch CPU, $\le 1.49 \times 10^{-7}\ E_h$ parity), packaged via PyO3/maturin so Python users can install it with `uv` or `pip` and accelerate `pyscf.dft.RKS` in one line.
    - **Earlier tracks:** delta-learning geometry optimization (`ml/chemrl/`), tight-binding conformational screening, and CPHF electrostatic active-site design (`ml/theozyme/`).
 
 ---
 
-## Install & Test
+## Install & Use in Python (PySCF drop-in)
+
+`delta-fock` builds as a standard Python package (via `maturin` + PyO3) with the trained `B3LYP/def2-SVP` (`DF-JXC0`) checkpoint bundled inside the wheel — no PyTorch required at runtime.
+
+```sh
+# Install with uv (from a local checkout or git URL)
+uv pip install .
+# or add to a uv project:
+uv add git+https://github.com/evancoons22/delta-fock.git
+
+# Or install with pip
+pip install .
+```
+
+### Drop-in PySCF usage
+
+```python
+from pyscf import dft, gto
+import delta_fock
+
+mol = gto.M(atom="O 0 0 0; H 0 0.757 0.587; H 0 -0.757 0.587", basis="def2-svp")
+
+# Option A: wrap an existing PySCF RKS object
+mf = delta_fock.accelerate(dft.RKS(mol, xc="b3lyp"))
+e_tot = mf.kernel()
+
+# Option B: drop-in RKS constructor
+mf = delta_fock.RKS(mol, xc="b3lyp")
+e_tot = mf.kernel()
+
+print(mf.delta_fock_info)  # e_var, e_harris, e_mid, bracket_width_kcal, timings, fell_back
+```
+
+When a molecule's variational–Harris bracket width `W` exceeds `fallback_threshold_kcal` (default `100.0` kcal/mol) or when the basis/elements are outside the checkpoint's domain, `delta-fock` automatically falls back to exact PySCF SCF.
+
+### Benchmark against PySCF
+
+Run the included comparison CLI or script on any `.xyz` file or built-in molecule (`water`, `ethanol`, `benzene`, `paracetamol`, `aspirin`, `alanine_dipeptide`, `caffeine`):
+
+```sh
+uv run delta-fock-bench caffeine
+uv run python scripts/benchmark_pyscf.py data/molecules/benzene.xyz alanine_dipeptide
+```
+
+Run the Python integration tests:
+
+```sh
+uv sync --extra dev
+uv run pytest python/tests/test_pyscf_plugin.py -v
+```
+
+---
+
+## Install & Test (Rust)
 
 ### Prerequisites
 
@@ -97,7 +150,8 @@ See [ml/README.md](ml/README.md) and the `Reproduce` sections in [docs/research/
 
 | Path | Contents |
 |---|---|
-| `src/` | Pure-Rust library: molecule, basis, McMurchie–Davidson integrals, RHF/DIIS, gradients, BFGS, CPHF response, Hessians, P-RFO, and native `DeltaFockModel` (`src/delta_fock.rs`) |
+| `src/` | Pure-Rust library: molecule, basis, McMurchie–Davidson integrals, RHF/DIIS, gradients, BFGS, CPHF response, Hessians, P-RFO, native `DeltaFockModel` (`src/delta_fock.rs`), and optional PyO3 bindings (`src/python.rs`) |
+| `python/` | `delta-fock` Python package (`delta_fock.accelerate`, `delta_fock.RKS`, `delta-fock-bench` CLI, bundled `.dfnet` weights, and pytest suite) |
 | `examples/` | Seven runnable, commented walkthroughs (`01`–`07`) |
 | `tests/` | Validation against PySCF reference fixtures (`tests/reference/`) and physical invariants |
 | `data/` | Basis sets (Basis Set Exchange JSON), molecule `.xyz` geometries, and theozyme reaction benchmarks |
