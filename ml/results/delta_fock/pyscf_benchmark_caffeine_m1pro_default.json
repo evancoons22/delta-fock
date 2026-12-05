@@ -1,0 +1,15 @@
+{
+  "command": "uv run python scripts/benchmark_pyscf.py caffeine",
+  "name": "caffeine",
+  "n_atoms": 24,
+  "n_ao": 246,
+  "e_pyscf_eh": -679.88124287,
+  "e_delta_fock_eh": -679.88124287,
+  "bracket_width_kcal": 111.28,
+  "pyscf_cycles": 14,
+  "delta_fock_builds": 14,
+  "fell_back": true,
+  "t_pyscf_s": 80.992,
+  "t_delta_fock_s": 65.475,
+  "speedup": 1.24
+}

@@ -687,6 +687,11 @@ impl DeltaFockModel {
     pub fn load(path: impl AsRef<Path>) -> Result<Self> {
         let bytes = fs::read(path.as_ref())
             .map_err(|e| Error(format!("read {}: {e}", path.as_ref().display())))?;
+        Self::from_bytes(&bytes)
+    }
+
+    /// Load a `.dfnet` binary checkpoint from an in-memory byte slice.
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self> {
         if bytes.len() < 12 || &bytes[0..8] != MAGIC {
             bail!("invalid .dfnet magic header");
         }

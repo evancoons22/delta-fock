@@ -1,0 +1,15 @@
+{
+  "name": "caffeine",
+  "n_atoms": 24,
+  "n_ao": 246,
+  "e_pyscf_eh": -679.8812428651028,
+  "e_delta_fock_eh": -679.8887790440338,
+  "err_kcal": -4.729023677431515,
+  "bracket_width_kcal": 111.27847789391897,
+  "pyscf_cycles": 14,
+  "delta_fock_builds": 1,
+  "fell_back": false,
+  "t_pyscf_s": 50.77588337499765,
+  "t_delta_fock_s": 15.78465391699865,
+  "speedup": 3.216787877770104
+}
