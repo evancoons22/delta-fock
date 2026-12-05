@@ -30,6 +30,12 @@
 
 `delta-fock` builds as a standard Python package (via `maturin` + PyO3) with the trained `B3LYP/def2-SVP` (`DF-JXC0`) checkpoint bundled inside the wheel — no PyTorch required at runtime.
 
+Installing from a checkout, a Git URL, or a source distribution requires `rustc`
+and `cargo` to compile the extension. Maturin can provision a temporary Rust
+toolchain when Cargo is missing. You can also install the toolchain with Rustup.
+Installing a prebuilt wheel that matches your Python version and platform
+requires no Rust toolchain.
+
 ```sh
 # Install with uv (from a local checkout or git URL)
 uv pip install .
@@ -69,6 +75,8 @@ Run the included comparison CLI or script on any `.xyz` file or built-in molecul
 uv run delta-fock-bench caffeine
 uv run python scripts/benchmark_pyscf.py data/molecules/benzene.xyz alanine_dipeptide
 ```
+
+On Apple Silicon, the lockfile selects the native PySCF 2.15.0 wheel.
 
 Run the Python integration tests:
 
