@@ -1,0 +1,34 @@
+[
+  {
+    "basis": "6-31g_st",
+    "n_basis": 96,
+    "threads": 4,
+    "energy": -230.70146502246322,
+    "best_energy_s": 1.2464568320137914,
+    "best_gradient_s": 4.692214784998214
+  },
+  {
+    "basis": "cc-pvdz",
+    "n_basis": 114,
+    "threads": 4,
+    "energy": -230.72190501053834,
+    "best_energy_s": 3.4334072900237516,
+    "best_gradient_s": 9.065024551993702
+  },
+  {
+    "basis": "6-31g_st",
+    "n_basis": 96,
+    "threads": 8,
+    "energy": -230.70146502246345,
+    "best_energy_s": 3.765232465986628,
+    "best_gradient_s": 8.858347344998037
+  },
+  {
+    "basis": "cc-pvdz",
+    "n_basis": 114,
+    "threads": 8,
+    "energy": -230.72190501053913,
+    "best_energy_s": 6.197832837991882,
+    "best_gradient_s": 12.956283038016409
+  }
+]

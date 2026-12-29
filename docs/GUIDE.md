@@ -72,7 +72,7 @@ Four kinds of integrals over basis functions are needed:
 | S_μν = ⟨μ\|ν⟩ | overlap (the basis is not orthogonal) | [`overlap_cartesian`](../src/integrals/one_electron.rs#L40) |
 | T_μν = ⟨μ\|−½∇²\|ν⟩ | kinetic energy | [`kinetic_cartesian`](../src/integrals/one_electron.rs#L57) |
 | V_μν = ⟨μ\|−Σ Z_C/r_C\|ν⟩ | attraction to nuclei | [`nuclear_cartesian`](../src/integrals/one_electron.rs#L86) |
-| (μν\|λσ) | electron–electron repulsion | [`eri_cartesian`](../src/integrals/two_electron.rs#L129) |
+| (μν\|λσ) | electron–electron repulsion | [`compute_eri`](../src/integrals/two_electron.rs) |
 
 ### The McMurchie–Davidson method
 
@@ -84,9 +84,20 @@ Four kinds of integrals over basis functions are needed:
 
 ### ERI storage
 
-There are N⁴ ERIs, but only about N⁴/8 are unique, because (μν|λσ) = (νμ|λσ) = (λσ|μν) = …. [`EriTensor`](../src/integrals/two_electron.rs) stores only the unique ones. [`compute_eri`](../src/integrals/two_electron.rs#L203) also skips shell quartets whose **Schwarz bound** √(ab|ab)·√(cd|cd) is negligible.
+There are N⁴ ERIs, but only about N⁴/8 are unique, because (μν|λσ) = (νμ|λσ) = (λσ|μν) = …. [`EriTensor`](../src/integrals/two_electron.rs) stores only the unique ones. [`compute_eri`](../src/integrals/two_electron.rs) also skips primitive quartets whose **Schwarz bound** √(ab|ab)·√(cd|cd) is negligible.
 
 **Memory:** 114 functions (benzene/cc-pVDZ) need 21 M doubles, about 170 MB. 300 functions would need about 8 GB, which is why big codes recompute ERIs every iteration ("direct SCF").
+
+### How the integrals are made fast
+
+The formula above is evaluated for millions of primitive quartets, so the order of the loops matters:
+
+- **Shell pairs first** ([src/integrals/pairs.rs](../src/integrals/pairs.rs)). E, the contraction coefficients and the spherical transformation depend only on a pair, so they are combined once. Shells on one atom that share exponents are merged into one block, whose primitives are visited once.
+- **Four quartets at a time** ([src/integrals/simd.rs](../src/integrals/simd.rs)). Pairs with equal angular momenta run through identical arithmetic, so each SIMD lane carries a different ket primitive.
+- **Tabulated Boys function** (`BoysTable` in [src/boys.rs](../src/boys.rs)), and an in-place R recursion.
+- **The ket's E is applied last**, once per ket primitive instead of once per primitive quartet.
+
+Measurements are in [the research entry](research/2026-12-24-batched-simd-integral-engine.md).
 
 ## 5. The SCF loop → [src/scf.rs](../src/scf.rs)
 
@@ -135,7 +146,7 @@ So the Hermite coefficients become D^{ij}_t = 2a E^{i+1,j}_t − i E^{i−1,j}_t
 
 The code only differentiates the first function of each integral and uses symmetry for the rest:
 - ⟨μ|ν⟩ and Γ are symmetric, so summing bra derivatives over all ordered shell pairs and doubling covers the ket derivatives too.
-- The ERI derivative can act on any of four positions, and all four contribute equally ([`eri_gradient`](../src/integrals/two_electron.rs#L374)).
+- The ERI derivative can act on any of four positions, and all four contribute equally. [`eri_gradient`](../src/integrals/two_electron.rs) differentiates the bra pair (a, b), which covers half of them. It writes the derivative as a shift of the pair's centre P plus a change of A − B, and sums the density into Hermite functions first, so no derivative integral is ever stored.
 - The derivative of the nuclear attraction with respect to the nucleus itself (Hellmann–Feynman) comes from **translational invariance**: ∂/∂C = −(∂/∂A + ∂/∂B).
 
 **Checking it.** [`numerical_gradient`](../src/gradient.rs#L172) uses central differences [E(x+h) − E(x−h)]/2h with h = 10⁻⁴ bohr. The truncation error is about h²·E‴, around 10⁻⁹. The analytic and numerical gradients agree to that level.
@@ -186,7 +197,7 @@ The projection alone is only first-order. In a strong field, the small rotation 
 | Test file | What it proves |
 |---|---|
 | `boys.rs` | F_m(T) matches SciPy's ₁F₁ to 10⁻¹³ relative, for m ≤ 16 and T up to 500 |
-| `integrals.rs` | Every S, T, V element and sampled ERIs match PySCF/libcint to 10⁻¹⁰ (observed ~10⁻¹⁴) for STO-3G, Cartesian 6-31G\*, and spherical cc-pVDZ |
+| `integrals.rs` | Every S, T, V element and sampled ERIs match PySCF/libcint to 10⁻¹⁰ (observed ~10⁻¹⁴) for STO-3G, Cartesian 6-31G\*, and spherical cc-pVDZ. The batched ERIs match a plain evaluation of the formula to 10⁻¹² for f shells and shared exponents, and `eri_gradient` matches finite differences for an arbitrary density |
 | `rhf_energies.rs` | 23 molecule/basis combinations match PySCF total energies to 10⁻⁸ Eₕ (observed ≤ 10⁻¹²) and orbital energies to 10⁻⁶; Crawford's water; N₂ multiple-solution trap |
 | `gradients.rs` | Analytic gradients match PySCF to 10⁻⁷ Eₕ/bohr (observed ≤ 1.4×10⁻¹⁰) for 8 molecule/basis cases, and finite differences to 10⁻⁶ (observed 2×10⁻⁹). Net force and torque vanish. Optimised geometries match tightly converged PySCF minima to 10⁻⁴ Å (observed ≤ 6×10⁻⁶ Å). The optimiser recovers from a distorted start with a monotonically falling energy. |
 | `response.rs` | Embedded energies, QM gradients and gradients on the charges match PySCF's `qmmm.mm_charge` to 10⁻¹³ Eₕ and 10⁻¹⁰ Eₕ/bohr. φ = ∂E/∂q and the CPHF polarisation Π match finite fields to 10⁻⁸. The second-order model beats first order 500× on a strong 3-charge environment. Harris error is quadratic in the density error. Stability analysis flags the N₂ core-guess state and the RHF → UHF instability of stretched H₂. Hessians match PySCF's analytic ones (frequencies to 0.002 cm⁻¹). P-RFO finds the HCN → HNC saddle and its two endpoints. Relaxation in a field keeps the centroid fixed. Alignment undoes rigid motions, and does not spin a molecule aligned onto a linear reference. |
@@ -197,7 +208,7 @@ The reference data in `tests/reference/` is generated by `scripts/gen_refs.py` f
 
 ## 7. Performance baseline
 
-Initial baseline measured on the development machine (Linux, 8 hardware threads) before the `build_jk` refactor (see bullet 3 below). PySCF 2.14 was run on the same machine with `scripts/pyscf_timing.py`. Energies agree to 10⁻¹⁰ Eₕ.
+**This is the historical baseline.** The causes listed below have since been fixed; current numbers are in [the batched-engine entry](research/2026-12-24-batched-simd-integral-engine.md). It was measured on the development machine (Linux, 8 hardware threads) before the `build_jk` refactor (see bullet 3 below). PySCF 2.14 was run on the same machine with `scripts/pyscf_timing.py`. Energies agree to 10⁻¹⁰ Eₕ.
 
 | Benzene | N | delta-fock ERI | delta-fock SCF | delta-fock total | PySCF total |
 |---|---|---|---|---|---|
@@ -206,7 +217,7 @@ Initial baseline measured on the development machine (Linux, 8 hardware threads)
 | 6-31G\* | 96 | 2.2 s | 1.9 s | ~4.1 s | 1.5 s |
 | cc-pVDZ | 114 | 13.1 s | 4.8 s | ~18 s | 2.6 s |
 
-So delta-fock is 2.7× slower than PySCF at 6-31G\* and 7× slower at cc-pVDZ. M4's target is ≤ 3×. The obvious causes:
+So delta-fock was 2.7× slower than PySCF at 6-31G\* and 7× slower at cc-pVDZ. M4's target is ≤ 3×. The causes at the time:
 
 1. **General contractions.** cc-pVDZ's three s shells on each carbon share 9 primitives. They are treated as separate shells, so the same primitive integrals are recomputed up to 3×3×3×3 times. libcint computes all contractions at once.
 2. **Boys function.** It uses a series of up to ~100 terms. Tabulated values plus a Taylor expansion would be ~10× faster.
@@ -223,11 +234,11 @@ Each exercise names its validation. PySCF can produce the reference value for al
 1. **Dipole moment.** Add dipole integrals ⟨μ|r_C|ν⟩. Hint: x_C = x_P + (P_x − C_x), so it's an E^{ij}_1 term. Then μ = −Tr(P·D) + Σ Z_A R_A. Check against `mf.dip_moment()`.
 2. **MP2 correlation energy.** Transform ERIs to the MO basis, (ia|jb) = Σ C_μi C_νa C_λj C_σb (μν|λσ), then E_MP2 = Σ (ia|jb)[2(ia|jb) − (ib|ja)] / (ε_i + ε_j − ε_a − ε_b). Check against `pyscf.mp.MP2`. Doing the transform as four successive one-index transforms (O(N⁵)) instead of all at once (O(N⁸)) is the lesson.
 3. **Faster `build_jk`** *(implemented in `src/scf.rs`)*. Loop over unique (ij|kl) only and add each value into the 2 J and 4 K entries it touches. Measure before and after with example 05.
-4. **Tabulated Boys function.** Precompute F_m on a grid in T and use a 6-term Taylor expansion. The test in `tests/boys.rs` must still pass.
+4. **Tabulated Boys function** *(implemented as `BoysTable` in `src/boys.rs`)*. Precompute F_m on a grid in T and use a 6-term Taylor expansion. The test in `tests/boys.rs` must still pass.
 5. **UHF.** Use separate α and β orbitals, with F^α = H + J[P^α + P^β] − K[P^α]. Re-run example 02 and watch H₂ dissociate correctly beyond the Coulson–Fischer point (~1.2 Å).
 6. **SCF stability analysis** *(implemented in `src/response.rs`)*. Build the orbital Hessian, find its lowest eigenvalue, and detect that the N₂ core-guess solution is unstable (example 03).
 7. **SAD guess.** Superpose spherically averaged atomic densities. Compare iteration counts with GWH in example 03.
-8. **Faster gradients.** The ERI-derivative loop in `eri_gradient` costs about 6× an energy calculation. Use translational invariance (compute 3 of the 4 centres and get the last as minus their sum) and density-weighted screening to skip negligible quartets. `tests/gradients.rs` guards correctness.
+8. **Faster gradients** *(implemented in `eri_gradient`)*. Density-weighted screening and summing the density before the integrals. Still open: use ∂/∂Q = −∂/∂P to visit each unordered pair of pairs once. `tests/gradients.rs` guards correctness.
 9. **Vibrational frequencies** *(implemented in `src/hessian.rs`)*. Build the Hessian by finite differences of the analytic gradient, mass-weight it, and diagonalise. For water at the optimised geometry you should find 3 vibrations (plus 6 near-zero translations and rotations). Compare with PySCF's `hessian` module. RHF frequencies are ~10% too high.
 10. **Born–Oppenheimer MD.** Combine `rhf_gradient` with velocity Verlet (DESIGN.md §1.7) and watch the total energy drift as you loosen the SCF tolerance. This is the starting point for the research question in DESIGN.md §8.
 

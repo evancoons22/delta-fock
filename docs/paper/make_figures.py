@@ -76,9 +76,11 @@ def fig1_wallclock_breakdown():
     ]
     speedups = [f / d for f, d in zip(full, df_rust)]
 
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.2, 2.75), gridspec_kw={"width_ratios": [1.55, 1.0]}
-    )
+    fig = plt.figure(figsize=(7.2, 4.55))
+    top, bottom = fig.add_gridspec(2, 1, height_ratios=[2.75, 1.6])
+    top = top.subgridspec(1, 2, width_ratios=[1.55, 1.0])
+    ax1, ax2 = fig.add_subplot(top[0]), fig.add_subplot(top[1])
+    ax3 = fig.add_subplot(bottom)
 
     y = np.arange(len(order))
     h = 0.19
@@ -133,7 +135,42 @@ def fig1_wallclock_breakdown():
     ax2.legend(loc="center right", bbox_to_anchor=(1.0, 0.62), frameon=True, framealpha=0.95, fontsize=6.5)
     ax2.grid(axis="x", visible=False)
 
-    fig.tight_layout(w_pad=1.6)
+    # Panel (c): native RHF energy + gradient before/after the integral-engine rewrite
+    def native_seconds(tag):
+        with open(REPO / f"ml/results/performance/integral_engine_{tag}.json") as f:
+            return {
+                (r["molecule"], r["basis"]): (r["n_basis"], r["energy_and_gradient"]["best_ms"] * 1e-3)
+                for r in json.load(f)
+                if r["threads"] == 8
+            }
+
+    before, after = native_seconds("before"), native_seconds("after")
+    systems = sorted(before, key=lambda k: before[k][0])
+    old = [before[k][1] for k in systems]
+    new = [after[k][1] for k in systems]
+    x = np.arange(len(systems))
+    w = 0.38
+    ax3.bar(x - w / 2, old, w, color=C_GRAY, alpha=0.55, label="Previous integral engine")
+    ax3.bar(x + w / 2, new, w, color=C_GREEN, label="With optimizations")
+    for i, (o, n) in enumerate(zip(old, new)):
+        ax3.text(i - w / 2, o * 1.15, f"{o:.3g}s", ha="center", va="bottom", fontsize=6.8, color=C_DARK)
+        ax3.text(i + 0.03, n * 1.15, f"{n:.3g}s\n({o / n:.0f}×)", ha="left", va="bottom",
+                 fontsize=7.3, fontweight="bold", color=C_GREEN)
+    names = {"h2o": "Water"}
+    bases = {"6-31g": "6-31G", "6-31g*": "6-31G*", "cc-pvdz": "cc-pVDZ"}
+    ax3.set_xticks(x)
+    ax3.set_xticklabels(
+        [f"{names.get(m, m.capitalize())}\n{bases[b]} ({before[(m, b)][0]})" for m, b in systems],
+        fontsize=7.3,
+    )
+    ax3.set_yscale("log")
+    ax3.set_ylim(0.005, 900)
+    ax3.set_ylabel("Time (s, log)")
+    ax3.set_title("(c) Native Rust RHF Energy + Gradient (8 threads)")
+    ax3.legend(loc="upper left", frameon=True, framealpha=0.95, fontsize=6.8, ncol=2)
+    ax3.grid(axis="x", visible=False)
+
+    fig.tight_layout(w_pad=1.6, h_pad=1.2)
     fig.savefig(OUT_DIR / "fig1_wallclock_breakdown.pdf")
     plt.close(fig)
 

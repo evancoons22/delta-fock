@@ -25,9 +25,10 @@
 //! electron cloud on the nucleus).
 
 use faer::Mat;
+use rayon::prelude::*;
 
 use crate::Result;
-use crate::basis::BasisSet;
+use crate::basis::{BasisSet, Shell};
 use crate::integrals::cartesian_to_functions;
 use crate::integrals::one_electron::{
     kinetic_bra_derivative, nuclear_bra_derivative, overlap_bra_derivative,
@@ -132,7 +133,9 @@ pub fn rhf_gradient_terms(rhf: &Rhf, result: &RhfResult) -> GradientTerms {
     // One-electron terms. ∂X_μν/∂R_A has a bra part (μ on A) and a ket part (ν on A).
     // Because X and the densities are symmetric, the ket part of the pair (a, b) equals
     // the bra part of (b, a). So sum bra derivatives over *all* ordered pairs, times 2.
-    for (ia, sa) in basis.shells.iter().enumerate() {
+    let one_shell = |(ia, sa): (usize, &Shell)| {
+        let zero = || vec![[0.0; 3]; n_atoms];
+        let (mut core, mut overlap, mut embedding) = (zero(), zero(), zero());
         for (ib, sb) in basis.shells.iter().enumerate() {
             let (oa, ob) = (basis.offsets[ia], basis.offsets[ib]);
             let (na, nb) = (sa.n_functions, sb.n_functions);
@@ -167,6 +170,15 @@ pub fn rhf_gradient_terms(rhf: &Rhf, result: &RhfResult) -> GradientTerms {
                 }
             }
         }
+        (core, overlap, embedding)
+    };
+    let parts: Vec<_> = (basis.shells.par_iter().enumerate())
+        .map(one_shell)
+        .collect();
+    for (c, o, e) in &parts {
+        add(&mut core, c, 1.0);
+        add(&mut overlap, o, 1.0);
+        add(&mut embedding, e, 1.0);
     }
 
     GradientTerms {

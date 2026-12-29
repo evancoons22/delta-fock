@@ -324,7 +324,7 @@ pub trait ForceProvider { fn energy_forces(&mut self, pos: &[[f64; 3]], forces: 
 
 Each milestone has a **binary acceptance criterion**. Effort estimates assume part-time learning pace and are rough.
 
-**Status (2026-10-28):** M0–M3 and M5 are complete and meet their acceptance criteria; [GUIDE.md](GUIDE.md) has the measured results. M4 (performance) was skipped ahead of M5 and is still open. Benzene/6-31G\* is currently 2.7× PySCF wall time, just inside the M4 target, but cc-pVDZ is 7× slower.
+**Status (2026-10-28):** M0–M3 and M5 are complete and meet their acceptance criteria; [GUIDE.md](GUIDE.md) has the measured results. M4 (performance) was skipped ahead of M5 and is still open. Benzene/6-31G\* is currently 2.7× PySCF wall time, just inside the M4 target, but cc-pVDZ is 7× slower. *Update 2026-12-24: the [batched integral engine](research/2026-12-24-batched-simd-integral-engine.md) meets the M4 time target for both bases; direct SCF is still open.*
 
 | # | Milestone | Acceptance criterion | Est. |
 |---|---|---|---|

@@ -99,6 +99,7 @@ Copy [TEMPLATE.md](TEMPLATE.md). Every entry has these sections, in this order:
 
 | Date | Entry | Status | Finding in one line |
 |---|---|---|---|
+| 2026-12-24 | [Batched SIMD integral engine](2026-12-24-batched-simd-integral-engine.md) | concluded | Exact RHF energy + gradient is 15–77× faster (benzene/6-31G\*: 36.3 → 1.15 s) with ERIs unchanged to 4×10⁻¹⁴; relaxations and saddle searches gain 17×. |
 | 2026-12-05 | [Apple Silicon PySCF benchmark](2026-12-05-apple-silicon-pyscf-benchmark.md) | concluded | The native PySCF wheel restores the caffeine benchmark, and the delta-fock wheel installs and runs without Rust on `PATH`. |
 | 2026-12-01 | [Cross-stack performance audit and Tier 1 optimizations](2026-12-01-cross-stack-performance-audit-and-optimizations.md) | concluded | Tier 1 fixes gave 1091× faster `Rhf::clone` (`Arc<EriTensor>`), 2.3× faster `stability()`, 52–650× faster theozyme search, 11.7× faster `predict.py` inference, and 1.27× interleaved `x86-64-v3` `DeltaFockModel` speedup, with all 44 tests passing. |
 | 2026-11-30 | [Batched radial message projections](2026-11-30-batched-radial-message-projections.md) | concluded | Batched edge and atom projections reduced four-thread PaiNN time by 31.5–37.2% and full latency by 10.3–20.8% on seven molecules. |
