@@ -1,0 +1,292 @@
+[
+  {
+    "basis": "cc-pvdz",
+    "energy": -76.02677205339383,
+    "energy_and_gradient": {
+      "best_ms": 809.081637,
+      "median_ms": 814.184488
+    },
+    "eri": {
+      "best_ms": 102.431199,
+      "median_ms": 104.007161
+    },
+    "gradient": {
+      "best_ms": 701.847681,
+      "median_ms": 704.8735750000001
+    },
+    "jk": {
+      "best_ms": 0.221249,
+      "median_ms": 0.222079
+    },
+    "molecule": "h2o",
+    "n_basis": 24,
+    "passes": 5,
+    "scf": {
+      "best_ms": 3.383377,
+      "median_ms": 3.395426
+    },
+    "scf_iterations": 12,
+    "threads": 1
+  },
+  {
+    "basis": "cc-pvdz",
+    "energy": -76.02677205339397,
+    "energy_and_gradient": {
+      "best_ms": 255.18677699999998,
+      "median_ms": 257.370542
+    },
+    "eri": {
+      "best_ms": 27.940956999999997,
+      "median_ms": 28.572108
+    },
+    "gradient": {
+      "best_ms": 223.51773599999999,
+      "median_ms": 225.641193
+    },
+    "jk": {
+      "best_ms": 0.138109,
+      "median_ms": 0.147823
+    },
+    "molecule": "h2o",
+    "n_basis": 24,
+    "passes": 7,
+    "scf": {
+      "best_ms": 2.2471389999999998,
+      "median_ms": 2.5809990000000003
+    },
+    "scf_iterations": 12,
+    "threads": 8
+  },
+  {
+    "basis": "6-31g*",
+    "energy": -113.86430431482007,
+    "energy_and_gradient": {
+      "best_ms": 1175.991494,
+      "median_ms": 1179.609545
+    },
+    "eri": {
+      "best_ms": 145.812724,
+      "median_ms": 146.92836
+    },
+    "gradient": {
+      "best_ms": 1020.3661879999999,
+      "median_ms": 1025.177934
+    },
+    "jk": {
+      "best_ms": 0.45732900000000004,
+      "median_ms": 0.47962699999999997
+    },
+    "molecule": "formaldehyde",
+    "n_basis": 32,
+    "passes": 4,
+    "scf": {
+      "best_ms": 7.737621,
+      "median_ms": 7.873318
+    },
+    "scf_iterations": 13,
+    "threads": 1
+  },
+  {
+    "basis": "6-31g*",
+    "energy": -113.86430431482007,
+    "energy_and_gradient": {
+      "best_ms": 365.37075000000004,
+      "median_ms": 390.57563600000003
+    },
+    "eri": {
+      "best_ms": 39.761717000000004,
+      "median_ms": 46.404171
+    },
+    "gradient": {
+      "best_ms": 318.902694,
+      "median_ms": 337.61248700000004
+    },
+    "jk": {
+      "best_ms": 0.243944,
+      "median_ms": 0.283686
+    },
+    "molecule": "formaldehyde",
+    "n_basis": 32,
+    "passes": 7,
+    "scf": {
+      "best_ms": 5.703811,
+      "median_ms": 5.951187
+    },
+    "scf_iterations": 13,
+    "threads": 8
+  },
+  {
+    "basis": "6-31g*",
+    "energy": -154.0731305279162,
+    "energy_and_gradient": {
+      "best_ms": 11304.249669,
+      "median_ms": 11304.249669
+    },
+    "eri": {
+      "best_ms": 1313.6602690000002,
+      "median_ms": 1313.6602690000002
+    },
+    "gradient": {
+      "best_ms": 9892.161505,
+      "median_ms": 9892.161505
+    },
+    "jk": {
+      "best_ms": 6.032026999999999,
+      "median_ms": 6.032026999999999
+    },
+    "molecule": "ethanol",
+    "n_basis": 54,
+    "passes": 1,
+    "scf": {
+      "best_ms": 94.545522,
+      "median_ms": 94.545522
+    },
+    "scf_iterations": 14,
+    "threads": 1
+  },
+  {
+    "basis": "6-31g*",
+    "energy": -154.07313052791648,
+    "energy_and_gradient": {
+      "best_ms": 3732.150102,
+      "median_ms": 3927.9469329999997
+    },
+    "eri": {
+      "best_ms": 383.36442,
+      "median_ms": 422.01334299999996
+    },
+    "gradient": {
+      "best_ms": 3264.291397,
+      "median_ms": 3502.9307320000003
+    },
+    "jk": {
+      "best_ms": 1.694807,
+      "median_ms": 1.788287
+    },
+    "molecule": "ethanol",
+    "n_basis": 54,
+    "passes": 2,
+    "scf": {
+      "best_ms": 37.964628,
+      "median_ms": 41.633992
+    },
+    "scf_iterations": 14,
+    "threads": 8
+  },
+  {
+    "basis": "cc-pvdz",
+    "energy": -118.27226756928583,
+    "energy_and_gradient": {
+      "best_ms": 33639.805148,
+      "median_ms": 33639.805148
+    },
+    "eri": {
+      "best_ms": 3480.878104,
+      "median_ms": 3480.878104
+    },
+    "gradient": {
+      "best_ms": 29963.523603999998,
+      "median_ms": 29963.523603999998
+    },
+    "jk": {
+      "best_ms": 11.182021,
+      "median_ms": 11.182021
+    },
+    "molecule": "propane",
+    "n_basis": 82,
+    "passes": 1,
+    "scf": {
+      "best_ms": 182.614043,
+      "median_ms": 182.614043
+    },
+    "scf_iterations": 13,
+    "threads": 8
+  },
+  {
+    "basis": "6-31g",
+    "energy": -230.623507961435,
+    "energy_and_gradient": {
+      "best_ms": 17848.142102,
+      "median_ms": 17848.142102
+    },
+    "eri": {
+      "best_ms": 1699.545748,
+      "median_ms": 1699.545748
+    },
+    "gradient": {
+      "best_ms": 16067.628265,
+      "median_ms": 16067.628265
+    },
+    "jk": {
+      "best_ms": 3.6581309999999996,
+      "median_ms": 3.6581309999999996
+    },
+    "molecule": "benzene",
+    "n_basis": 66,
+    "passes": 1,
+    "scf": {
+      "best_ms": 70.587111,
+      "median_ms": 70.587111
+    },
+    "scf_iterations": 12,
+    "threads": 8
+  },
+  {
+    "basis": "6-31g*",
+    "energy": -230.70146502246553,
+    "energy_and_gradient": {
+      "best_ms": 36291.312433,
+      "median_ms": 36291.312433
+    },
+    "eri": {
+      "best_ms": 3861.141156,
+      "median_ms": 3861.141156
+    },
+    "gradient": {
+      "best_ms": 32195.160264000002,
+      "median_ms": 32195.160264000002
+    },
+    "jk": {
+      "best_ms": 14.247265,
+      "median_ms": 14.247265
+    },
+    "molecule": "benzene",
+    "n_basis": 96,
+    "passes": 1,
+    "scf": {
+      "best_ms": 222.165182,
+      "median_ms": 222.165182
+    },
+    "scf_iterations": 13,
+    "threads": 8
+  },
+  {
+    "basis": "cc-pvdz",
+    "energy": -230.72190501054155,
+    "energy_and_gradient": {
+      "best_ms": 214356.80687799997,
+      "median_ms": 214356.80687799997
+    },
+    "eri": {
+      "best_ms": 20889.715579,
+      "median_ms": 20889.715579
+    },
+    "gradient": {
+      "best_ms": 192984.338043,
+      "median_ms": 192984.338043
+    },
+    "jk": {
+      "best_ms": 25.315072,
+      "median_ms": 25.315072
+    },
+    "molecule": "benzene",
+    "n_basis": 114,
+    "passes": 1,
+    "scf": {
+      "best_ms": 452.371716,
+      "median_ms": 452.371716
+    },
+    "scf_iterations": 13,
+    "threads": 8
+  }
+]

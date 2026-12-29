@@ -10,26 +10,35 @@
 //! (ab|cd) = 2π^{5/2} / (pq √(p+q)) · Σ_{tuv} E^{ab}_{tuv} Σ_{τνφ} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ, u+ν, v+φ}(α, P − Q)
 //! ```
 //!
-//! with α = pq/(p+q) and E^{ab}_{tuv} = E^{ij}_t E^{kl}_u E^{mn}_v. We evaluate this in two
-//! steps: first contract the cd side into G_{tuv} for every cd component, then contract with ab.
+//! with α = pq/(p+q) and E^{ab}_{tuv} = E^{ij}_t E^{kl}_u E^{mn}_v.
+//!
+//! **Batching.** A bra pair is combined with *all* ket pairs of one class at once (see
+//! [`super::pairs`]). Ket primitives are taken four at a time, one per SIMD lane. For each
+//! batch we sum over the bra primitives first, X[ab, h] = Σ_k E_k[ab, h'] R[h' + h], and
+//! apply the ket's E only once at the end, outside the loop over bra primitives.
 //!
 //! **Symmetry.** For real orbitals there are 8 equivalent index orders:
 //! (μν|λσ) = (νμ|λσ) = (μν|σλ) = (λσ|μν) = ... so only ~N⁴/8 values are unique.
 //! [`EriTensor`] stores exactly those, packed with compound indices.
 //!
 //! **Screening.** The Cauchy–Schwarz inequality |(μν|λσ)| ≤ √(μν|μν) · √(λσ|λσ)
-//! lets us skip whole shell quartets that are provably negligible.
+//! holds for single primitive pairs as well. Both sides are sorted by their bound, so the
+//! loops simply stop at the first negligible primitive quartet.
 
-use std::f64::consts::PI;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use rayon::prelude::*;
 
-use super::cartesian_to_functions;
-use super::hermite::{HermiteE, HermiteR};
-use crate::basis::{BasisSet, Shell, cartesian_components};
+use super::pairs::{Block, HermiteTable, PairClass, Primitive, blocks, n_hermite, pair_classes};
+use super::simd::{F64x4, LANES};
+use crate::basis::BasisSet;
+use crate::boys::BoysTable;
 
-/// Quartets with Schwarz bound below this are skipped.
-pub const SCHWARZ_THRESHOLD: f64 = 1e-14;
+/// Primitive quartets with a Schwarz bound below this are skipped.
+pub const SCHWARZ_THRESHOLD: f64 = 1e-16;
+
+/// The same for the gradient, where the bound also includes the density.
+const GRADIENT_THRESHOLD: f64 = 1e-13;
 
 /// Compound index of an unordered pair: ij = i(i+1)/2 + j for i ≥ j.
 #[inline]
@@ -68,294 +77,452 @@ impl EriTensor {
     }
 }
 
-/// Per-primitive-pair data that is reused for every quartet the pair appears in.
-struct PrimitivePair {
-    /// Exponent of the bra primitive (needed for derivatives).
-    exp_a: f64,
-    p: f64,
-    center: [f64; 3],
-    coef: f64,
-    e: [HermiteE; 3],
-}
-
-/// Precomputed data for a shell pair (a, b).
-struct ShellPair<'a> {
-    a: &'a Shell,
-    b: &'a Shell,
-    /// Cartesian components (lx, ly, lz) of each pair of functions, a-major.
-    components: Vec<([usize; 3], [usize; 3])>,
-    prims: Vec<PrimitivePair>,
-}
-
-impl<'a> ShellPair<'a> {
-    /// `extra_i` = 1 builds E tables one order higher on the bra side, as needed for ∂/∂A.
-    fn new(a: &'a Shell, b: &'a Shell, extra_i: usize) -> Self {
-        let (ca, cb) = (cartesian_components(a.l), cartesian_components(b.l));
-        let components = ca
-            .iter()
-            .flat_map(|&x| cb.iter().map(move |&y| (x, y)))
-            .collect();
-        let mut prims = Vec::with_capacity(a.exponents.len() * b.exponents.len());
-        for (&ea, &cfa) in a.exponents.iter().zip(&a.coefficients) {
-            for (&eb, &cfb) in b.exponents.iter().zip(&b.coefficients) {
-                let p = ea + eb;
-                prims.push(PrimitivePair {
-                    exp_a: ea,
-                    p,
-                    center: [0, 1, 2].map(|k| (ea * a.center[k] + eb * b.center[k]) / p),
-                    coef: cfa * cfb,
-                    e: [0, 1, 2].map(|k| {
-                        HermiteE::new(a.l + extra_i, b.l, ea, eb, a.center[k] - b.center[k])
-                    }),
-                });
-            }
-        }
-        Self {
-            a,
-            b,
-            components,
-            prims,
-        }
-    }
-
-    fn l(&self) -> usize {
-        self.a.l + self.b.l
-    }
-}
-
 /// Reusable scratch space for one thread.
 #[derive(Default)]
 struct Scratch {
-    r: HermiteR,
-    g: Vec<f64>,
+    base: Vec<F64x4>,
+    r: Vec<F64x4>,
+    /// Intermediate with one index per function of one side and one Hermite index.
+    x: Vec<F64x4>,
+    /// Ket expansion coefficients of the current four primitives.
+    e: Vec<F64x4>,
+    /// Hermite density accumulators (gradient).
+    m: [Vec<F64x4>; 4],
+    selected: Vec<(f64, usize)>,
+    quartets: Vec<f64>,
 }
 
-/// Contract the ket side of one primitive quartet into
-/// G[cd][t][u][v] = Σ_{τνφ} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ, u+ν, v+φ}   for t + u + v ≤ lab.
-fn contract_ket(cd: &ShellPair, p2: &PrimitivePair, r: &HermiteR, lab: usize, g: &mut Vec<f64>) {
-    let dim = lab + 1;
-    let ncd = cd.components.len();
-    g.clear();
-    g.resize(ncd * dim * dim * dim, 0.0);
-    for (icd, (lc, ld)) in cd.components.iter().enumerate() {
-        let gblock = &mut g[icd * dim * dim * dim..][..dim * dim * dim];
-        for tau in 0..=lc[0] + ld[0] {
-            let ex = p2.e[0].get(lc[0], ld[0], tau);
-            for nu in 0..=lc[1] + ld[1] {
-                let exy = ex * p2.e[1].get(lc[1], ld[1], nu);
-                for phi in 0..=lc[2] + ld[2] {
-                    let mut w = exy * p2.e[2].get(lc[2], ld[2], phi);
-                    if (tau + nu + phi) % 2 == 1 {
-                        w = -w;
-                    }
-                    if w == 0.0 {
-                        continue;
-                    }
-                    for t in 0..=lab {
-                        for u in 0..=lab - t {
-                            for v in 0..=lab - t - u {
-                                gblock[(t * dim + u) * dim + v] +=
-                                    w * r.get(t + tau, u + nu, v + phi);
-                            }
+fn reset<T: Clone + Default>(v: &mut Vec<T>, n: usize) {
+    v.clear();
+    v.resize(n, T::default());
+}
+
+/// Four ket primitives, one per lane.
+struct KetBatch {
+    q: F64x4,
+    center: [F64x4; 3],
+}
+
+impl KetBatch {
+    fn new(prims: [&Primitive; LANES]) -> Self {
+        Self {
+            q: F64x4(prims.map(|k| k.p)),
+            center: [0, 1, 2].map(|d| F64x4(prims.map(|k| k.center[d]))),
+        }
+    }
+
+    /// Hermite integrals R_h(α, P − Q) / √(p + q) up to degree `l`. The rest of the
+    /// prefactor, 2π^{5/2}/(pq), is already in the expansions.
+    #[inline(always)]
+    fn coulomb(
+        &self,
+        bra: &Primitive,
+        l: usize,
+        boys: &BoysTable,
+        table: &HermiteTable,
+        base: &mut [F64x4],
+        r: &mut [F64x4],
+    ) {
+        let p = F64x4::splat(bra.p);
+        let inv = (p + self.q).recip();
+        let alpha = p * self.q * inv;
+        let d = [0, 1, 2].map(|k| F64x4::splat(bra.center[k]) - self.center[k]);
+        let r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+        boys.eval(l, alpha * r2, base);
+        let mut factor = inv.sqrt();
+        let step = F64x4::ZERO - (alpha + alpha);
+        for b in base[..=l].iter_mut() {
+            *b = *b * factor;
+            factor = factor * step;
+        }
+        table.coulomb(l, d, base, r);
+    }
+}
+
+/// Load the ket coefficients of four primitives into lanes. Unused lanes stay zero.
+fn load_ket(ket: &PairClass, lanes: &[usize], e: &mut Vec<F64x4>) {
+    let n = ket.bra.len();
+    reset(e, n);
+    for (lane, &k) in lanes.iter().enumerate() {
+        for (o, v) in e.iter_mut().zip(&ket.ket[k * n..][..n]) {
+            o.0[lane] = *v;
+        }
+    }
+}
+
+/// Everything about a (bra class, ket class) combination that quartets share.
+struct ClassPair<'a> {
+    bra: &'a PairClass,
+    ket: &'a PairClass,
+    /// Position of h_bra + h_ket, see [`HermiteTable::sums`].
+    sums: Vec<u16>,
+    table: &'a HermiteTable,
+    boys: &'static BoysTable,
+}
+
+impl<'a> ClassPair<'a> {
+    fn new(bra: &'a PairClass, ket: &'a PairClass, table: &'a HermiteTable) -> Self {
+        Self {
+            bra,
+            ket,
+            sums: table.sums(bra.l, ket.l),
+            table,
+            boys: BoysTable::get(),
+        }
+    }
+
+    /// (ab|cd) for one bra pair and the first `n_ket` ket pairs of the class, added to
+    /// `out`, shape `[cd pair][ab function][cd function]`.
+    fn eri(&self, ab: usize, n_ket: usize, scratch: &mut Scratch, out: &mut [f64]) {
+        let (bra, ket) = (self.bra, self.ket);
+        let bra_range = bra.ranges[ab].clone();
+        let l = bra.l + ket.l;
+        let nh = n_hermite(ket.l);
+        let limit = SCHWARZ_THRESHOLD / bra.prims[bra_range.start].bound;
+        reset(&mut scratch.base, l + 1);
+        reset(&mut scratch.r, n_hermite(l));
+        let Scratch { base, r, x, e, .. } = scratch;
+
+        let mut kets = ket
+            .by_bound
+            .iter()
+            .copied()
+            .take_while(|&k| ket.prims[k].bound >= limit)
+            .filter(|&k| ket.prims[k].pair < n_ket);
+        loop {
+            // The next four ket primitives; the last batch may be partial.
+            let mut lanes = [0; LANES];
+            let mut filled = 0;
+            for (slot, k) in lanes.iter_mut().zip(&mut kets) {
+                *slot = k;
+                filled += 1;
+            }
+            if filled == 0 {
+                break;
+            }
+            let used = lanes;
+            let used = &used[..filled];
+            lanes[filled..].fill(used[0]);
+            let batch = KetBatch::new(lanes.map(|k| &ket.prims[k]));
+            let largest = ket.prims[used[0]].bound;
+
+            // X[ab, h] = Σ_k Σ_h' E_k[ab, h'] R[h' + h]
+            reset(x, bra.nf * nh);
+            for k in bra_range.clone() {
+                if bra.prims[k].bound * largest < SCHWARZ_THRESHOLD {
+                    break;
+                }
+                batch.coulomb(&bra.prims[k], l, self.boys, self.table, base, r);
+                let values = bra.bra.row(k);
+                for (row, w) in x.chunks_exact_mut(nh).zip(bra.bra.start.windows(2)) {
+                    for (&h, &v) in bra.bra.herm[w[0]..w[1]].iter().zip(&values[w[0]..w[1]]) {
+                        let v = F64x4::splat(v);
+                        let sums = &self.sums[h as usize * nh..][..nh];
+                        for (o, &s) in row.iter_mut().zip(sums) {
+                            *o = v.mul_add(r[s as usize], *o);
                         }
+                    }
+                }
+            }
+
+            // (ab|cd) += Σ_h X[ab, h] E[cd, h]
+            load_ket(ket, used, e);
+            let block = bra.nf * ket.nf;
+            for (iab, row) in x.chunks_exact(nh).enumerate() {
+                for (icd, w) in ket.bra.start.windows(2).enumerate() {
+                    let mut sum = F64x4::ZERO;
+                    for (&h, &v) in ket.bra.herm[w[0]..w[1]].iter().zip(&e[w[0]..w[1]]) {
+                        sum = v.mul_add(row[h as usize], sum);
+                    }
+                    for (lane, &k) in used.iter().enumerate() {
+                        out[ket.prims[k].pair * block + iab * ket.nf + icd] += sum.0[lane];
                     }
                 }
             }
         }
     }
-}
 
-/// Cartesian ERI block (ab|cd), row-major over (a, b, c, d) components.
-fn eri_cartesian(ab: &ShellPair, cd: &ShellPair, scratch: &mut Scratch) -> Vec<f64> {
-    let (lab, lcd) = (ab.l(), cd.l());
-    let dim = lab + 1;
-    let ncd = cd.components.len();
-    let mut out = vec![0.0; ab.components.len() * ncd];
+    /// Σ_cd Σ Γ_abcd ∂(ab|cd) over all ket pairs of the class, for one bra pair:
+    /// the derivatives with respect to the bra's two centres A and B.
+    ///
+    /// Moving A shifts P by a/p and changes A − B. The first part needs only
+    /// ∂R_h/∂P = R_{h+1}, the second only a different set of E. In both cases Γ is summed
+    /// into a density over Hermite indices *before* the integrals are touched, so no
+    /// derivative integral is ever formed.
+    fn gradient(
+        &self,
+        ab: usize,
+        density: &Density,
+        scratch: &mut Scratch,
+    ) -> ([f64; 3], [f64; 3]) {
+        let (bra, ket) = (self.bra, self.ket);
+        let bra_range = bra.ranges[ab].clone();
+        let l = bra.l + ket.l;
+        let nh = n_hermite(ket.l);
+        let largest_bra = bra.prims[bra_range.clone()]
+            .iter()
+            .fold(0.0f64, |m, k| m.max(k.derivative_bound));
+        let block = bra.nf * ket.nf;
+        let n_total = n_hermite(l);
+        reset(&mut scratch.base, l + 2);
+        reset(&mut scratch.r, n_hermite(l + 1));
+        let Scratch {
+            base,
+            r,
+            x,
+            e,
+            m,
+            selected,
+            quartets,
+        } = scratch;
 
-    for p1 in &ab.prims {
-        for p2 in &cd.prims {
-            let (p, q) = (p1.p, p2.p);
-            let alpha = p * q / (p + q);
-            let pq = [0, 1, 2].map(|k| p1.center[k] - p2.center[k]);
-            let pref = 2.0 * PI.powf(2.5) / (p * q * (p + q).sqrt()) * p1.coef * p2.coef;
-            scratch.r.compute(lab + lcd, alpha, pq);
+        // Ket primitives that matter, most important first, and Γ for their pairs.
+        selected.clear();
+        quartets.clear();
+        let mut offsets = vec![0; ket.pairs.len()];
+        for (cd, range) in ket.ranges.iter().enumerate() {
+            let g = density.largest(bra.pairs[ab], ket.pairs[cd]);
+            let limit = GRADIENT_THRESHOLD / (largest_bra * g);
+            let before = selected.len();
+            selected.extend(
+                (range.clone())
+                    .take_while(|&k| ket.prims[k].bound >= limit)
+                    .map(|k| (ket.prims[k].bound * g, k)),
+            );
+            if selected.len() > before {
+                offsets[cd] = quartets.len();
+                density.gamma(
+                    &bra.functions[ab * bra.nf..][..bra.nf],
+                    &ket.functions[cd * ket.nf..][..ket.nf],
+                    Density::weight(bra.pairs[ab], ket.pairs[cd]),
+                    quartets,
+                );
+            }
+        }
+        selected.sort_unstable_by(|i, j| j.0.total_cmp(&i.0));
 
-            // Step 1: G[cd][t][u][v] = Σ_{τνφ} (−1)^{τ+ν+φ} E^{cd}_{τνφ} R_{t+τ, u+ν, v+φ}
-            contract_ket(cd, p2, &scratch.r, lab, &mut scratch.g);
-            let g = &scratch.g;
+        let (mut force_a, mut force_b) = ([0.0; 3], [0.0; 3]);
+        for chunk in selected.chunks(LANES) {
+            let mut lanes = [chunk[0].1; LANES];
+            for (slot, c) in lanes.iter_mut().zip(chunk) {
+                *slot = c.1;
+            }
+            let batch = KetBatch::new(lanes.map(|k| &ket.prims[k]));
 
-            // Step 2: (ab|cd) += pref Σ_{tuv} E^{ab}_{tuv} G[cd][tuv]
-            for (iab, (la, lb)) in ab.components.iter().enumerate() {
-                let row = &mut out[iab * ncd..][..ncd];
-                for t in 0..=la[0] + lb[0] {
-                    let ex = p1.e[0].get(la[0], lb[0], t);
-                    for u in 0..=la[1] + lb[1] {
-                        let exy = ex * p1.e[1].get(la[1], lb[1], u);
-                        for v in 0..=la[2] + lb[2] {
-                            let w = pref * exy * p1.e[2].get(la[2], lb[2], v);
-                            let off = (t * dim + u) * dim + v;
-                            for (icd, o) in row.iter_mut().enumerate() {
-                                *o += w * g[icd * dim * dim * dim + off];
+            // X[ab, h] = Σ_cd Γ[ab, cd] E[cd, h]
+            load_ket(ket, &lanes[..chunk.len()], e);
+            let gamma: [&[f64]; LANES] =
+                lanes.map(|k| &quartets[offsets[ket.prims[k].pair]..][..block]);
+            reset(x, bra.nf * nh);
+            for (iab, row) in x.chunks_exact_mut(nh).enumerate() {
+                for (icd, w) in ket.bra.start.windows(2).enumerate() {
+                    let g = F64x4::from_fn(|lane| gamma[lane][iab * ket.nf + icd]);
+                    for (&h, &v) in ket.bra.herm[w[0]..w[1]].iter().zip(&e[w[0]..w[1]]) {
+                        row[h as usize] = g.mul_add(v, row[h as usize]);
+                    }
+                }
+            }
+
+            for k in bra_range.clone() {
+                let prim = &bra.prims[k];
+                if prim.derivative_bound * chunk[0].0 < GRADIENT_THRESHOLD {
+                    continue;
+                }
+                batch.coulomb(prim, l + 1, self.boys, self.table, base, r);
+
+                // M[h' + h] = Σ_ab E[ab, h'] X[ab, h], for E and its three derivatives.
+                let expansions = std::iter::once(&bra.bra).chain(&bra.relative);
+                for (m, exp) in m.iter_mut().zip(expansions) {
+                    reset(m, n_total);
+                    let values = exp.row(k);
+                    for (row, w) in x.chunks_exact(nh).zip(exp.start.windows(2)) {
+                        for (&h, &v) in exp.herm[w[0]..w[1]].iter().zip(&values[w[0]..w[1]]) {
+                            let v = F64x4::splat(v);
+                            let sums = &self.sums[h as usize * nh..][..nh];
+                            for (o, &s) in row.iter().zip(sums) {
+                                m[s as usize] = v.mul_add(*o, m[s as usize]);
                             }
                         }
                     }
                 }
+                for d in 0..3 {
+                    let mut shift = F64x4::ZERO;
+                    for (v, &h) in m[0].iter().zip(&self.table.up[d]) {
+                        shift = v.mul_add(r[h as usize], shift);
+                    }
+                    let shift = shift.sum();
+                    let mut relative = F64x4::ZERO;
+                    if !bra.relative.is_empty() {
+                        for (v, r) in m[d + 1].iter().zip(r.iter()) {
+                            relative = v.mul_add(*r, relative);
+                        }
+                    }
+                    let relative = relative.sum();
+                    force_a[d] += prim.frac_a * shift + relative;
+                    force_b[d] += (1.0 - prim.frac_a) * shift - relative;
+                }
             }
         }
+        (force_a, force_b)
     }
-    out
 }
 
-/// ERI block (ab|cd) in final basis functions, shape [na, nb, nc, nd].
-fn eri_block(ab: &ShellPair, cd: &ShellPair, scratch: &mut Scratch) -> Vec<f64> {
-    cartesian_to_functions(eri_cartesian(ab, cd, scratch), &[ab.a, ab.b, cd.a, cd.b])
+/// Highest total Hermite degree of any quartet, plus `extra` per side.
+fn hermite_table(basis: &BasisSet, extra: usize) -> HermiteTable {
+    let l = basis.shells.iter().map(|s| s.l).max().unwrap_or(0);
+    HermiteTable::new(4 * l + 2 * extra)
 }
 
 /// Compute all unique ERIs of a basis (parallelised over shell pairs with rayon).
 pub fn compute_eri(basis: &BasisSet) -> EriTensor {
-    let shells = &basis.shells;
-    let ns = shells.len();
     let n = basis.n_basis;
+    let table = hermite_table(basis, 0);
+    let classes = pair_classes(&blocks(basis), false, &table);
 
-    // Shell pairs (a ≥ b), indexed by pair_index(a, b).
-    let pair_shells: Vec<(usize, usize)> =
-        (0..ns).flat_map(|a| (0..=a).map(move |b| (a, b))).collect();
-    let pairs: Vec<ShellPair> = pair_shells
+    // Packed index of every function pair, in the order of the quartet blocks.
+    let packed: Vec<Vec<usize>> = classes
         .iter()
-        .map(|&(a, b)| ShellPair::new(&shells[a], &shells[b], 0))
+        .map(|c| c.functions.iter().map(|&(i, j)| pair_index(i, j)).collect())
         .collect();
 
-    // Schwarz factors Q_ab = √ max |(ab|ab)|.
-    let schwarz: Vec<f64> = pairs
-        .par_iter()
-        .map_init(Scratch::default, |s, pr| {
-            eri_block(pr, pr, s)
-                .iter()
-                .fold(0.0f64, |m, v| m.max(v.abs()))
-                .sqrt()
-        })
-        .collect();
-
-    // Packed storage: row ij (i ≥ j) holds (ij|kl) for kl ≤ ij, i.e. ij + 1 entries.
-    let n_pair = n * (n + 1) / 2;
-    let mut data = vec![0.0; n_pair * (n_pair + 1) / 2];
-
-    // Hand out the rows to the shell pair that owns them, so threads write to disjoint memory.
-    let shell_of: Vec<usize> = (0..ns)
-        .flat_map(|s| std::iter::repeat_n(s, shells[s].n_functions))
-        .collect();
-    let mut owned: Vec<Vec<(usize, usize, &mut [f64])>> =
-        (0..pairs.len()).map(|_| Vec::new()).collect();
-    let mut rest = data.as_mut_slice();
-    for i in 0..n {
+    let mut combinations = Vec::new();
+    for i in 0..classes.len() {
         for j in 0..=i {
-            let (row, tail) = rest.split_at_mut(pair_index(i, j) + 1);
-            rest = tail;
-            owned[pair_index(shell_of[i], shell_of[j])].push((i, j, row));
+            let (bra, ket) = if bra_first(&classes[i], &classes[j]) {
+                (i, j)
+            } else {
+                (j, i)
+            };
+            combinations.push((
+                bra,
+                ket,
+                ClassPair::new(&classes[bra], &classes[ket], &table),
+            ));
         }
     }
+    let tasks: Vec<(usize, usize)> = combinations
+        .iter()
+        .enumerate()
+        .flat_map(|(c, (_, _, cp))| (0..cp.bra.pairs.len()).map(move |ab| (c, ab)))
+        .collect();
 
-    owned.into_par_iter().enumerate().for_each_init(
-        Scratch::default,
-        |scratch, (iab, mut rows)| {
-            let (a, b) = pair_shells[iab];
-            let ab = &pairs[iab];
-            // Any kl ≤ ij has its k-shell ≤ a, so only c ≤ a can contribute.
-            for c in 0..=a {
-                for d in 0..=c {
-                    let icd = pair_index(c, d);
-                    if schwarz[iab] * schwarz[icd] < SCHWARZ_THRESHOLD {
-                        continue;
-                    }
-                    let block = eri_block(ab, &pairs[icd], scratch);
-                    let (oa, ob, oc, od) = (
-                        basis.offsets[a],
-                        basis.offsets[b],
-                        basis.offsets[c],
-                        basis.offsets[d],
-                    );
-                    let (nb, nc, nd) = (
-                        shells[b].n_functions,
-                        shells[c].n_functions,
-                        shells[d].n_functions,
-                    );
-                    for (i, j, row) in rows.iter_mut() {
-                        let ij = pair_index(*i, *j);
-                        for k in oc..oc + nc {
-                            for l in od..(od + nd).min(k + 1) {
-                                let kl = pair_index(k, l);
-                                if kl <= ij {
-                                    row[kl] = block[(((*i - oa) * nb + (*j - ob)) * nc + (k - oc))
-                                        * nd
-                                        + (l - od)];
-                                }
-                            }
-                        }
+    // Threads write to scattered but disjoint entries. Relaxed atomics express that safely
+    // and compile to plain stores.
+    let n_pair = n * (n + 1) / 2;
+    let data: Vec<AtomicU64> = (0..n_pair * (n_pair + 1) / 2)
+        .into_par_iter()
+        .map(|_| AtomicU64::new(0))
+        .collect();
+
+    tasks
+        .into_par_iter()
+        .for_each_init(Scratch::default, |scratch, (c, ab)| {
+            let (bra, ket, ref pair) = combinations[c];
+            // Within one class (ab|cd) and (cd|ab) are the same quartet.
+            let n_ket = if bra == ket {
+                ab + 1
+            } else {
+                pair.ket.pairs.len()
+            };
+            let (nab, ncd) = (pair.bra.nf, pair.ket.nf);
+            let mut out = std::mem::take(&mut scratch.quartets);
+            reset(&mut out, n_ket * nab * ncd);
+            pair.eri(ab, n_ket, scratch, &mut out);
+            let bra_index = &packed[bra][ab * nab..][..nab];
+            for (block, ket_index) in out
+                .chunks_exact(nab * ncd)
+                .zip(packed[ket].chunks_exact(ncd))
+            {
+                for (row, &ij) in block.chunks_exact(ncd).zip(bra_index) {
+                    for (v, &kl) in row.iter().zip(ket_index) {
+                        data[pair_index(ij, kl)].store(v.to_bits(), Ordering::Relaxed);
                     }
                 }
             }
-        },
-    );
+            scratch.quartets = out;
+        });
 
+    // Same size and alignment, so this reuses the allocation.
+    let data = data
+        .into_iter()
+        .map(|v| f64::from_bits(v.into_inner()))
+        .collect();
     EriTensor { n, data }
 }
 
-/// The three Cartesian blocks (∂_k a b|cd), k = x, y, z, where ∂_k differentiates
-/// the first function with respect to its centre. `ab` must be built with `extra_i = 1`.
-fn eri_bra_derivative_cartesian(
-    ab: &ShellPair,
-    cd: &ShellPair,
-    scratch: &mut Scratch,
-) -> [Vec<f64>; 3] {
-    // Differentiating raises the bra's angular momentum by one.
-    let (lab, lcd) = (ab.l() + 1, cd.l());
-    let dim = lab + 1;
-    let ncd = cd.components.len();
-    let mut out = [0, 1, 2].map(|_| vec![0.0; ab.components.len() * ncd]);
+/// Should `x` be the bra when combined with `y`? The bra's E is applied per primitive
+/// quartet, the ket's only once per ket primitive, so this compares estimated work.
+fn bra_first(x: &PairClass, y: &PairClass) -> bool {
+    let cost = |bra: &PairClass, ket: &PairClass| {
+        let per_quartet = bra.bra.len() * n_hermite(ket.l);
+        let per_ket = bra.nf * ket.bra.len();
+        per_quartet as f64 + per_ket as f64 / bra.contraction()
+    };
+    cost(x, y) <= cost(y, x)
+}
 
-    for p1 in &ab.prims {
-        for p2 in &cd.prims {
-            let (p, q) = (p1.p, p2.p);
-            let alpha = p * q / (p + q);
-            let pq = [0, 1, 2].map(|k| p1.center[k] - p2.center[k]);
-            let pref = 2.0 * PI.powf(2.5) / (p * q * (p + q).sqrt()) * p1.coef * p2.coef;
-            scratch.r.compute(lab + lcd, alpha, pq);
-            contract_ket(cd, p2, &scratch.r, lab, &mut scratch.g);
-            let g = &scratch.g;
+/// A density matrix with the block maxima needed for screening.
+struct Density {
+    n: usize,
+    p: Vec<f64>,
+    n_blocks: usize,
+    /// max |P| over the functions of each pair of blocks.
+    block_max: Vec<f64>,
+}
 
-            for (iab, (la, lb)) in ab.components.iter().enumerate() {
-                for (k, block) in out.iter_mut().enumerate() {
-                    // Hermite coefficient in direction `dir`, differentiated if dir == k.
-                    let coef = |dir: usize, t: usize| {
-                        if dir == k {
-                            p1.e[dir].bra_derivative(p1.exp_a, la[dir], lb[dir], t)
-                        } else {
-                            p1.e[dir].get_or_zero(la[dir], lb[dir], t)
-                        }
-                    };
-                    let top = |dir: usize| la[dir] + lb[dir] + usize::from(dir == k);
-                    let row = &mut block[iab * ncd..][..ncd];
-                    for t in 0..=top(0) {
-                        let ex = coef(0, t);
-                        for u in 0..=top(1) {
-                            let exy = ex * coef(1, u);
-                            for v in 0..=top(2) {
-                                let w = pref * exy * coef(2, v);
-                                if w == 0.0 {
-                                    continue;
-                                }
-                                let off = (t * dim + u) * dim + v;
-                                for (icd, o) in row.iter_mut().enumerate() {
-                                    *o += w * g[icd * dim * dim * dim + off];
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+impl Density {
+    fn new(blocks: &[Block], density: &faer::Mat<f64>) -> Self {
+        let n = density.nrows();
+        let p: Vec<f64> = (0..n * n).map(|x| density[(x / n, x % n)]).collect();
+        let largest = |a: &Block, b: &Block| {
+            let rows = a.functions.iter().map(|i| &p[i * n..][..n]);
+            rows.flat_map(|row| b.functions.iter().map(|&j| row[j].abs()))
+                .fold(0.0, f64::max)
+        };
+        let block_max = blocks
+            .iter()
+            .flat_map(|a| blocks.iter().map(move |b| (a, b)))
+            .map(|(a, b)| largest(a, b))
+            .collect();
+        Self {
+            n,
+            p,
+            n_blocks: blocks.len(),
+            block_max,
         }
     }
-    out
+
+    /// How many ordered quartets the unordered one stands for: (ab) and (ba), (cd) and (dc).
+    fn weight((a, b): (usize, usize), (c, d): (usize, usize)) -> f64 {
+        let w = |same: bool| if same { 1.0 } else { 2.0 };
+        w(a == b) * w(c == d)
+    }
+
+    /// Upper bound to |Γ| over a quartet of blocks, including the weight.
+    fn largest(&self, (a, b): (usize, usize), (c, d): (usize, usize)) -> f64 {
+        let m = |x: usize, y: usize| self.block_max[x * self.n_blocks + y];
+        Self::weight((a, b), (c, d))
+            * (m(a, b) * m(c, d) + 0.25 * (m(a, c) * m(b, d) + m(a, d) * m(b, c)))
+    }
+
+    /// Append Γ_ijkl = P_ij P_kl − ¼ (P_ik P_jl + P_il P_jk), times `weight`, for the
+    /// function pairs (i, j) of the bra and (k, l) of the ket.
+    fn gamma(
+        &self,
+        bra: &[(usize, usize)],
+        ket: &[(usize, usize)],
+        weight: f64,
+        out: &mut Vec<f64>,
+    ) {
+        let n = self.n;
+        let row = |i: usize| &self.p[i * n..][..n];
+        for &(i, j) in bra {
+            let (pi, pj) = (row(i), row(j));
+            out.extend(ket.iter().map(|&(k, l)| {
+                weight * (pi[j] * row(k)[l] - 0.25 * (pi[k] * pj[l] + pi[l] * pj[k]))
+            }));
+        }
+    }
 }
 
 /// Two-electron part of the RHF nuclear gradient, one `[x, y, z]` per atom:
@@ -365,86 +532,46 @@ fn eri_bra_derivative_cartesian(
 /// Γ_μνλσ   = P_μν P_λσ − ¼ (P_μλ P_νσ + P_μσ P_νλ)
 /// ```
 ///
-/// Γ has the same 8-fold symmetry as the integrals, so the four places the
-/// derivative can act (μ, ν, λ or σ on atom A) contribute equally:
-/// dE₂/dX_A = 2 Σ_{μ ∈ A} Σ_{νλσ} Γ_μνλσ (∂_X μ ν|λσ). We therefore only need
-/// derivatives of the first function, over all (a, b) shell pairs and c ≥ d.
-///
-/// No Schwarz screening here: |(ab|ab)| does not bound derivative integrals.
+/// Γ has the same 8-fold symmetry as the integrals, so derivatives acting on the ket
+/// contribute as much as those acting on the bra. That cancels the ½ and leaves the bra
+/// derivatives of every (unordered bra pair, unordered ket pair) combination.
 pub fn eri_gradient(basis: &BasisSet, density: &faer::Mat<f64>, n_atoms: usize) -> Vec<[f64; 3]> {
-    let shells = &basis.shells;
-    let ns = shells.len();
-    let n = basis.n_basis;
-    let p: Vec<f64> = (0..n * n).map(|x| density[(x / n, x % n)]).collect();
-    let gamma = |m: usize, nu: usize, l: usize, s: usize| {
-        p[m * n + nu] * p[l * n + s]
-            - 0.25 * (p[m * n + l] * p[nu * n + s] + p[m * n + s] * p[nu * n + l])
-    };
-
-    let bra: Vec<(usize, usize)> = (0..ns).flat_map(|a| (0..ns).map(move |b| (a, b))).collect();
-    let ket_shells: Vec<(usize, usize)> =
-        (0..ns).flat_map(|c| (0..=c).map(move |d| (c, d))).collect();
-    let kets: Vec<ShellPair> = ket_shells
+    let table = hermite_table(basis, 1);
+    let shells = blocks(basis);
+    let classes = pair_classes(&shells, true, &table);
+    let density = Density::new(&shells, density);
+    let combinations: Vec<ClassPair> = classes
         .iter()
-        .map(|&(c, d)| ShellPair::new(&shells[c], &shells[d], 0))
+        .flat_map(|bra| classes.iter().map(move |ket| (bra, ket)))
+        .map(|(bra, ket)| ClassPair::new(bra, ket, &table))
+        .collect();
+    let tasks: Vec<(&ClassPair, usize)> = combinations
+        .iter()
+        .flat_map(|cp| (0..cp.bra.pairs.len()).map(move |ab| (cp, ab)))
         .collect();
 
-    bra.par_iter()
-        .map_init(Scratch::default, |scratch, &(a, b)| {
-            let ab = ShellPair::new(&shells[a], &shells[b], 1);
-            let mut g = [0.0; 3];
-            for (cd, &(c, d)) in kets.iter().zip(&ket_shells) {
-                let blocks = eri_bra_derivative_cartesian(&ab, cd, scratch)
-                    .map(|blk| cartesian_to_functions(blk, &[ab.a, ab.b, cd.a, cd.b]));
-                let (oa, ob, oc, od) = (
-                    basis.offsets[a],
-                    basis.offsets[b],
-                    basis.offsets[c],
-                    basis.offsets[d],
-                );
-                let (na, nb, nc, nd) = (
-                    shells[a].n_functions,
-                    shells[b].n_functions,
-                    shells[c].n_functions,
-                    shells[d].n_functions,
-                );
-                // (cd) and (dc) contribute equally; only c ≥ d is computed.
-                let weight = if c == d { 1.0 } else { 2.0 };
-                let mut idx = 0;
-                for i in oa..oa + na {
-                    for j in ob..ob + nb {
-                        for k in oc..oc + nc {
-                            for l in od..od + nd {
-                                let gm = weight * gamma(i, j, k, l);
-                                for x in 0..3 {
-                                    g[x] += gm * blocks[x][idx];
-                                }
-                                idx += 1;
-                            }
-                        }
-                    }
+    let zero = || vec![[0.0; 3]; n_atoms];
+    tasks
+        .into_par_iter()
+        .map_init(Scratch::default, |scratch, (cp, ab)| {
+            let (a, b) = cp.bra.pairs[ab];
+            let (fa, fb) = cp.gradient(ab, &density, scratch);
+            [(shells[a].atom, fa), (shells[b].atom, fb)]
+        })
+        .fold(zero, |mut acc, forces| {
+            for (atom, f) in forces {
+                for k in 0..3 {
+                    acc[atom][k] += f[k];
                 }
             }
-            (shells[a].atom, g)
+            acc
         })
-        .fold(
-            || vec![[0.0; 3]; n_atoms],
-            |mut acc, (atom, g)| {
-                for x in 0..3 {
-                    acc[atom][x] += 2.0 * g[x];
+        .reduce(zero, |mut x, y| {
+            for (x, y) in x.iter_mut().zip(&y) {
+                for k in 0..3 {
+                    x[k] += y[k];
                 }
-                acc
-            },
-        )
-        .reduce(
-            || vec![[0.0; 3]; n_atoms],
-            |mut a, b| {
-                for (x, y) in a.iter_mut().zip(&b) {
-                    for k in 0..3 {
-                        x[k] += y[k];
-                    }
-                }
-                a
-            },
-        )
+            }
+            x
+        })
 }

@@ -2,16 +2,22 @@
 //!
 //! * [`hermite`] – E coefficients and R integrals (the core recurrences)
 //! * [`one_electron`] – overlap, kinetic, nuclear-attraction blocks per shell pair
-//! * [`two_electron`] – electron-repulsion integrals (ERIs) per shell quartet
+//! * [`pairs`] – shell pairs as Hermite expansions, grouped into classes for batching
+//! * [`two_electron`] – electron-repulsion integrals (ERIs) and their gradient, four
+//!   primitive quartets at a time
+//! * [`simd`] – the four-lane number type they use
 //!
 //! Shell blocks are computed with Cartesian components and then transformed
 //! to the final basis functions (identity for Cartesian basis sets).
 
 pub mod hermite;
 pub mod one_electron;
+mod pairs;
+pub mod simd;
 pub mod two_electron;
 
 use faer::Mat;
+use rayon::prelude::*;
 
 pub use two_electron::{EriTensor, compute_eri};
 
@@ -54,12 +60,20 @@ pub fn cartesian_to_functions(mut data: Vec<f64>, shells: &[&Shell]) -> Vec<f64>
 }
 
 /// Build a symmetric one-electron matrix from a per-shell-pair Cartesian kernel.
-fn assemble(basis: &BasisSet, kernel: impl Fn(&Shell, &Shell) -> Vec<f64>) -> Mat<f64> {
+fn assemble(basis: &BasisSet, kernel: impl Fn(&Shell, &Shell) -> Vec<f64> + Sync) -> Mat<f64> {
     let n = basis.n_basis;
+    let shells = &basis.shells;
+    let blocks: Vec<Vec<Vec<f64>>> = (shells.par_iter().enumerate())
+        .map(|(a, sa)| {
+            let row = shells[..=a].iter();
+            row.map(|sb| cartesian_to_functions(kernel(sa, sb), &[sa, sb]))
+                .collect()
+        })
+        .collect();
     let mut m = Mat::<f64>::zeros(n, n);
-    for (a, sa) in basis.shells.iter().enumerate() {
-        for (b, sb) in basis.shells.iter().enumerate().take(a + 1) {
-            let block = cartesian_to_functions(kernel(sa, sb), &[sa, sb]);
+    for (a, sa) in shells.iter().enumerate() {
+        for (b, sb) in shells.iter().enumerate().take(a + 1) {
+            let block = &blocks[a][b];
             let (oa, ob, nb) = (basis.offsets[a], basis.offsets[b], sb.n_functions);
             for i in 0..sa.n_functions {
                 for j in 0..nb {

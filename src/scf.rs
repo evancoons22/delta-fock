@@ -26,6 +26,7 @@ use faer::Mat;
 use rayon::prelude::*;
 
 use crate::basis::BasisSet;
+use crate::integrals::simd::{F64x4, LANES};
 use crate::integrals::{EriTensor, compute_eri, kinetic_matrix, nuclear_matrix, overlap_matrix};
 use crate::linalg::{dot, max_abs, orthogonalizer, solve_small, sym_eigen};
 use crate::molecule::Molecule;
@@ -72,6 +73,65 @@ impl Integrals {
     }
 }
 
+/// Everything one contiguous run of integrals (ij|kl), l = 0, 1, ..., touches at fixed
+/// i, j, k. All slices have the same length and are indexed by l.
+struct JkRun<'a> {
+    v: &'a [f64],
+    /// P_kl and the J_kl accumulator, as packed triangles.
+    p_kl: &'a [f64],
+    j_kl: &'a mut [f64],
+    p_i: &'a [f64],
+    p_j: &'a [f64],
+    k_i: &'a mut [f64],
+    k_j: &'a mut [f64],
+}
+
+impl JkRun<'_> {
+    /// J_kl += v·p_ij, K_il += v·P_jk, K_jl += v·P_ik. Returns the three sums over l:
+    /// Σ v·P_kl (for J_ij), Σ v·P_jl (for K_ik) and Σ v·P_il (for K_jk).
+    #[inline(always)]
+    fn apply(self, p_ij: f64, p_ik: f64, p_jk: f64) -> [f64; 3] {
+        let n = self.v.len();
+        let (v, v_end) = self.v.as_chunks::<LANES>();
+        let (p_kl, p_kl_end) = self.p_kl[..n].as_chunks::<LANES>();
+        let (p_i, p_i_end) = self.p_i[..n].as_chunks::<LANES>();
+        let (p_j, p_j_end) = self.p_j[..n].as_chunks::<LANES>();
+        let (j_kl, j_kl_end) = self.j_kl[..n].as_chunks_mut::<LANES>();
+        let (k_i, k_i_end) = self.k_i[..n].as_chunks_mut::<LANES>();
+        let (k_j, k_j_end) = self.k_j[..n].as_chunks_mut::<LANES>();
+
+        let [vij, vik, vjk] = [p_ij, p_ik, p_jk].map(F64x4::splat);
+        let mut sums = [F64x4::ZERO; 3];
+        for ((((((v, d), pi), pj), jk), ki), kj) in v
+            .iter()
+            .zip(p_kl)
+            .zip(p_i)
+            .zip(p_j)
+            .zip(j_kl)
+            .zip(k_i)
+            .zip(k_j)
+        {
+            let v = F64x4(*v);
+            sums[0] = v.mul_add(F64x4(*d), sums[0]);
+            sums[1] = v.mul_add(F64x4(*pj), sums[1]);
+            sums[2] = v.mul_add(F64x4(*pi), sums[2]);
+            *jk = v.mul_add(vij, F64x4(*jk)).0;
+            *ki = v.mul_add(vjk, F64x4(*ki)).0;
+            *kj = v.mul_add(vik, F64x4(*kj)).0;
+        }
+        let mut out = sums.map(F64x4::sum);
+        for (l, &v) in v_end.iter().enumerate() {
+            out[0] += v * p_kl_end[l];
+            out[1] += v * p_j_end[l];
+            out[2] += v * p_i_end[l];
+            j_kl_end[l] += v * p_ij;
+            k_i_end[l] += v * p_jk;
+            k_j_end[l] += v * p_ik;
+        }
+        out
+    }
+}
+
 /// Coulomb and exchange matrices for a (symmetric) density P.
 ///
 /// Streams once over the unique 8-fold-symmetric ERIs in packed storage,
@@ -80,19 +140,17 @@ impl Integrals {
 /// ordered quartets; weighting by the inverse stabilizer size `s_ij · s_kl · s_ijkl`
 /// makes the 2 J and 4 K updates exact across all diagonal coincidences once
 /// symmetrised (`M + Mᵀ`) at the end.
+///
+/// In packed storage the integrals with fixed i, j, k are contiguous in l, so all six
+/// updates are vector operations (`JkRun`). The few entries with k = l or kl = ij, whose
+/// weights differ, are handled one by one.
 pub fn build_jk(eri: &EriTensor, p: &Mat<f64>) -> (Mat<f64>, Mat<f64>) {
     let n = eri.n;
     let pv: Vec<f64> = (0..n * n).map(|x| p[(x / n, x % n)]).collect();
     let n_pair = n * (n + 1) / 2;
 
-    // Precompute pair indices (i ≥ j) and their diagonal weights s_ij ∈ {0.5, 1.0}.
-    let mut pairs = Vec::with_capacity(n_pair);
-    for i in 0..n {
-        for j in 0..=i {
-            let s_ij = if i == j { 0.5 } else { 1.0 };
-            pairs.push((i, j, s_ij, s_ij * pv[i * n + j]));
-        }
-    }
+    let pairs: Vec<(usize, usize)> = (0..n).flat_map(|i| (0..=i).map(move |j| (i, j))).collect();
+    let p_tri: Vec<f64> = pairs.iter().map(|&(i, j)| pv[i * n + j]).collect();
 
     let packed = eri.packed();
     let n_threads = if n_pair <= 128 {
@@ -100,56 +158,72 @@ pub fn build_jk(eri: &EriTensor, p: &Mat<f64>) -> (Mat<f64>, Mat<f64>) {
     } else {
         rayon::current_num_threads().min(n_pair)
     };
+    // Packed J and square K, both still to be symmetrised.
     let partials: Vec<(Vec<f64>, Vec<f64>)> = (0..n_threads)
         .into_par_iter()
         .map(|tid| {
-            let mut j_acc = vec![0.0f64; n * n];
+            let mut j_acc = vec![0.0f64; n_pair];
             let mut k_acc = vec![0.0f64; n * n];
+            let (mut k_i, mut k_j) = (vec![0.0f64; n], vec![0.0f64; n]);
             // Striding by n_threads balances the triangular row lengths (kl = 0..=ij)
             // and allocates exactly one accumulator per worker thread.
             for ij in (tid..n_pair).step_by(n_threads) {
-                let (i, j, s_ij, sp_ij) = pairs[ij];
-                let row_off = ij * (ij + 1) / 2;
-                let row = &packed[row_off..row_off + ij + 1];
-                let row_i = i * n;
-                let row_j = j * n;
+                let (i, j) = pairs[ij];
+                let s_ij = if i == j { 0.5 } else { 1.0 };
+                let row = &packed[ij * (ij + 1) / 2..][..ij + 1];
+                let (p_i, p_j) = (&pv[i * n..][..n], &pv[j * n..][..n]);
+                let p_ij = s_ij * p_tri[ij];
                 let mut j_ij = 0.0;
+                k_i.fill(0.0);
+                k_j.fill(0.0);
 
-                // Strictly lower triangle kl < ij (s_ijkl = 1).
-                for (kl, &v) in row[..ij].iter().enumerate() {
-                    if v == 0.0 {
-                        continue;
+                for k in 0..=i {
+                    let first = k * (k + 1) / 2;
+                    // Off-diagonal entries l < k, cut off at kl = ij in the last run.
+                    let len = if k == i { j } else { k };
+                    let run = JkRun {
+                        v: &row[first..first + len],
+                        p_kl: &p_tri[first..first + len],
+                        j_kl: &mut j_acc[first..first + len],
+                        p_i: &p_i[..len],
+                        p_j: &p_j[..len],
+                        k_i: &mut k_i[..len],
+                        k_j: &mut k_j[..len],
+                    };
+                    let [dj, di, dk] = run.apply(p_ij, p_i[k], p_j[k]);
+                    j_ij += dj;
+                    k_i[k] += di;
+                    k_j[k] += dk;
+
+                    // The run's last entry: (ij|kk), or (ij|ij) when k = i.
+                    let l = len;
+                    let v = row[first + l];
+                    let s_kl = if k == l { 0.5 } else { 1.0 };
+                    let same = k == i;
+                    let w = v * s_kl * if same { 0.5 } else { 1.0 };
+                    j_ij += v * s_kl * p_tri[first + l];
+                    if !same {
+                        j_acc[first + l] += v * s_kl * p_ij;
                     }
-                    let (k, l, s_kl, sp_kl) = pairs[kl];
-                    let vp = v * s_ij * s_kl;
-                    j_ij += 2.0 * v * s_ij * sp_kl;
-                    j_acc[k * n + l] += 2.0 * v * s_kl * sp_ij;
-
-                    k_acc[row_i + k] += vp * pv[row_j + l];
-                    k_acc[row_i + l] += vp * pv[row_j + k];
-                    k_acc[row_j + k] += vp * pv[row_i + l];
-                    k_acc[row_j + l] += vp * pv[row_i + k];
+                    k_i[k] += w * p_j[l];
+                    k_i[l] += w * p_j[k];
+                    k_j[k] += w * p_i[l];
+                    k_j[l] += w * p_i[k];
                 }
 
-                // Diagonal entry kl == ij (s_ijkl = 0.5).
-                let v_diag = row[ij];
-                if v_diag != 0.0 {
-                    let vp = 0.5 * v_diag * s_ij * s_ij;
-                    j_ij += 2.0 * v_diag * s_ij * sp_ij;
-
-                    k_acc[row_i + i] += vp * pv[row_j + j];
-                    k_acc[row_i + j] += vp * pv[row_j + i];
-                    k_acc[row_j + i] += vp * pv[row_i + j];
-                    k_acc[row_j + j] += vp * pv[row_i + i];
+                j_acc[ij] += s_ij * j_ij;
+                for (acc, v) in k_acc[i * n..][..n].iter_mut().zip(&k_i) {
+                    *acc += s_ij * v;
                 }
-
-                j_acc[row_i + j] += j_ij;
+                for (acc, v) in k_acc[j * n..][..n].iter_mut().zip(&k_j) {
+                    *acc += s_ij * v;
+                }
             }
             (j_acc, k_acc)
         })
         .collect();
 
-    let mut j_raw = vec![0.0f64; n * n];
+    let mut j_raw = vec![0.0f64; n_pair];
     let mut k_raw = vec![0.0f64; n * n];
     for (jb, kb) in partials {
         for (a, b) in j_raw.iter_mut().zip(&jb) {
@@ -162,15 +236,14 @@ pub fn build_jk(eri: &EriTensor, p: &Mat<f64>) -> (Mat<f64>, Mat<f64>) {
 
     let mut jm = Mat::<f64>::zeros(n, n);
     let mut km = Mat::<f64>::zeros(n, n);
-    for i in 0..n {
-        for j in 0..=i {
-            let jv = j_raw[i * n + j] + j_raw[j * n + i];
-            let kv = k_raw[i * n + j] + k_raw[j * n + i];
-            jm[(i, j)] = jv;
-            jm[(j, i)] = jv;
-            km[(i, j)] = kv;
-            km[(j, i)] = kv;
-        }
+    for (&(i, j), &v) in pairs.iter().zip(&j_raw) {
+        // 2 (J + Jᵀ) of a lower triangle: off-diagonal 2 J_ij, diagonal 4 J_ii.
+        let jv = if i == j { 4.0 * v } else { 2.0 * v };
+        let kv = k_raw[i * n + j] + k_raw[j * n + i];
+        jm[(i, j)] = jv;
+        jm[(j, i)] = jv;
+        km[(i, j)] = kv;
+        km[(j, i)] = kv;
     }
     (jm, km)
 }
